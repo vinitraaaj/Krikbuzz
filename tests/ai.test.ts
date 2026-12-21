@@ -195,3 +195,17 @@ test('local moderation catches explicit abuse variations while allowing cricket 
   ])
     assert.equal(locallyAbusive(text), false, text);
 });
+
+test('JSON mode is explicit for questions and summaries', async () => {
+  await withProvider(
+    (_, request) => {
+      const system = request.messages[0].content;
+      assert.match(system, /\bJSON\b/);
+      return system.includes('"intent"') ? { intent: 'top_scorer' } : { order: [0, 1, 2] };
+    },
+    async (llm) => {
+      assert.equal(await llm.plan('Who leads the batting charts?'), 'top_scorer');
+      assert.equal((await llm.summary(initialState()))?.length, 3);
+    },
+  );
+});
