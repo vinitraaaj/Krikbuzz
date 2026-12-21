@@ -75,16 +75,16 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 
 | Requirement | Implementation | Submission gate |
 | --- | --- | --- |
-| M1 Auth and roles | Server-enforced fan/admin roles; hashed passwords and bearer sessions | Verify signup/login and admin rejection on live URL |
+| M1 Auth and roles | Server-enforced fan/admin roles; hashed passwords and bearer sessions | Public fan login and 401/403 rejection verified |
 | M2 Live score and storage | Immutable increasing delivery sequences; legal-ball scoring; persisted match snapshots | Confirm storage survives a host restart |
-| M3 Realtime/replay | Commit-before-publish; ordered catch-up before live events | Run 50-client load test on final URL |
+| M3 Realtime/replay | Commit-before-publish; ordered catch-up before live events | 50-client load and replay passed |
 | M4 Predictions | One prediction per fan/cycle/innings/over; start lock; settlement and leaderboard | Verify with live fan accounts |
 | M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Groq allow and block cases verified privately |
-| M6 AI | Async commentary; data-backed questions and refusal; explicit fallback | Live Q&A and commentary verified within quota |
+| M6 AI | Async commentary; data-backed questions and refusal; explicit fallback | Partial. Q&A works. AI commentary does not cover every delivery. |
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
 | G1 Two-instance Redis hub | Not implemented | Single writer is intentional for this deployment |
-| G2 Innings summary | Summary event and stored highlights | Validate real provider output |
-| Bonus | Offline scorecard/PWA and supported-browser voice questions | Verify offline reload and speech capability on evaluator device |
+| G2 Innings summary | Summary event and stored highlights | Groq ordered 3 verified highlights in match 23. Quota limits coverage. |
+| Bonus | Offline scorecard/PWA and supported-browser voice questions | Offline reload verified. Voice needs a supported browser. Wicket alerts require an open page. |
 
 Current validation evidence belongs in [docs/VALIDATION.md](docs/VALIDATION.md). Do not mark an item verified solely because its implementation exists.
 

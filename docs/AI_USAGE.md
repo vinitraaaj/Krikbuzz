@@ -22,7 +22,7 @@ The VPS reads its key from a read-only secret mount. No model key belongs in the
 ## Final-deployment record
 
 - The production server sends inference requests only to Groq, using `openai/gpt-oss-20b`. Live provider checks passed for intent selection, commentary and moderation on release `8df7ac9`.
-- The model selects commentary from grounded candidates and chooses a question intent. Stored match data supplies the final numbers.
+- Groq ordered three fixed innings highlights in the live match 23 test. The model selects commentary from grounded candidates and chooses a question intent. Stored match data supplies the final numbers.
 - Prompts can include fan text. Avoid personal information in chat and questions.
 - Budget and error handling tests use simulated responses. The server limits background work and reserves capacity for interactive requests. See [VPS configuration](VPS.md#groq).
 - Public live-link 50-client test passed after redeployment. See [validation](VALIDATION.md).

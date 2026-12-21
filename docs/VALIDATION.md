@@ -5,12 +5,12 @@ Observed during development on macOS with Node.js 26.10.0 and on the deployed Or
 | Check | Observed result |
 | --- | --- |
 | TypeScript | `npx tsc --noEmit` passed |
-| Unit and integration suite | 35 tests passed across engine, API/realtime/persistence, and AI boundary tests |
+| Unit and integration suite | 36 tests passed across engine, API/realtime/persistence, and AI boundary tests |
 | Local 50-client periodic feed | 50 fans × 5 deliveries = 250 live messages; p50 3 ms, p95 10 ms, maximum 10 ms |
 | Local reconnect load check | Passed: two missed deliveries replayed before the next live delivery |
 | Production dependency audit | Zero reported advisories in the production dependency audit |
 | Desktop/mobile browser suite | All 6 tests passed: live views, keyboard dialog, signup, grounded answers, predictions, chat, offline reload and reconnect |
-| Real AI provider | Groq verified on 21 December 2026. Public batting question at sequence 1323 and AI commentary at 1324 passed. Private moderation allowed praise and rejected an insult. Summary ordering has only been tested with simulated responses. |
+| Real AI provider | Groq verified on 21 December 2026. Public batting question at sequence 1323 and AI commentary at 1324 passed. Private moderation allowed praise and rejected an insult. Live summary verification is recorded below. |
 | Public-host 50-client latency and replay | Passed: all 50 fans saw the same 5 ordered balls; p50 32 ms, p95 142 ms, max 145 ms, clock uncertainty 18 ms; reconnect replay passed |
 | Public-host desktop/mobile browser suite | All 6 cases passed, including signup, predictions, chat, stored-data answers, offline reload and reconnect |
 | Production bundle | Health, frontend, signup and stored-data answer smoke tests passed; bundle is built locally to avoid a build on the small VPS |
@@ -43,3 +43,10 @@ The integration suite uses isolated SQLite databases and controlled deliveries. 
 The standalone load runs observed the actual three-second simulator, locally and then on the public host. Old replay balls are excluded from live fan-out delay statistics. The public run delivered 250 ordered ball messages across 50 fans; the observed sequence range was 55–59. Clock offset is estimated from health response timestamps; network jitter and clock-estimation uncertainty remain part of the measurement. These are observed development-session results, not an uptime guarantee through the evaluation period.
 
 Initial browser runs exposed a hidden mobile status label and a duplicate-URL error during service-worker precaching. Both were fixed and the rebuilt app passed all six browser tests. Mobile quick navigation was included in that final build. No failed or interrupted run is represented as a pass.
+
+## Round 2 audit on release 4634cb6
+
+- Match 23, innings 1. A fresh mobile browser received the scorebook summary and then an AI summary with three facts in Groq-selected order. The score of 58/3 after 5.0 overs, six boundaries, and Suryakumar Yadav's 29 from 15 all matched the stored innings. The stats endpoint and Insights panel retained the same ordered highlights after reload.
+- Summary calls are independent of commentary. The VPS allows 6 summaries and 12 background commentary calls within 90 total requests per rolling day, with a viewer required and a ten-minute cooldown per background category. Other innings use scorebook summaries. A sample before the fix had AI commentary on only 1 of 120 balls. Every-ball AI coverage remains a gap.
+- Public fan login passed. Simulation rejected anonymous requests with 401 and fans with 403. REST replay was contiguous. A forecast question received a refusal.
+- 50 clients received sequences 1390–1394 in order. Of 250 messages, 200 were live timing samples. Median 100 ms, p95 and maximum 108 ms, clock uncertainty 22 ms. Replay passed. Six public browser checks across desktop and mobile passed for live views, offline reload and footer isolation.
