@@ -1,3 +1,4 @@
+import { Commentary } from './commentary.js';
 import { GroqProvider } from './groq.js';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import helmet from 'helmet';
@@ -111,6 +112,7 @@ export async function createApp(options: AppOptions = {}) {
       ? new GroqProvider(store, () => hub.count > 0)
       : undefined;
   const llm = options.llm ?? groq ?? new Llm();
+  const editor = groq || (!options.llm && !llm.configured) ? new Commentary(store) : undefined;
   const requestedInterval = options.ballIntervalMs ?? Number(process.env.BALL_INTERVAL_MS || 3000);
   if (!Number.isFinite(requestedInterval) || requestedInterval < 1)
     throw new Error('BALL_INTERVAL_MS must be a positive number');
@@ -128,14 +130,29 @@ export async function createApp(options: AppOptions = {}) {
     void job.finally(() => jobs.delete(job));
   };
 
-  // Prioritize live balls and bound background work on the free plan.
+  let preparing = false;
   function drainAi() {
-    if (closed || !llm.configured || Date.now() < providerRetryAt) return;
-    while (activeAi < (groq ? 1 : 2)) {
+    if (closed || Date.now() < providerRetryAt) return;
+    if (groq && editor) {
+      if (preparing || !groq.backgroundReady) return;
+      preparing = true;
+      track(
+        editor
+          .prepare((items) => groq.batch(items))
+          .catch(() => {
+            // Existing reviewed lines remain available even during a provider outage.
+            providerRetryAt = Date.now() + 60000;
+          })
+          .finally(() => {
+            preparing = false;
+          }),
+      );
+      return;
+    }
+    if (!llm.configured) return;
+    while (activeAi < 2) {
       const pending = store.db
-        .prepare(
-          `SELECT seq,attempts FROM ai_jobs WHERE next_at<=? ORDER BY seq ${groq ? 'DESC' : 'ASC'} LIMIT 8`,
-        )
+        .prepare('SELECT seq,attempts FROM ai_jobs WHERE next_at<=? ORDER BY seq LIMIT 8')
         .all(Date.now())
         .find((r) => !inFlight.has(Number(r.seq)));
       if (!pending) break;
@@ -149,8 +166,8 @@ export async function createApp(options: AppOptions = {}) {
         .update(
           JSON.stringify([
             'commentary-v3',
-            groq ? 'groq' : process.env.LLM_BASE_URL || 'groq',
-            groq ? 'openai/gpt-oss-20b' : process.env.LLM_MODEL || 'openai/gpt-oss-20b',
+            process.env.LLM_BASE_URL || 'groq',
+            process.env.LLM_MODEL || 'openai/gpt-oss-20b',
             ball.batterName,
             ball.bowlerName,
             ball.kind,
@@ -168,10 +185,6 @@ export async function createApp(options: AppOptions = {}) {
           try {
             const cached = store.db.prepare('SELECT commentary FROM ai_cache WHERE key=?').get(key);
             const line = cached ? String(cached.commentary) : await llm.commentary(ball);
-            if (!line && groq && !groq.backgroundReady) {
-              store.db.prepare('DELETE FROM ai_jobs WHERE seq=?').run(seq);
-              return;
-            }
             if (!line) throw new Error('Invalid AI commentary');
             if (closed) return;
             store.transaction(() => {
@@ -268,15 +281,17 @@ export async function createApp(options: AppOptions = {}) {
   function tick(random: () => number = Math.random): Ball {
     if (closed) throw new Error('Application closed');
     const { state, seq } = store.snapshot();
-    const ball = generateBall(state, seq + 1, random);
-    ball.commentary = templateCommentary(ball);
-    ball.commentarySource = 'template';
+    const ball = generateBall(state, seq + 1, editor?.randomFor(seq + 1, random) ?? random);
     store.transaction(() => {
+      if (editor) editor.publish(ball);
+      else {
+        ball.commentary = templateCommentary(ball);
+        ball.commentarySource = 'template';
+      }
       store.saveBall(ball);
       settle(ball);
-      // Expire only pending work. The stored delivery and its template stay intact.
-      if (groq) store.db.prepare('DELETE FROM ai_jobs WHERE seq<=?').run(ball.seq - 6);
-      if (llm.configured) store.db.prepare('INSERT INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
+      if (!editor && llm.configured)
+        store.db.prepare('INSERT INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
     });
     nextBallAt = Date.now() + interval;
     hub.ball(ball);
@@ -319,8 +334,8 @@ export async function createApp(options: AppOptions = {}) {
   // Persist real simulator deliveries for a useful first screen; never seed fake
   // fans, leaderboard scores, chat or historical performance figures.
   if (store.snapshot().seq === 0) for (let i = 0; i < (options.seedBalls ?? 14); i++) tick();
-  if (llm.configured)
-    for (const ball of store.recentBalls(groq ? 6 : 120))
+  if (!editor && llm.configured)
+    for (const ball of store.recentBalls())
       if (ball.commentarySource !== 'ai')
         store.db.prepare('INSERT OR IGNORE INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
   const aiTimer = setInterval(drainAi, 1000);

@@ -10,7 +10,7 @@ import type {
 
 /** A short exhibition makes every feature observable in an evaluator's session. */
 export const OVERS_PER_INNINGS = 5;
-const BALLS_PER_INNINGS = OVERS_PER_INNINGS * 6;
+export const BALLS_PER_INNINGS = OVERS_PER_INNINGS * 6;
 
 export const TEAMS: { india: Team; australia: Team } = {
   india: { id: 'ind', name: 'India', short: 'IND', color: '#3187ff' },

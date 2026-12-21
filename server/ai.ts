@@ -1,3 +1,4 @@
+import type { Brief } from './commentary.js';
 import type { Ball, MatchState } from '../shared/types.js';
 export interface AiProvider {
   configured: boolean;
@@ -125,7 +126,11 @@ export class Llm implements AiProvider {
   get configured() {
     return !!(this.groqKey || process.env.LLM_API_KEY?.trim());
   }
-  private async json(system: string, input: unknown): Promise<Record<string, unknown>> {
+  private async json(
+    system: string,
+    input: unknown,
+    batch = false,
+  ): Promise<Record<string, unknown>> {
     if (!this.configured) throw new Error('AI provider is not configured');
     const base = this.groqKey
       ? 'https://api.groq.com/openai/v1'
@@ -136,12 +141,16 @@ export class Llm implements AiProvider {
     // GPT-OSS needs room for its internal reasoning as well as final JSON.
     // Other configured models keep the small, widely supported token limit.
     const generation = model.startsWith('openai/gpt-oss-')
-      ? { reasoning_effort: 'low', include_reasoning: false, max_completion_tokens: 1024 }
+      ? {
+          reasoning_effort: 'low',
+          include_reasoning: false,
+          max_completion_tokens: batch ? 2000 : 1024,
+        }
       : { max_tokens: 180 };
     const response = await fetch(`${base}/chat/completions`, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(batch ? 18000 : 5000),
       headers: {
         Authorization: `Bearer ${this.groqKey ?? process.env.LLM_API_KEY}`,
         'Content-Type': 'application/json',
@@ -160,6 +169,13 @@ export class Llm implements AiProvider {
     if (!response.ok) throw new Error(`AI provider returned ${response.status}`);
     const payload = (await response.json()) as { choices?: { message: { content: string } }[] };
     return JSON.parse(payload.choices?.[0]?.message.content ?? '{}') as Record<string, unknown>;
+  }
+  async batch(items: Brief[]) {
+    return this.json(
+      'You are the live cricket editor. Compose a distinct commentary line for each delivery. Return ONLY a flat JSON object with each seq as a string key and its line as the string value. For each row combine exactly ONE sentence group from calls, a single space, and exactly ONE string from details. Copy each part verbatim with punctuation unchanged. Vary the rhythm across consecutive balls. Prefer a chase, free hit, result or end of over detail to a generic score. Avoid repeating the score. Never use a different row’s facts. No markdown or wrapper keys.',
+      items,
+      true,
+    );
   }
   async moderate(text: string) {
     if (locallyAbusive(text)) return false;

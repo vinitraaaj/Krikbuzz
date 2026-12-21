@@ -67,7 +67,8 @@ export interface Ball {
   bowlerName: string;
   createdAt: string;
   commentary: string | null;
-  commentarySource: 'ai' | 'template' | null;
+  commentarySource: 'ai' | 'ai_batch' | 'ai_library' | 'template' | null;
+  commentaryModel?: string;
   state: MatchState;
 }
 export interface Match {

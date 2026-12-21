@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { Store } from '../server/store.js';
+import { initialState, generateBall } from '../server/engine.js';
+import { Commentary, category, brief, validLine, type Brief } from '../server/commentary.js';
+import { library } from '../server/library.js';
+
+function setup(path = ':memory:') {
+  const store = new Store(path);
+  store.init(initialState());
+  const editor = new Commentary(store);
+  const tick = () => {
+    const { state, seq } = store.snapshot();
+    const ball = generateBall(state, seq + 1, editor.randomFor(seq + 1));
+    store.transaction(() => {
+      editor.publish(ball);
+      store.saveBall(ball);
+    });
+    return ball;
+  };
+  return { store, editor, tick };
+}
+const compose = (item: Brief) => item.calls[0] + ' ' + item.details[0];
+test('all nine outcomes get reviewed wording with no provider and no unfilled tokens', () => {
+  const { store, editor } = setup();
+  const kinds = new Set<string>();
+  for (const roll of [0, 0.23, 0.51, 0.61, 0.68, 0.85, 0.92, 0.97, 0.99]) {
+    const b = generateBall(initialState(), 1, () => roll);
+    editor.publish(b);
+    const kind = category(b)!;
+    kinds.add(kind);
+    assert.equal(b.commentarySource, 'ai_library');
+    assert.ok(b.commentary && !/[{}]/.test(b.commentary));
+    for (let i = 1; i <= library[kind].length; i++) {
+      const item = brief({ ...b, seq: i });
+      assert.ok(item.calls.every((s) => !/[{}]/.test(s)));
+      assert.ok(validLine(item, compose(item)));
+      assert.ok(!validLine(item, compose(item) + ' Invented wicket.'));
+    }
+  }
+  assert.equal(kinds.size, 9);
+  const records = store.db.prepare('SELECT DISTINCT line FROM commentary_library').all();
+  assert.ok(records.length >= 925);
+  for (const { line } of records) {
+    for (const [token] of String(line).matchAll(/\{\w+\}/g))
+      assert.match(
+        token,
+        /^\{(bat|bowl|score|personal|balls|overRuns|figures|rate|boundaries|overs|fours|sixes|extras)\}$/,
+      );
+  }
+  const bad = generateBall(initialState(), 1, () => 0.23);
+  bad.runs = 99;
+  editor.publish(bad);
+  assert.equal(bad.commentarySource, 'template');
+  store.close();
+});
+test('private queue survives restart and late or invalid replies never rewrite published balls', async () => {
+  const dir = mkdtempSync('/tmp/kb-batch-');
+  let app = setup(dir + '/db');
+  try {
+    let release!: () => void;
+    const waiting = new Promise<void>((resolve) => (release = resolve));
+    const pending = app.editor.prepare(async (items) => {
+      assert.equal(items.length, 18);
+      await waiting;
+      return Object.fromEntries(
+        items.map((i) => [i.seq, i.seq === 5 ? 'Made up facts' : compose(i)]),
+      );
+    });
+    assert.equal(app.store.snapshot().seq, 0);
+    assert.deepEqual(app.store.ballsAfter(0), []);
+    for (let i = 0; i < 4; i++) assert.equal(app.tick().commentarySource, 'ai_library');
+    release();
+    await pending;
+    assert.equal(app.store.ballsAfter(3)[0].commentarySource, 'ai_library');
+    app.store.close();
+    app = setup(dir + '/db');
+    assert.equal(app.tick().commentarySource, 'ai_library');
+    for (let i = 6; i <= 21; i++) {
+      const b = app.tick();
+      assert.equal(b.commentarySource, 'ai_batch');
+      assert.equal(b.commentary, compose(brief(b)));
+    }
+    assert.equal(app.tick().commentarySource, 'ai_library');
+    assert.equal(app.store.ballsAfter(0).length, 22);
+  } finally {
+    app.store.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('a failed batch leaves the entire match playable and the library available', async () => {
+  const { editor, store, tick } = setup();
+  await assert.rejects(
+    editor.prepare(async () => {
+      throw Error('offline');
+    }),
+  );
+  for (let i = 0; i < 130; i++) {
+    const b = tick();
+    assert.equal(b.commentarySource, 'ai_library');
+    assert.ok(b.commentary);
+  }
+  assert.ok(store.snapshot().state.cycle > 1);
+  store.close();
+});

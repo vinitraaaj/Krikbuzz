@@ -702,7 +702,9 @@ function Commentary({
         </div>
         <span className="subtle-badge">
           <Sparkles size={12} />
-          {ai ? 'AI commentary' : 'Scorebook commentary'}
+          {newest.some((ball) => ball.commentarySource?.startsWith('ai'))
+            ? 'AI commentary'
+            : 'Scorebook commentary'}
         </span>
       </div>
       <div className="timeline">
@@ -746,13 +748,17 @@ function Commentary({
                   </span>
                   <span className="tiny-dot" />
                   <span>
-                    {ball.commentarySource === 'ai'
-                      ? 'AI · ball data only'
-                      : ball.commentarySource === 'template'
-                        ? 'From the scorebook'
-                        : ai
-                          ? 'AI commentary pending'
-                          : 'From the scorebook'}
+                    {ball.commentarySource === 'ai_batch'
+                      ? 'AI · delivery batch'
+                      : ball.commentarySource === 'ai_library'
+                        ? 'AI · phrase library'
+                        : ball.commentarySource === 'ai'
+                          ? 'AI · ball data only'
+                          : ball.commentarySource === 'template'
+                            ? 'From the scorebook'
+                            : ai
+                              ? 'AI commentary pending'
+                              : 'From the scorebook'}
                   </span>
                 </div>
               </div>

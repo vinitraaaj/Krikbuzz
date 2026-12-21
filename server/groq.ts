@@ -1,3 +1,4 @@
+import type { Brief } from './commentary.js';
 import { readFileSync } from 'node:fs';
 import type { Store } from './store.js';
 import { Llm, locallyAbusive, type AiProvider } from './ai.js';
@@ -72,7 +73,7 @@ export class GroqProvider implements AiProvider {
   }
   private async run<T>(
     background: boolean | 'summary',
-    work: (provider: AiProvider) => Promise<T>,
+    work: (provider: Llm) => Promise<T>,
     fallback: T,
   ): Promise<T> {
     const key = this.key();
@@ -99,6 +100,9 @@ export class GroqProvider implements AiProvider {
   }
   plan(question: string) {
     return this.run(false, (p) => p.plan(question), null);
+  }
+  batch(items: Brief[]) {
+    return this.run(true, (p) => p.batch(items), null);
   }
   commentary(ball: Ball) {
     return this.run(true, (p) => p.commentary(ball), null);
