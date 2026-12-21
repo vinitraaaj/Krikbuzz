@@ -79,8 +79,8 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | M2 Live score and storage | Immutable increasing delivery sequences; legal-ball scoring; persisted match snapshots | Confirm storage survives a host restart |
 | M3 Realtime/replay | Commit-before-publish; ordered catch-up before live events | Run 50-client load test on final URL |
 | M4 Predictions | One prediction per fan/cycle/innings/over; start lock; settlement and leaderboard | Verify with live fan accounts |
-| M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Verify Groq moderation before demo |
-| M6 AI | Async commentary; data-backed questions and refusal; explicit fallback | Verify Groq credentials and quota |
+| M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Groq allow and block cases verified privately |
+| M6 AI | Async commentary; data-backed questions and refusal; explicit fallback | Live Q&A and commentary verified within quota |
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
 | G1 Two-instance Redis hub | Not implemented | Single writer is intentional for this deployment |
 | G2 Innings summary | Summary event and stored highlights | Validate real provider output |

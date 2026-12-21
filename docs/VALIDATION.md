@@ -5,12 +5,12 @@ Observed during development on macOS with Node.js 26.10.0 and on the deployed Or
 | Check | Observed result |
 | --- | --- |
 | TypeScript | `npx tsc --noEmit` passed |
-| Unit and integration suite | 34 tests passed across engine, API/realtime/persistence, and AI boundary tests |
+| Unit and integration suite | 35 tests passed across engine, API/realtime/persistence, and AI boundary tests |
 | Local 50-client periodic feed | 50 fans × 5 deliveries = 250 live messages; p50 3 ms, p95 10 ms, maximum 10 ms |
 | Local reconnect load check | Passed: two missed deliveries replayed before the next live delivery |
 | Production dependency audit | Zero reported advisories in the production dependency audit |
 | Desktop/mobile browser suite | All 6 tests passed: live views, keyboard dialog, signup, grounded answers, predictions, chat, offline reload and reconnect |
-| Real AI provider | Groq-only release requires a separate live verification with an active key |
+| Real AI provider | Groq verified on 21 December 2026. Public batting question at sequence 1323 and AI commentary at 1324 passed. Private moderation allowed praise and rejected an insult. Summary ordering has only been tested with simulated responses. |
 | Public-host 50-client latency and replay | Passed: all 50 fans saw the same 5 ordered balls; p50 32 ms, p95 142 ms, max 145 ms, clock uncertainty 18 ms; reconnect replay passed |
 | Public-host desktop/mobile browser suite | All 6 cases passed, including signup, predictions, chat, stored-data answers, offline reload and reconnect |
 | Production bundle | Health, frontend, signup and stored-data answer smoke tests passed; bundle is built locally to avoid a build on the small VPS |

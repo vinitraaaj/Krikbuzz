@@ -17,11 +17,11 @@ AI-generated code must be reviewed through the tests and the final walkthrough. 
 | Chat moderation | Untrusted message text | Server-side policy, size/rate/auth checks, HTTP 422 on rejection |
 | Innings highlights | Structured innings facts | Stored association with cycle/innings; clearly identified fallback |
 
-Provider configuration is environment-based; no model API secret belongs in the repository or client bundle. The exact provider/model used in the final live deployment should be recorded below after configuration and verification.
+The VPS reads its key from a read-only secret mount. No model key belongs in the repository or client bundle.
 
 ## Final-deployment record
 
-- The production server sends inference requests only to Groq, using `openai/gpt-oss-20b`. Live verification requires a key for a Free organization.
+- The production server sends inference requests only to Groq, using `openai/gpt-oss-20b`. Live provider checks passed for intent selection, commentary and moderation on release `8df7ac9`.
 - The model selects commentary from grounded candidates and chooses a question intent. Stored match data supplies the final numbers.
 - Prompts can include fan text. Avoid personal information in chat and questions.
 - Budget and error handling tests use simulated responses. The server limits background work and reserves capacity for interactive requests. See [VPS configuration](VPS.md#groq).
