@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre built around an ordered, replayable ball feed. An always-running India–Australia exhibition drives the scorecard, prediction game, fan conversation, and grounded match questions.
 
-**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. AI uses [manual Ollama sessions](docs/VPS.md#manual-ollama-mode) with Qwen3.5 9B. When the Mac is offline, the optional [Groq fallback](docs/VPS.md#groq-fallback) can process chat and match questions. When neither provider is available, the app labels its basic mode.
+**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. The VPS uses [Groq](docs/VPS.md#groq) as its only AI provider. When unavailable, the app labels its basic mode.
 
 **Stack:** React + TypeScript + Vite; Express + native WebSockets; SQLite in WAL mode; an OpenAI-compatible LLM provider. One service serves the web app, API, simulator, and WebSocket endpoint from the same origin.
 
@@ -40,7 +40,7 @@ The example configuration uses Groq's `openai/gpt-oss-20b`, listed in the provid
 
 Commentary work runs after score persistence and WebSocket publication, so slow inference cannot delay the live ball. Match answers are assembled from stored statistics; a model can select a supported question intent but cannot supply the final numbers. See [ARCHITECTURE.md](ARCHITECTURE.md) and the [AI usage log](docs/AI_USAGE.md).
 
-At a three-second cadence, a continuously running simulator produces **28,800 deliveries per day**. A persistent semantic cache reuses model-generated commentary only when the supplied ball facts match; one Ollama worker or two hosted workers limit background requests and provider failures trigger a retry cooldown. This reduces calls after warm-up, but it is not a guarantee of free inference. Check provider rate limits and spend caps before keeping AI enabled through the evaluation period. Provider failures leave the scoreboard operational and the fallback visible.
+At a three-second cadence, a continuously running simulator produces **28,800 deliveries per day**. A persistent semantic cache reuses model-generated commentary only when the supplied ball facts match; one VPS worker limits background requests and provider failures trigger a retry cooldown. This reduces calls after warm-up, but it is not a guarantee of free inference. Check provider rate limits and spend caps before keeping AI enabled through the evaluation period. Provider failures leave the scoreboard operational and the fallback visible.
 
 ## Test access
 
@@ -79,8 +79,8 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | M2 Live score and storage | Immutable increasing delivery sequences; legal-ball scoring; persisted match snapshots | Confirm storage survives a host restart |
 | M3 Realtime/replay | Commit-before-publish; ordered catch-up before live events | Run 50-client load test on final URL |
 | M4 Predictions | One prediction per fan/cycle/innings/over; start lock; settlement and leaderboard | Verify with live fan accounts |
-| M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Verify active session before demo |
-| M6 AI | Async commentary; data-backed questions and refusal; explicit fallback | Keep manual session active for AI evaluation |
+| M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Verify Groq moderation before demo |
+| M6 AI | Async commentary; data-backed questions and refusal; explicit fallback | Verify Groq credentials and quota |
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
 | G1 Two-instance Redis hub | Not implemented | Single writer is intentional for this deployment |
 | G2 Innings summary | Summary event and stored highlights | Validate real provider output |

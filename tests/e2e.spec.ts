@@ -93,16 +93,10 @@ test('the installed app shell reloads offline with its cached scorecard', async 
   await expect(page.getByText('Live connection', { exact: true })).toBeVisible();
 });
 
-test('footer launches only the fixed local Mac connection URL', async ({ page }, info) => {
+test('footer has no local connection actions', async ({ page }) => {
   await page.goto('/');
-  const link = page.getByRole('link', { name: 'connect macOS', exact: true });
-  await expect(link).toHaveAttribute('href', 'krikbuzz-mac://connect/');
-  await link.scrollIntoViewIfNeeded();
-  await expect(link).toBeInViewport();
-  if (info.project.name === 'mobile') {
-    await link.click();
-    await expect(
-      page.getByText('Open this link on the Mac with Krikbuzz Connect installed.'),
-    ).toBeVisible();
-  }
+  await expect(page.locator('footer')).toBeVisible();
+  await expect(page.locator('footer a')).toHaveCount(1);
+  await expect(page.locator('footer a')).toHaveAttribute('href', '/');
+  await expect(page.locator('footer button')).toHaveCount(0);
 });

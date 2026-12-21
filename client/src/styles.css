@@ -2220,19 +2220,6 @@ tfoot td {
   font-size: 8px;
   color: #a1ab93;
 }
-.connect-mac {
-  color: #475e34;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  padding: 10px 0;
-  white-space: nowrap;
-}
-.connect-mac:hover, .connect-mac:focus-visible {
-  color: #22301a;
-  text-decoration-thickness: 2px;
-}
 .footer-brand {
   font-family: var(--display);
   font-size: 13px;

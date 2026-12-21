@@ -32,14 +32,12 @@ export class GroqBudget {
   }
 }
 
-export class Hybrid implements AiProvider {
-  private retryLocal = 0;
+export class GroqProvider implements AiProvider {
   private retryCloud = 0;
   private budget: GroqBudget;
   constructor(
     store: Store,
     private watching: () => boolean,
-    private local: AiProvider = new Llm(),
   ) {
     this.budget = new GroqBudget(store);
   }
@@ -50,9 +48,6 @@ export class Hybrid implements AiProvider {
       return '';
     }
   }
-  get onMac() {
-    return this.local.configured && Date.now() >= this.retryLocal;
-  }
   private cloudReady(background: boolean) {
     return (
       Date.now() >= this.retryCloud &&
@@ -62,23 +57,16 @@ export class Hybrid implements AiProvider {
     );
   }
   get configured() {
-    return this.onMac || this.cloudReady(false);
+    return this.cloudReady(false);
   }
   get backgroundReady() {
-    return this.onMac || this.cloudReady(true);
+    return this.cloudReady(true);
   }
   private async run<T>(
     background: boolean,
     work: (provider: AiProvider) => Promise<T>,
     fallback: T,
   ): Promise<T> {
-    if (this.onMac) {
-      try {
-        return await work(this.local);
-      } catch {
-        this.retryLocal = Date.now() + 15000;
-      }
-    }
     const key = this.key();
     if (
       !key ||

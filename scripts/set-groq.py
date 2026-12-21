@@ -33,4 +33,4 @@ with tempfile.NamedTemporaryFile(mode='w',dir=path.parent,delete=False) as f:
     os.fchown(f.fileno(),0,1000)
     os.fchmod(f.fileno(),0o440)
 os.replace(f.name,path)
-print('Groq inference verified. Fallback key installed. No restart needed.')
+print('Groq inference verified. Groq key installed. No restart needed.')

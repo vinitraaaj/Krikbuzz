@@ -195,35 +195,3 @@ test('local moderation catches explicit abuse variations while allowing cricket 
   ])
     assert.equal(locallyAbusive(text), false, text);
 });
-
-test('manual Ollama session sends no provider credentials and disconnects to fallback', async () => {
-  const { createServer } = await import('node:http');
-  const { mkdtempSync, rmdirSync } = await import('node:fs');
-  const dir = mkdtempSync('/tmp/krik-test-');
-  const socket = dir + '/infer.sock';
-  const before = process.env.OLLAMA_SOCKET;
-  process.env.OLLAMA_SOCKET = socket;
-  const llm = new Llm();
-  const server = createServer(async (req, res) => {
-    let raw = '';
-    for await (const chunk of req) raw += chunk;
-    const body = JSON.parse(raw);
-    assert.equal(req.headers.authorization, undefined);
-    assert.equal(req.url, '/infer');
-    assert.equal(body.input.question, 'Top scorer?');
-    res.end(JSON.stringify({ intent: 'top_scorer' }));
-  });
-  try {
-    assert.equal(llm.configured, false);
-    await new Promise<void>((resolve) => server.listen(socket, resolve));
-    assert.equal(await llm.plan('Top scorer?'), 'top_scorer');
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-    assert.equal(llm.configured, false);
-    assert.equal(await llm.plan('Top scorer?'), null);
-  } finally {
-    if (server.listening) server.close();
-    if (before === undefined) delete process.env.OLLAMA_SOCKET;
-    else process.env.OLLAMA_SOCKET = before;
-    rmdirSync(dir);
-  }
-});

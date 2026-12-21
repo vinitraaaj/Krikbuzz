@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { Store } from '../server/store.js';
-import { GroqBudget, Hybrid } from '../server/hybrid.js';
+import { GroqBudget, GroqProvider } from '../server/groq.js';
 import { generateBall, initialState } from '../server/engine.js';
 
 test('rolling caps survive restarts and reserve interactive requests', () => {
@@ -27,35 +27,15 @@ test('rolling caps survive restarts and reserve interactive requests', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test('manual disconnect, stale socket, recovery and cloud errors use controlled fallbacks', async () => {
-  const dir = mkdtempSync('/tmp/khybrid-');
+test('Groq loads the key dynamically, skips unattended work and cools down after rate limits', async () => {
+  const dir = mkdtempSync('/tmp/kgroq-');
   const store = new Store(':memory:');
   const old = process.env.GROQ_KEY_FILE,
     fetchBefore = globalThis.fetch;
   process.env.GROQ_KEY_FILE = dir + '/key';
-  let online = false,
-    broken = false,
-    cloudCalls = 0,
+  let cloudCalls = 0,
     cloudFailed = false;
-  const local = {
-    get configured() {
-      return online;
-    },
-    async plan() {
-      if (broken) throw Error();
-      return 'score';
-    },
-    async moderate() {
-      return false;
-    },
-    async commentary() {
-      return null;
-    },
-    async summary() {
-      return null;
-    },
-  };
-  const hybrid = new Hybrid(store, () => false, local);
+  const groq = new GroqProvider(store, () => false);
   globalThis.fetch = async (url, init) => {
     assert.equal(url, 'https://api.groq.com/openai/v1/chat/completions');
     assert.equal(JSON.parse(String(init?.body)).model, 'openai/gpt-oss-20b');
@@ -65,21 +45,15 @@ test('manual disconnect, stale socket, recovery and cloud errors use controlled 
       : Response.json({ choices: [{ message: { content: '{"intent":"top_scorer"}' } }] });
   };
   try {
-    assert.equal(hybrid.configured, false);
+    assert.equal(groq.configured, false);
     writeFileSync(dir + '/key', 'test-only');
-    assert.equal(await hybrid.commentary(generateBall(initialState(), 1, () => 0.1)), null);
+    assert.equal(await groq.commentary(generateBall(initialState(), 1, () => 0.1)), null);
     assert.equal(cloudCalls, 0);
-    assert.equal(await hybrid.plan('leading batter?'), 'top_scorer');
-    online = true;
-    assert.equal(await hybrid.plan('score?'), 'score');
-    assert.equal(await hybrid.moderate('Hello'), false);
-    assert.equal(cloudCalls, 1);
-    broken = true;
-    assert.equal(await hybrid.plan('leader?'), 'top_scorer');
+    assert.equal(await groq.plan('leading batter?'), 'top_scorer');
     cloudFailed = true;
-    await assert.rejects(hybrid.moderate('Hello'));
-    assert.equal(await hybrid.plan('leader?'), null);
-    assert.equal(cloudCalls, 3);
+    await assert.rejects(groq.moderate('Hello'));
+    assert.equal(await groq.plan('leader?'), null);
+    assert.equal(cloudCalls, 2);
   } finally {
     globalThis.fetch = fetchBefore;
     if (old === undefined) delete process.env.GROQ_KEY_FILE;

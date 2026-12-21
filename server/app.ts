@@ -1,4 +1,4 @@
-import { Hybrid } from './hybrid.js';
+import { GroqProvider } from './groq.js';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import helmet from 'helmet';
 import { createServer } from 'node:http';
@@ -106,11 +106,11 @@ export async function createApp(options: AppOptions = {}) {
   });
   const server = createServer(app);
   const hub = new Hub(server, store);
-  const hybrid =
-    !options.llm && process.env.OLLAMA_SOCKET && process.env.GROQ_KEY_FILE
-      ? new Hybrid(store, () => hub.count > 0)
+  const groq =
+    !options.llm && process.env.GROQ_KEY_FILE
+      ? new GroqProvider(store, () => hub.count > 0)
       : undefined;
-  const llm = options.llm ?? hybrid ?? new Llm();
+  const llm = options.llm ?? groq ?? new Llm();
   const requestedInterval = options.ballIntervalMs ?? Number(process.env.BALL_INTERVAL_MS || 3000);
   if (!Number.isFinite(requestedInterval) || requestedInterval < 1)
     throw new Error('BALL_INTERVAL_MS must be a positive number');
@@ -128,14 +128,13 @@ export async function createApp(options: AppOptions = {}) {
     void job.finally(() => jobs.delete(job));
   };
 
-  // A manual session should serve live balls before spending GPU time on replay.
-  const manual = Boolean(process.env.OLLAMA_SOCKET);
+  // Prioritize live balls and bound background work on the free plan.
   function drainAi() {
     if (closed || !llm.configured || Date.now() < providerRetryAt) return;
-    while (activeAi < (manual ? 1 : 2)) {
+    while (activeAi < (groq ? 1 : 2)) {
       const pending = store.db
         .prepare(
-          `SELECT seq,attempts FROM ai_jobs WHERE next_at<=? ORDER BY seq ${manual ? 'DESC' : 'ASC'} LIMIT 8`,
+          `SELECT seq,attempts FROM ai_jobs WHERE next_at<=? ORDER BY seq ${groq ? 'DESC' : 'ASC'} LIMIT 8`,
         )
         .all(Date.now())
         .find((r) => !inFlight.has(Number(r.seq)));
@@ -150,12 +149,8 @@ export async function createApp(options: AppOptions = {}) {
         .update(
           JSON.stringify([
             'commentary-v3',
-            hybrid && !hybrid.onMac
-              ? 'groq-fallback'
-              : process.env.OLLAMA_SOCKET
-                ? 'ollama'
-                : process.env.LLM_BASE_URL || 'groq',
-            process.env.LLM_MODEL || 'openai/gpt-oss-20b',
+            groq ? 'groq' : process.env.LLM_BASE_URL || 'groq',
+            groq ? 'openai/gpt-oss-20b' : process.env.LLM_MODEL || 'openai/gpt-oss-20b',
             ball.batterName,
             ball.bowlerName,
             ball.kind,
@@ -173,7 +168,7 @@ export async function createApp(options: AppOptions = {}) {
           try {
             const cached = store.db.prepare('SELECT commentary FROM ai_cache WHERE key=?').get(key);
             const line = cached ? String(cached.commentary) : await llm.commentary(ball);
-            if (!line && hybrid && !hybrid.backgroundReady) {
+            if (!line && groq && !groq.backgroundReady) {
               store.db.prepare('DELETE FROM ai_jobs WHERE seq=?').run(seq);
               return;
             }
@@ -207,7 +202,7 @@ export async function createApp(options: AppOptions = {}) {
             }
           } catch {
             aiFailed = true;
-            providerRetryAt = Date.now() + (process.env.OLLAMA_SOCKET ? 15000 : 60000);
+            providerRetryAt = Date.now() + 60000;
             if (!closed)
               store.db
                 .prepare('UPDATE ai_jobs SET next_at=? WHERE seq=?')
@@ -262,7 +257,7 @@ export async function createApp(options: AppOptions = {}) {
       state,
       lastSeq: seq,
       nextBallAt: new Date(nextBallAt).toISOString(),
-      aiStatus: llm.configured && (hybrid || !aiFailed) ? 'connected' : 'fallback',
+      aiStatus: llm.configured && (groq || !aiFailed) ? 'connected' : 'fallback',
       viewerCount: hub.count,
     };
   }
@@ -297,7 +292,7 @@ export async function createApp(options: AppOptions = {}) {
       store.saveBall(ball);
       settle(ball);
       // Expire only pending work. The stored delivery and its template stay intact.
-      if (manual) store.db.prepare('DELETE FROM ai_jobs WHERE seq<=?').run(ball.seq - 6);
+      if (groq) store.db.prepare('DELETE FROM ai_jobs WHERE seq<=?').run(ball.seq - 6);
       if (llm.configured) store.db.prepare('INSERT INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
     });
     nextBallAt = Date.now() + interval;
@@ -322,7 +317,7 @@ export async function createApp(options: AppOptions = {}) {
   // fans, leaderboard scores, chat or historical performance figures.
   if (store.snapshot().seq === 0) for (let i = 0; i < (options.seedBalls ?? 14); i++) tick();
   if (llm.configured)
-    for (const ball of store.recentBalls(manual ? 6 : 120))
+    for (const ball of store.recentBalls(groq ? 6 : 120))
       if (ball.commentarySource !== 'ai')
         store.db.prepare('INSERT OR IGNORE INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
   const aiTimer = setInterval(drainAi, 1000);

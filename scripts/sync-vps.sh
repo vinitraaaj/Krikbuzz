@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${VPS_KEY:?Set VPS_KEY to the local SSH private key path}"
 host=${VPS_HOST:-ubuntu@129.154.242.239}
-ssh_args=(-i "$VPS_KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes)
+ssh_args=(-i "$VPS_KEY" -o ClearAllForwardings=yes -o ForwardAgent=no -o ForwardX11=no -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes)
 revision=$(git rev-parse HEAD)
 test "$(git branch --show-current)" = main
 if [[ -n $(git status --porcelain) || $(git ls-remote origin refs/heads/main | cut -f1) != "$revision" ]]; then

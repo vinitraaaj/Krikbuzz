@@ -21,16 +21,9 @@ Provider configuration is environment-based; no model API secret belongs in the 
 
 ## Final-deployment record
 
-- Provider/model: Ollama qwen3.5:9b on Apple M4, manual SSH session.
-- Live provider verification passed for commentary and a public match question. Local checks covered moderation, intent, commentary and highlight ordering. The model chooses from factual lines. It never supplies the score.
+- The production server sends inference requests only to Groq, using `openai/gpt-oss-20b`. Live verification requires a key for a Free organization.
+- The model selects commentary from grounded candidates and chooses a question intent. Stored match data supplies the final numbers.
+- Prompts can include fan text. Avoid personal information in chat and questions.
+- Budget and error handling tests use simulated responses. The server limits background work and reserves capacity for interactive requests. See [VPS configuration](VPS.md#groq).
 - Public live-link 50-client test passed after redeployment. See [validation](VALIDATION.md).
-- Candidate's full code walkthrough: **pending**.
-
-The optional hosted example is `openai/gpt-oss-20b` on Groq. Its request uses low reasoning effort and a completion budget that accommodates internal reasoning before the final JSON; other configured models use the normal short completion path. Model-compatibility assumptions were checked against the provider's [model list](https://console.groq.com/docs/models), [structured-output guidance](https://console.groq.com/docs/structured-outputs), and [reasoning documentation](https://console.groq.com/docs/reasoning). Actual account access, quota, latency, and live responses still require provider verification.
-
-Without a configured provider, fallback text and deterministic stored-stat answers support local development. This degraded mode does not demonstrate all AI requirements. Keep that distinction visible in the interface and submission documentation.
-
-
-## Hybrid deployment
-
-The operator's Mac is preferred. When disconnected or unreachable, the server can use Groq gpt-oss-20b for fan chat, questions and a limited number of background requests. No passwords, session tokens or account details are included in prompts. Fans should avoid personal data in their messages. Budget and failover tests use simulated responses. Live Groq verification requires a Free organization key.
+- Candidate's full code walkthrough is pending.
