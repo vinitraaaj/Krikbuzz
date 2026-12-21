@@ -11,22 +11,30 @@ export class GroqBudget {
       'CREATE TABLE IF NOT EXISTS groq_calls(at INTEGER NOT NULL, background INTEGER NOT NULL)',
     );
   }
-  available(background: boolean, now = Date.now()) {
+  available(background: boolean | 'summary', now = Date.now()) {
     const calls = this.store.db
       .prepare('SELECT at,background FROM groq_calls WHERE at>?')
       .all(now - 86400000);
     const auto = calls.filter((c) => c.background);
+    // Existing rows use 0 for interactive requests and 1 for commentary.
+    const isSummary = background === 'summary';
+    const sameKind = auto.filter((c) => c.background === (isSummary ? 2 : 1));
     return (
       calls.length < 90 &&
       calls.filter((c) => Number(c.at) > now - 60000).length < 5 &&
-      (!background || (auto.length < 18 && !auto.some((c) => Number(c.at) > now - 600000)))
+      (!background ||
+        (auto.length < 18 &&
+          sameKind.length < (isSummary ? 6 : 12) &&
+          !sameKind.some((c) => Number(c.at) > now - 600000)))
     );
   }
-  reserve(background: boolean, now = Date.now()) {
+  reserve(background: boolean | 'summary', now = Date.now()) {
     return this.store.transaction(() => {
       if (!this.available(background, now)) return false;
       this.store.db.prepare('DELETE FROM groq_calls WHERE at<=?').run(now - 86400000);
-      this.store.db.prepare('INSERT INTO groq_calls VALUES(?,?)').run(now, Number(background));
+      this.store.db
+        .prepare('INSERT INTO groq_calls VALUES(?,?)')
+        .run(now, background === 'summary' ? 2 : Number(background));
       return true;
     });
   }
@@ -48,7 +56,7 @@ export class GroqProvider implements AiProvider {
       return '';
     }
   }
-  private cloudReady(background: boolean) {
+  private cloudReady(background: boolean | 'summary') {
     return (
       Date.now() >= this.retryCloud &&
       !!this.key() &&
@@ -63,7 +71,7 @@ export class GroqProvider implements AiProvider {
     return this.cloudReady(true);
   }
   private async run<T>(
-    background: boolean,
+    background: boolean | 'summary',
     work: (provider: AiProvider) => Promise<T>,
     fallback: T,
   ): Promise<T> {
@@ -96,6 +104,6 @@ export class GroqProvider implements AiProvider {
     return this.run(true, (p) => p.commentary(ball), null);
   }
   summary(state: MatchState) {
-    return this.run(true, (p) => p.summary(state), null);
+    return this.run('summary', (p) => p.summary(state), null);
   }
 }

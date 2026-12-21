@@ -1364,7 +1364,12 @@ function Insights({
     runs: balls.filter((ball) => ball.over === index).reduce((sum, ball) => sum + ball.runs, 0),
   }));
   const maxOver = Math.max(12, ...overs.map((over) => over.runs));
-  const summary = summaries.filter((item) => item.cycle === match.state.cycle).at(-1);
+  const recent = [...summaries].sort((a, b) => b.cycle - a.cycle || b.innings - a.innings);
+  const summary = recent[0];
+  const latestAI = recent.find((item) => item.source === 'ai');
+  const visibleSummaries = summary
+    ? [summary, ...(latestAI && latestAI !== summary ? [latestAI] : [])]
+    : [];
   return (
     <>
       <section className="panel insights-panel">
@@ -1475,12 +1480,14 @@ function Insights({
           </div>
         </section>
       </div>
-      {summary && (
-        <section className="panel summary-panel">
+      {visibleSummaries.map((summary) => (
+        <section key={summary.cycle + '-' + summary.innings} className="panel summary-panel">
           <div className="panel-heading">
             <div className="label-with-icon">
               <Sparkles size={17} />
-              <SectionLabel>INNINGS {summary.innings} · THE HIGHLIGHTS</SectionLabel>
+              <SectionLabel>
+                MATCH {summary.cycle} · INNINGS {summary.innings}
+              </SectionLabel>
             </div>
             <span className="subtle-badge">
               {summary.source === 'ai' ? 'AI summary' : 'Scorebook summary'}
@@ -1493,7 +1500,7 @@ function Insights({
             </div>
           ))}
         </section>
-      )}
+      ))}
     </>
   );
 }

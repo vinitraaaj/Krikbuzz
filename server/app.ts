@@ -183,23 +183,6 @@ export async function createApp(options: AppOptions = {}) {
             });
             hub.broadcast({ type: 'commentary', seq, commentary: line, source: 'ai' });
             aiFailed = false;
-            if (ball.state.status !== 'live') {
-              try {
-                const highlights = await llm.summary(ball.state);
-                if (!closed && highlights) {
-                  store.saveSummary(ball.cycle, ball.innings, highlights, 'ai');
-                  hub.broadcast({
-                    type: 'summary',
-                    cycle: ball.cycle,
-                    innings: ball.innings,
-                    highlights,
-                    source: 'ai',
-                  });
-                }
-              } catch {
-                /* Grounded highlights remain available if optional summary fails. */
-              }
-            }
           } catch {
             aiFailed = true;
             providerRetryAt = Date.now() + 60000;
@@ -308,6 +291,26 @@ export async function createApp(options: AppOptions = {}) {
         highlights,
         source: 'template',
       });
+      // An innings end gets its own request, independent of commentary and its cooldown.
+      if (llm.configured)
+        track(
+          (async () => {
+            try {
+              const highlights = await llm.summary(ball.state);
+              if (closed || !highlights) return;
+              store.saveSummary(ball.cycle, ball.innings, highlights, 'ai');
+              hub.broadcast({
+                type: 'summary',
+                cycle: ball.cycle,
+                innings: ball.innings,
+                highlights,
+                source: 'ai',
+              });
+            } catch {
+              // Keep the three scorebook facts when inference is unavailable.
+            }
+          })(),
+        );
     }
     // Persist and fan out first. Provider latency never enters the critical path.
     setImmediate(drainAi);

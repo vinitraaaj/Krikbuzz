@@ -195,12 +195,16 @@ export function useLiveMatch() {
             setConnection('live');
             break;
           case 'summary':
-            setSummaries((previous) => [
-              ...previous.filter(
-                (item) => item.cycle !== message.cycle || item.innings !== message.innings,
-              ),
-              message,
-            ]);
+            setSummaries((previous) =>
+              [
+                ...previous.filter(
+                  (item) => item.cycle !== message.cycle || item.innings !== message.innings,
+                ),
+                message,
+              ]
+                .sort((a, b) => b.cycle - a.cycle || b.innings - a.innings)
+                .slice(0, 6),
+            );
             break;
         }
       };

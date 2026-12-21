@@ -11,8 +11,13 @@ test('rolling caps survive restarts and reserve interactive requests', () => {
   let store = new Store(path);
   try {
     let b = new GroqBudget(store);
-    for (let i = 0; i < 18; i++) assert.ok(b.reserve(true, i * 600000));
-    assert.equal(b.reserve(true, 18000000), false);
+    for (let i = 0; i < 12; i++) assert.ok(b.reserve(true, i * 600000));
+    assert.equal(b.reserve(true, 6600000), false);
+    for (let i = 0; i < 6; i++) {
+      assert.ok(b.reserve('summary', (i + 11) * 600000));
+      assert.equal(b.reserve('summary', (i + 11) * 600000 + 1), false);
+    }
+    assert.equal(b.reserve('summary', 18000000), false);
     store.close();
     store = new Store(path);
     b = new GroqBudget(store);

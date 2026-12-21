@@ -637,3 +637,31 @@ test('scoped batting questions and innings-break target use the right persisted 
     await isolated.close();
   }
 });
+
+test('an innings receives three persisted AI highlights even without commentary', async () => {
+  const highlights = ['Final score', 'Leading batter', 'Boundaries'];
+  const llm: AiProvider = {
+    configured: true,
+    moderate: async () => true,
+    plan: async () => null,
+    commentary: async () => null,
+    summary: async () => highlights,
+  };
+  const app = await createApp({ dbPath: ':memory:', simulate: false, seedBalls: 0, llm });
+  const origin = 'http://127.0.0.1:' + (await app.start(0));
+  const fan = socket(origin, 0);
+  try {
+    await fan.ready;
+    for (let i = 0; i < 30; i++) app.tick(() => 0.1);
+    await until(
+      () => fan.messages.some((e) => e.type === 'summary' && e.source === 'ai'),
+      'AI highlights arrive without commentary',
+    );
+    const { body } = await request('/api/matches/demo/stats', undefined, undefined, origin);
+    assert.equal(body.summaries[0].source, 'ai');
+    assert.deepEqual(body.summaries[0].highlights, highlights);
+  } finally {
+    fan.ws.close();
+    await app.close();
+  }
+});
