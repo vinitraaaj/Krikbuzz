@@ -380,6 +380,21 @@ export default function App() {
           </a>
           <span>Built for the love of the game.</span>
           <span className="footer-right">5-over exhibition · Simulated live match</span>
+          <a
+            className="connect-mac"
+            href="krikbuzz-mac://connect/"
+            title="Start a private Ollama session on a Mac with Krikbuzz Connect installed"
+            onClick={(event) => {
+              if (!navigator.userAgent.includes('Macintosh') || navigator.maxTouchPoints > 1) {
+                event.preventDefault();
+                showToast('Open this link on the Mac with Krikbuzz Connect installed.');
+                return;
+              }
+              showToast('Choose Open, then Connect on your Mac. Requires Krikbuzz Connect.');
+            }}
+          >
+            connect macOS
+          </a>
         </footer>
       </main>
       {match && (
