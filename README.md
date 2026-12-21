@@ -2,6 +2,8 @@
 
 A mobile-first cricket match centre built around an ordered, replayable ball feed. An always-running India–Australia exhibition drives the scorecard, prediction game, fan conversation, and grounded match questions.
 
+**Live demo:** https://krikbuzz.129.154.242.239.sslip.io — deployed on the existing Oracle VPS with persistent storage and HTTPS. Real AI provider configuration is still pending; the app currently labels fallback commentary and basic filtering explicitly. See [public-host validation](docs/VALIDATION.md).
+
 **Stack:** React + TypeScript + Vite; Express + native WebSockets; SQLite in WAL mode; an OpenAI-compatible LLM provider. One service serves the web app, API, simulator, and WebSocket endpoint from the same origin.
 
 ## Run locally
@@ -90,6 +92,6 @@ Current validation evidence belongs in [docs/VALIDATION.md](docs/VALIDATION.md).
 
 Use a fresh, public GitHub repository created after the permitted start time. Commit actual progress across the available working days; do not fabricate dates or rewrite history to simulate work. Keep the live service available through **31 January**, and test in an incognito window before submitting. The supplied brief says submission links lock after submission.
 
-See [deployment instructions](docs/DEPLOYMENT.md). Keep the app as one always-on process with a persistent disk. Free hosts that sleep or discard their local filesystem are unsuitable for the final demo. No paid service is activated by these files.
+See [Oracle VPS deployment](docs/VPS.md) for the current deployment and [alternative hosting instructions](docs/DEPLOYMENT.md) for the optional Render configuration. Keep the app as one always-on process with a persistent disk. Free hosts that sleep or discard their local filesystem are unsuitable for the final demo.
 
 The final walkthrough should cover the full codebase, with particular attention to replay ordering, grounded AI answers, prediction race conditions, and what must change at 100,000 fans.
