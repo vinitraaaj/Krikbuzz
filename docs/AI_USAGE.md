@@ -29,3 +29,8 @@ Provider configuration is environment-based; no model API secret belongs in the 
 The optional hosted example is `openai/gpt-oss-20b` on Groq. Its request uses low reasoning effort and a completion budget that accommodates internal reasoning before the final JSON; other configured models use the normal short completion path. Model-compatibility assumptions were checked against the provider's [model list](https://console.groq.com/docs/models), [structured-output guidance](https://console.groq.com/docs/structured-outputs), and [reasoning documentation](https://console.groq.com/docs/reasoning). Actual account access, quota, latency, and live responses still require provider verification.
 
 Without a configured provider, fallback text and deterministic stored-stat answers support local development. This degraded mode does not demonstrate all AI requirements. Keep that distinction visible in the interface and submission documentation.
+
+
+## Hybrid deployment
+
+The operator's Mac is preferred. When disconnected or unreachable, the server can use Groq gpt-oss-20b for fan chat, questions and a limited number of background requests. No passwords, session tokens or account details are included in prompts. Fans should avoid personal data in their messages. Budget and failover tests use simulated responses. Live Groq verification requires a Free organization key.

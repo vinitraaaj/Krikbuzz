@@ -123,7 +123,9 @@ export function locallyAbusive(text: string): boolean {
   );
 }
 export class Llm implements AiProvider {
+  constructor(private readonly groqKey?: string) {}
   get configured() {
+    if (this.groqKey) return true;
     const path = process.env.OLLAMA_SOCKET;
     if (!path) return !!process.env.LLM_API_KEY?.trim();
     try {
@@ -134,9 +136,14 @@ export class Llm implements AiProvider {
   }
   private async json(system: string, input: unknown): Promise<Record<string, unknown>> {
     if (!this.configured) throw new Error('AI provider is not configured');
-    if (process.env.OLLAMA_SOCKET) return infer(process.env.OLLAMA_SOCKET, system, input);
-    const base = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
-    const model = process.env.LLM_MODEL || 'openai/gpt-oss-20b';
+    if (!this.groqKey && process.env.OLLAMA_SOCKET)
+      return infer(process.env.OLLAMA_SOCKET, system, input);
+    const base = this.groqKey
+      ? 'https://api.groq.com/openai/v1'
+      : (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
+    const model = this.groqKey
+      ? 'openai/gpt-oss-20b'
+      : process.env.LLM_MODEL || 'openai/gpt-oss-20b';
     // GPT-OSS needs room for its internal reasoning as well as final JSON.
     // Other configured models keep the small, widely supported token limit.
     const generation = model.startsWith('openai/gpt-oss-')
@@ -144,9 +151,10 @@ export class Llm implements AiProvider {
       : { max_tokens: 180 };
     const response = await fetch(`${base}/chat/completions`, {
       method: 'POST',
+      redirect: 'error',
       signal: AbortSignal.timeout(5000),
       headers: {
-        Authorization: `Bearer ${process.env.LLM_API_KEY}`,
+        Authorization: `Bearer ${this.groqKey ?? process.env.LLM_API_KEY}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

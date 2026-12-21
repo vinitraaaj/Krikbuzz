@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre built around an ordered, replayable ball feed. An always-running India–Australia exhibition drives the scorecard, prediction game, fan conversation, and grounded match questions.
 
-**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. AI uses [manual Ollama sessions](docs/VPS.md#manual-ollama-mode) with Qwen3.5 9B. Offline sessions use the labeled fallback. While connected, chat and questions are processed on the operator’s Mac.
+**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. AI uses [manual Ollama sessions](docs/VPS.md#manual-ollama-mode) with Qwen3.5 9B. When the Mac is offline, the optional [Groq fallback](docs/VPS.md#groq-fallback) can process chat and match questions. When neither provider is available, the app labels its basic mode.
 
 **Stack:** React + TypeScript + Vite; Express + native WebSockets; SQLite in WAL mode; an OpenAI-compatible LLM provider. One service serves the web app, API, simulator, and WebSocket endpoint from the same origin.
 

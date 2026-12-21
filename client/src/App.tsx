@@ -983,7 +983,7 @@ function AskMatch({
         </span>
         <div>
           <h2>Ask the match</h2>
-          <span>Curiosity has a front-row seat.</span>
+          <span>Questions may be sent to Groq.</span>
         </div>
         <span className="grounded-dot" title="Answers grounded in stored match data" />
       </div>
@@ -1239,8 +1239,8 @@ function FanChat({
       <div className="chat-footnote">
         <ShieldCheck size={11} />
         {ai
-          ? 'AI moderated. Cricket brings us together.'
-          : 'Basic filtering active · AI moderation not configured.'}
+          ? 'AI moderation may use Groq.'
+          : 'Basic filter · Groq may process chat when online.'}
       </div>
     </section>
   );

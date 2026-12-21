@@ -1,3 +1,4 @@
+import { Hybrid } from './hybrid.js';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import helmet from 'helmet';
 import { createServer } from 'node:http';
@@ -105,7 +106,11 @@ export async function createApp(options: AppOptions = {}) {
   });
   const server = createServer(app);
   const hub = new Hub(server, store);
-  const llm = options.llm ?? new Llm();
+  const hybrid =
+    !options.llm && process.env.OLLAMA_SOCKET && process.env.GROQ_KEY_FILE
+      ? new Hybrid(store, () => hub.count > 0)
+      : undefined;
+  const llm = options.llm ?? hybrid ?? new Llm();
   const requestedInterval = options.ballIntervalMs ?? Number(process.env.BALL_INTERVAL_MS || 3000);
   if (!Number.isFinite(requestedInterval) || requestedInterval < 1)
     throw new Error('BALL_INTERVAL_MS must be a positive number');
@@ -145,7 +150,11 @@ export async function createApp(options: AppOptions = {}) {
         .update(
           JSON.stringify([
             'commentary-v3',
-            process.env.OLLAMA_SOCKET ? 'ollama' : process.env.LLM_BASE_URL || 'groq',
+            hybrid && !hybrid.onMac
+              ? 'groq-fallback'
+              : process.env.OLLAMA_SOCKET
+                ? 'ollama'
+                : process.env.LLM_BASE_URL || 'groq',
             process.env.LLM_MODEL || 'openai/gpt-oss-20b',
             ball.batterName,
             ball.bowlerName,
@@ -164,6 +173,10 @@ export async function createApp(options: AppOptions = {}) {
           try {
             const cached = store.db.prepare('SELECT commentary FROM ai_cache WHERE key=?').get(key);
             const line = cached ? String(cached.commentary) : await llm.commentary(ball);
+            if (!line && hybrid && !hybrid.backgroundReady) {
+              store.db.prepare('DELETE FROM ai_jobs WHERE seq=?').run(seq);
+              return;
+            }
             if (!line) throw new Error('Invalid AI commentary');
             if (closed) return;
             store.transaction(() => {
@@ -249,7 +262,7 @@ export async function createApp(options: AppOptions = {}) {
       state,
       lastSeq: seq,
       nextBallAt: new Date(nextBallAt).toISOString(),
-      aiStatus: llm.configured && !aiFailed ? 'connected' : 'fallback',
+      aiStatus: llm.configured && (hybrid || !aiFailed) ? 'connected' : 'fallback',
       viewerCount: hub.count,
     };
   }

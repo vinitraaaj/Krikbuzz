@@ -54,3 +54,9 @@ VPS_KEY="$HOME/.ssh/your-key" node scripts/ollama-bridge.mjs
 ```
 
 Keep that terminal open. Ctrl+C ends the connection. After a clean disconnect the app uses template commentary, deterministic questions and local basic filtering. While a configured model is unreachable, unverified chat is temporarily blocked. Relaunch after sleep or a broken SSH connection. No provider key or additional public port is needed. Avoid running concurrent sessions.
+
+## Groq fallback
+
+For the hybrid deployment keep the manual Ollama settings above. The host uses a root-only parent directory at `/opt/krikbuzz/private` (0700) with a `groq` subdirectory owned by root, group 1000 (0750). The staging script mounts only this subdirectory read-only at `/run/groq`. Install `scripts/set-groq.py` as root at `/usr/local/sbin/krikbuzz-set-groq` (0700). Run `sudo /usr/local/sbin/krikbuzz-set-groq` in an interactive SSH terminal. Use a dedicated Groq Free organization and confirm the billing plan before proceeding. The script makes one test request outside the app budget, then saves the key atomically. The application picks up changes without a restart. Keep the key out of shell commands and Git.
+
+Ollama takes priority. After a socket error it is retried after 15 seconds. Groq uses openai/gpt-oss-20b. The server counts attempted calls in SQLite and allows up to 5 per minute and 90 per rolling 24 hours. Background work requires a viewer and is limited to one request per 10 minutes and 18 per 24 hours within that total. These caps do not control billing on a paid account or usage by other apps. When no provider is available the app uses templates, stored data and basic chat filtering. An in-flight moderation failure rejects that message. Groq errors trigger a 60-second cooldown.

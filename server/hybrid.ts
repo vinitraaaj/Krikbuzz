@@ -1,0 +1,113 @@
+import { readFileSync } from 'node:fs';
+import type { Store } from './store.js';
+import { Llm, locallyAbusive, type AiProvider } from './ai.js';
+import type { Ball, MatchState } from '../shared/types.js';
+
+// Reserve before sending, including unsuccessful requests. Roll over by age,
+// not calendar date, so a restart or midnight cannot create a second budget.
+export class GroqBudget {
+  constructor(private store: Store) {
+    store.db.exec(
+      'CREATE TABLE IF NOT EXISTS groq_calls(at INTEGER NOT NULL, background INTEGER NOT NULL)',
+    );
+  }
+  available(background: boolean, now = Date.now()) {
+    const calls = this.store.db
+      .prepare('SELECT at,background FROM groq_calls WHERE at>?')
+      .all(now - 86400000);
+    const auto = calls.filter((c) => c.background);
+    return (
+      calls.length < 90 &&
+      calls.filter((c) => Number(c.at) > now - 60000).length < 5 &&
+      (!background || (auto.length < 18 && !auto.some((c) => Number(c.at) > now - 600000)))
+    );
+  }
+  reserve(background: boolean, now = Date.now()) {
+    return this.store.transaction(() => {
+      if (!this.available(background, now)) return false;
+      this.store.db.prepare('DELETE FROM groq_calls WHERE at<=?').run(now - 86400000);
+      this.store.db.prepare('INSERT INTO groq_calls VALUES(?,?)').run(now, Number(background));
+      return true;
+    });
+  }
+}
+
+export class Hybrid implements AiProvider {
+  private retryLocal = 0;
+  private retryCloud = 0;
+  private budget: GroqBudget;
+  constructor(
+    store: Store,
+    private watching: () => boolean,
+    private local: AiProvider = new Llm(),
+  ) {
+    this.budget = new GroqBudget(store);
+  }
+  private key() {
+    try {
+      return readFileSync(process.env.GROQ_KEY_FILE!, 'utf8').trim();
+    } catch {
+      return '';
+    }
+  }
+  get onMac() {
+    return this.local.configured && Date.now() >= this.retryLocal;
+  }
+  private cloudReady(background: boolean) {
+    return (
+      Date.now() >= this.retryCloud &&
+      !!this.key() &&
+      this.budget.available(background) &&
+      (!background || this.watching())
+    );
+  }
+  get configured() {
+    return this.onMac || this.cloudReady(false);
+  }
+  get backgroundReady() {
+    return this.onMac || this.cloudReady(true);
+  }
+  private async run<T>(
+    background: boolean,
+    work: (provider: AiProvider) => Promise<T>,
+    fallback: T,
+  ): Promise<T> {
+    if (this.onMac) {
+      try {
+        return await work(this.local);
+      } catch {
+        this.retryLocal = Date.now() + 15000;
+      }
+    }
+    const key = this.key();
+    if (
+      !key ||
+      Date.now() < this.retryCloud ||
+      (background && !this.watching()) ||
+      !this.budget.reserve(background)
+    )
+      return fallback;
+    try {
+      return await work(new Llm(key));
+    } catch (error) {
+      this.retryCloud = Date.now() + 60000;
+      throw error;
+    }
+  }
+  async moderate(text: string) {
+    if (locallyAbusive(text)) return false;
+    if (!this.configured) return true;
+    const decision = await this.run<boolean | null>(false, (p) => p.moderate(text), null);
+    if (decision === null) throw new Error('Moderation unavailable');
+    return decision;
+  }
+  plan(question: string) {
+    return this.run(false, (p) => p.plan(question), null);
+  }
+  commentary(ball: Ball) {
+    return this.run(true, (p) => p.commentary(ball), null);
+  }
+  summary(state: MatchState) {
+    return this.run(true, (p) => p.summary(state), null);
+  }
+}
