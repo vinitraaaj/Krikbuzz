@@ -14,7 +14,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "test:load": "node --import tsx tests/load.ts",
     "test:e2e": "playwright test",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "sync:vps": "bash scripts/sync-vps.sh"
   },
   "dependencies": {
     "express": "^5.1.0",

@@ -1,10 +1,8 @@
 # Oracle VPS deployment
 
-Krikbuzz is built locally with `npm run build:release`. The `release/` directory contains a bundled Node.js server and the static frontend; it contains no environment file or database. This avoids dependency installation and frontend compilation on a small VPS hosting another application.
+Krikbuzz is built locally with `npm run build:release`. The `release/` directory contains a bundled Node.js server and the static frontend; it contains no environment file or database. This avoids dependency installation and frontend compilation on a small VPS.
 
-The current target is the existing `huee-prod` instance. Its Huee app and Nginx routes must be preserved. Krikbuzz uses a separate container, release directory, database directory and hostname. Do not replace a default Nginx server or the existing Huee configuration.
-
-The deployed hostname is `krikbuzz.129.154.242.239.sslip.io`. HTTPS uses an independent certificate valid through 21 March 2027. The existing `snap.certbot.renew.timer` is scheduled to handle renewals. Public load/browser checks and a real container restart passed; see `VALIDATION.md`.
+The Ubuntu 24.04 host runs only Krikbuzz as a web application. Ubuntu packages provide Docker, Nginx and Certbot. The firewall admits SSH and HTTP/HTTPS. The public hostname is `krikbuzz.129.154.242.239.sslip.io`. The systemd `certbot.timer` handles renewals.
 
 ## Layout
 
@@ -20,7 +18,7 @@ Set `DATABASE_PATH=/data/krikbuzz.sqlite`, `PORT=3001`, `BALL_INTERVAL_MS=3000` 
 
 ## AI credentials
 
-Edit the server-only environment file privately to set `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`. Never copy credentials from the existing Huee application. Keep the private admin password in this same restricted file. Recreate only the Krikbuzz container to apply changed environment variables; restarting a container does not re-read its env-file.
+Edit the server-only environment file privately to set `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`. Generate new credentials on a fresh installation. Keep the private admin password in this same restricted file. Recreate only the Krikbuzz container to apply changed environment variables; restarting a container does not re-read its env-file.
 
 Without a configured AI key, the app remains a clearly labeled template/basic-filter demo. Real-provider moderation, commentary, and intent interpretation must be verified before submission.
 
@@ -32,6 +30,13 @@ Validate Nginx configuration before every graceful reload. Install a certificate
 
 ## Updates and recovery
 
-Upload a new release to a new directory, keep the previous release, and recreate only the Krikbuzz container with the new read-only release mount. Never remove the shared database directory during an update. Use SQLite's backup API for consistent live backups; a plain file copy of a live WAL database is insufficient. Store backups off the VM and test a restore.
+From a trusted checkout with Node 24+, npm, Git, Bash, OpenSSH, tar and shasum, run the following after committing and pushing reviewed changes to main. Verify the host key independently before first use. The deployment account needs non-interactive sudo. Override `VPS_HOST` with user@host if necessary.
 
-After each release, check both the existing Huee service and Krikbuzz, run `TARGET_URL=https://<krikbuzz-hostname> npm run test:load`, and verify browser signup, predictions, chat, offline reload, and reconnect. Do not describe local test results as public-host measurements.
+```sh
+npm ci
+VPS_KEY="$HOME/.ssh/your-key" npm run sync:vps
+```
+
+This manual, one-way update requires an existing deployment. It checks the clean checkout against origin/main, runs tests and builds locally. Only the release archive and staging script travel over SSH. The server verifies the checksum, locks updates, stops the old process briefly, and saves an integrity-checked SQLite snapshot under `/opt/krikbuzz/backups`. The new container reuses the server environment and database. Expect a brief reconnect. If startup or the match check fails, the script attempts to restart the previous container. It never automatically rolls back data. Review migrations for backward compatibility first. Keep independent off-host backups and monitor disk usage as snapshots and releases accumulate.
+
+After each release, run `TARGET_URL=https://<krikbuzz-hostname> npm run test:load`, and verify browser signup, predictions, chat, offline reload, and reconnect. Do not describe local test results as public-host measurements.
