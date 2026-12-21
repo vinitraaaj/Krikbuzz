@@ -7,9 +7,34 @@ if path.exists() or path.is_symlink():
     sys.exit('Key already installed. No change.')
 if input('Confirm this key belongs to a Groq Free organization by typing FREE: ').strip() != 'FREE':
     sys.exit('Cancelled. No change.')
-key = getpass.getpass('Paste Groq key (hidden), then press Return: ').strip()
-if not re.fullmatch(r'gsk_[a-zA-Z0-9_-]{20,200}',key):
-    sys.exit('Unexpected key format. No change.')
+def parse_key(raw):
+    value = raw.strip().strip("​﻿").strip()
+    if not value:
+        raise ValueError("Nothing was pasted. Use Command-V at the hidden prompt.")
+    value = re.sub(r"^(?:export\s+)?(?:GROQ_API_KEY|LLM_API_KEY)\s*=\s*", "", value)
+    value = re.sub(r"^(?:Authorization:\s*)?Bearer\s+", "", value, flags=re.I).strip()
+    if len(value) >= 2 and value[0] in ("'", '"') and value[-1] == value[0]:
+        value = value[1:-1].strip()
+    if any(mark in value for mark in ("…", "...", "*", "•", "●")):
+        raise ValueError("This looks like a masked key. Copy the full secret when creating a new key.")
+    if not value.startswith("gsk_"):
+        raise ValueError("Expected a Groq secret starting with gsk_. Copy the secret, not its name or ID.")
+    if len(value) < 20:
+        raise ValueError("The secret looks incomplete. Copy the entire key.")
+    if not value.isascii() or not value.isprintable() or any(c.isspace() for c in value):
+        raise ValueError("The key contains extra characters. Use the copy button for the secret.")
+    return value
+
+for attempt in range(3):
+    try:
+        key = parse_key(getpass.getpass("Paste Groq key (hidden), then press Return: "))
+        break
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+    except (EOFError, KeyboardInterrupt):
+        sys.exit("Cancelled. No change.")
+else:
+    sys.exit("No key saved.")
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args): return None
 try:
