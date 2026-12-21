@@ -1,3 +1,5 @@
+import { statSync } from 'node:fs';
+import { infer } from './ollama.js';
 import type { Ball, MatchState } from '../shared/types.js';
 export interface AiProvider {
   configured: boolean;
@@ -121,9 +123,18 @@ export function locallyAbusive(text: string): boolean {
   );
 }
 export class Llm implements AiProvider {
-  configured = !!process.env.LLM_API_KEY?.trim();
+  get configured() {
+    const path = process.env.OLLAMA_SOCKET;
+    if (!path) return !!process.env.LLM_API_KEY?.trim();
+    try {
+      return !!statSync(path, { throwIfNoEntry: false })?.isSocket();
+    } catch {
+      return false;
+    }
+  }
   private async json(system: string, input: unknown): Promise<Record<string, unknown>> {
     if (!this.configured) throw new Error('AI provider is not configured');
+    if (process.env.OLLAMA_SOCKET) return infer(process.env.OLLAMA_SOCKET, system, input);
     const base = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/$/, '');
     const model = process.env.LLM_MODEL || 'openai/gpt-oss-20b';
     // GPT-OSS needs room for its internal reasoning as well as final JSON.

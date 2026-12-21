@@ -125,7 +125,7 @@ export async function createApp(options: AppOptions = {}) {
 
   function drainAi() {
     if (closed || !llm.configured || Date.now() < providerRetryAt) return;
-    while (activeAi < 2) {
+    while (activeAi < (process.env.OLLAMA_SOCKET ? 1 : 2)) {
       const pending = store.db
         .prepare('SELECT seq,attempts FROM ai_jobs WHERE next_at<=? ORDER BY seq LIMIT 8')
         .all(Date.now())
@@ -141,7 +141,7 @@ export async function createApp(options: AppOptions = {}) {
         .update(
           JSON.stringify([
             'commentary-v3',
-            process.env.LLM_BASE_URL || 'groq',
+            process.env.OLLAMA_SOCKET ? 'ollama' : process.env.LLM_BASE_URL || 'groq',
             process.env.LLM_MODEL || 'openai/gpt-oss-20b',
             ball.batterName,
             ball.bowlerName,
@@ -190,7 +190,7 @@ export async function createApp(options: AppOptions = {}) {
             }
           } catch {
             aiFailed = true;
-            providerRetryAt = Date.now() + 60000;
+            providerRetryAt = Date.now() + (process.env.OLLAMA_SOCKET ? 15000 : 60000);
             if (!closed)
               store.db
                 .prepare('UPDATE ai_jobs SET next_at=? WHERE seq=?')

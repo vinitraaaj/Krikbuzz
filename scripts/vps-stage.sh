@@ -35,7 +35,12 @@ if not config.exists():
 print('Private server configuration is ready; secret values were not printed.')
 PY
 
-docker run -d --name krikbuzz-live --restart unless-stopped \
+bridge=()
+if grep -qx 'OLLAMA_SOCKET=/bridge/infer.sock' /opt/krikbuzz/shared/app.env; then
+  test -d /opt/krikbuzz/bridge
+  bridge=(--group-add "$(stat -c %g /opt/krikbuzz/bridge)" -v /opt/krikbuzz/bridge:/bridge:ro)
+fi
+docker run "${bridge[@]}" -d --name krikbuzz-live --restart unless-stopped \
   --user 1000:1000 \
   --memory=192m --memory-swap=256m --cpus=0.5 --pids-limit=96 \
   --security-opt no-new-privileges:true --cap-drop ALL --read-only \

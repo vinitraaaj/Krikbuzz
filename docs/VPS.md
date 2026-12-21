@@ -40,3 +40,17 @@ VPS_KEY="$HOME/.ssh/your-key" npm run sync:vps
 This manual, one-way update requires an existing deployment. It checks the clean checkout against origin/main, runs tests and builds locally. Only the release archive and staging script travel over SSH. The server verifies the checksum, locks updates, stops the old process briefly, and saves an integrity-checked SQLite snapshot under `/opt/krikbuzz/backups`. The new container reuses the server environment and database. Expect a brief reconnect. If startup or the match check fails, the script attempts to restart the previous container. It never automatically rolls back data. Review migrations for backward compatibility first. Keep independent off-host backups and monitor disk usage as snapshots and releases accumulate.
 
 After each release, run `TARGET_URL=https://<krikbuzz-hostname> npm run test:load`, and verify browser signup, predictions, chat, offline reload, and reconnect. Do not describe local test results as public-host measurements.
+
+## Manual Ollama mode
+
+On the Mac, start Ollama and download `qwen3.5:9b`. The model runs locally. While connected, fan questions, chat text and match facts are processed on this Mac. The bridge forwards only bounded inference requests to the local Ollama chat endpoint. Keep Ollama bound to loopback.
+
+On this VPS the private directory `/opt/krikbuzz/bridge` belongs to the SSH user and its private group (0750). The container mounts it read-only with that supplementary group. Configure the root-only app.env with `OLLAMA_SOCKET=/bridge/infer.sock`, `LLM_MODEL=qwen3.5:9b` and an empty `LLM_API_KEY`. Redeploy once to mount the directory. SSH must allow remote stream-local forwarding.
+
+Start one manual session from the Mac checkout with Node 24 or newer:
+
+```sh
+VPS_KEY="$HOME/.ssh/your-key" node scripts/ollama-bridge.mjs
+```
+
+Keep that terminal open. Ctrl+C ends the connection. After a clean disconnect the app uses template commentary, deterministic questions and local basic filtering. While a configured model is unreachable, unverified chat is temporarily blocked. Relaunch after sleep or a broken SSH connection. No provider key or additional public port is needed. Avoid running concurrent sessions.
