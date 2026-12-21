@@ -123,11 +123,15 @@ export async function createApp(options: AppOptions = {}) {
     void job.finally(() => jobs.delete(job));
   };
 
+  // A manual session should serve live balls before spending GPU time on replay.
+  const manual = Boolean(process.env.OLLAMA_SOCKET);
   function drainAi() {
     if (closed || !llm.configured || Date.now() < providerRetryAt) return;
-    while (activeAi < (process.env.OLLAMA_SOCKET ? 1 : 2)) {
+    while (activeAi < (manual ? 1 : 2)) {
       const pending = store.db
-        .prepare('SELECT seq,attempts FROM ai_jobs WHERE next_at<=? ORDER BY seq LIMIT 8')
+        .prepare(
+          `SELECT seq,attempts FROM ai_jobs WHERE next_at<=? ORDER BY seq ${manual ? 'DESC' : 'ASC'} LIMIT 8`,
+        )
         .all(Date.now())
         .find((r) => !inFlight.has(Number(r.seq)));
       if (!pending) break;
@@ -279,6 +283,8 @@ export async function createApp(options: AppOptions = {}) {
     store.transaction(() => {
       store.saveBall(ball);
       settle(ball);
+      // Expire only pending work. The stored delivery and its template stay intact.
+      if (manual) store.db.prepare('DELETE FROM ai_jobs WHERE seq<=?').run(ball.seq - 6);
       if (llm.configured) store.db.prepare('INSERT INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
     });
     nextBallAt = Date.now() + interval;
@@ -303,7 +309,7 @@ export async function createApp(options: AppOptions = {}) {
   // fans, leaderboard scores, chat or historical performance figures.
   if (store.snapshot().seq === 0) for (let i = 0; i < (options.seedBalls ?? 14); i++) tick();
   if (llm.configured)
-    for (const ball of store.recentBalls())
+    for (const ball of store.recentBalls(manual ? 6 : 120))
       if (ball.commentarySource !== 'ai')
         store.db.prepare('INSERT OR IGNORE INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
   const aiTimer = setInterval(drainAi, 1000);

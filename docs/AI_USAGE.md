@@ -21,11 +21,11 @@ Provider configuration is environment-based; no model API secret belongs in the 
 
 ## Final-deployment record
 
-- Provider/model: **pending configuration**.
-- Live provider verification: **pending**.
+- Provider/model: Ollama qwen3.5:9b on Apple M4, manual SSH session.
+- Live provider verification passed for commentary and a public match question. Local checks covered moderation, intent, commentary and highlight ordering. The model chooses from factual lines. It never supplies the score.
 - Public live-link 50-client test passed after redeployment. See [validation](VALIDATION.md).
 - Candidate's full code walkthrough: **pending**.
 
-The sample model is `openai/gpt-oss-20b` on Groq. Its request uses low reasoning effort and a completion budget that accommodates internal reasoning before the final JSON; other configured models use the normal short completion path. Model-compatibility assumptions were checked against the provider's [model list](https://console.groq.com/docs/models), [structured-output guidance](https://console.groq.com/docs/structured-outputs), and [reasoning documentation](https://console.groq.com/docs/reasoning). Actual account access, quota, latency, and live responses still require provider verification.
+The optional hosted example is `openai/gpt-oss-20b` on Groq. Its request uses low reasoning effort and a completion budget that accommodates internal reasoning before the final JSON; other configured models use the normal short completion path. Model-compatibility assumptions were checked against the provider's [model list](https://console.groq.com/docs/models), [structured-output guidance](https://console.groq.com/docs/structured-outputs), and [reasoning documentation](https://console.groq.com/docs/reasoning). Actual account access, quota, latency, and live responses still require provider verification.
 
 Without a configured provider, fallback text and deterministic stored-stat answers support local development. This degraded mode does not demonstrate all AI requirements. Keep that distinction visible in the interface and submission documentation.
