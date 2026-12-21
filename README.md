@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre built around an ordered, replayable ball feed. An always-running India–Australia exhibition drives the scorecard, prediction game, fan conversation, and grounded match questions.
 
-**Live demo:** https://krikbuzz.129.154.242.239.sslip.io — deployed on the existing Oracle VPS with persistent storage and HTTPS. Real AI provider configuration is still pending; the app currently labels fallback commentary and basic filtering explicitly. See [public-host validation](docs/VALIDATION.md).
+**Live demo:** https://krikbuzz.129.154.242.239.sslip.io is the intended address. Redeployment to the reset Oracle VPS is in progress; HTTPS, persistent storage, and the public link must be revalidated. Real AI provider configuration is pending. Previous validation is documented in [docs/VALIDATION.md](docs/VALIDATION.md) and must be repeated after redeployment.
 
 **Stack:** React + TypeScript + Vite; Express + native WebSockets; SQLite in WAL mode; an OpenAI-compatible LLM provider. One service serves the web app, API, simulator, and WebSocket endpoint from the same origin.
 
