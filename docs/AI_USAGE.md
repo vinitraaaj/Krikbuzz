@@ -23,7 +23,7 @@ Provider configuration is environment-based; no model API secret belongs in the 
 
 - Provider/model: **pending configuration**.
 - Live provider verification: **pending**.
-- Public live-link 50-client test: **pending**.
+- Public live-link 50-client test passed after redeployment. See [validation](VALIDATION.md).
 - Candidate's full code walkthrough: **pending**.
 
 The sample model is `openai/gpt-oss-20b` on Groq. Its request uses low reasoning effort and a completion budget that accommodates internal reasoning before the final JSON; other configured models use the normal short completion path. Model-compatibility assumptions were checked against the provider's [model list](https://console.groq.com/docs/models), [structured-output guidance](https://console.groq.com/docs/structured-outputs), and [reasoning documentation](https://console.groq.com/docs/reasoning). Actual account access, quota, latency, and live responses still require provider verification.
