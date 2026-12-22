@@ -1,5 +1,7 @@
 # Round 2 retest · 22 December 2026
 
+The [subsequent VPS model test](M6.md) supersedes the commentary results below.
+
 These are development checks that I ran again against release `56050f0` and isolated fixtures. They do not represent an external audit or an evaluator score. The public app runs one process. All chat and account creation in this pass used isolated fixtures.
 
 | Area | Evidence and limits |

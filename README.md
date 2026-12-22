@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre built around an ordered, replayable ball feed. An always-running India–Australia exhibition drives the scorecard, prediction game, fan conversation, and grounded match questions.
 
-**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. The VPS uses [Groq](docs/VPS.md#groq) as its only AI provider. When unavailable, the app labels its basic mode.
+**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. A private SmolLM2 model generates delivery calls on the VPS. [Groq](docs/VPS.md#groq) handles moderation, question intent and innings highlights.
 
 **Stack:** React + TypeScript + Vite; Express + native WebSockets; SQLite in WAL mode; an OpenAI-compatible LLM provider. One service serves the web app, API, simulator, and WebSocket endpoint from the same origin.
 
@@ -34,13 +34,13 @@ See [.env.example](.env.example). Copy it to `.env`, enter values locally, and u
 cp .env.example .env
 ```
 
-For the optional hosted provider, set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY` to a supported OpenAI-compatible chat-completions service. Full evaluation of commentary, AI moderation, and AI-assisted question interpretation requires a working provider key and sufficient quota. Without one, the interface identifies its template fallback honestly; it does not imply a model generated the text.
+The default development setup works without credentials and uses reviewed library calls. For the production per-ball model follow the [VPS model setup](docs/VPS.md#local-commentary). For moderation, intent selection and highlights, configure the hosted provider separately. Developer settings are `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. Production uses a mounted key file.
 
 The example configuration uses Groq's `openai/gpt-oss-20b`, listed in the provider's [supported-model documentation](https://console.groq.com/docs/models). Listing is not an end-to-end verification: check your account's actual model access and limits, then test the real integration before submission.
 
 The VPS publishes commentary with each delivery, without waiting for the network. Match answers use stored statistics. See [architecture](ARCHITECTURE.md) and the [AI usage log](docs/AI_USAGE.md).
 
-At three seconds per ball the demo produces 28,800 deliveries per day. A viewer-triggered Groq call prepares up to 18 future lines. The server caps these batches at 12 per rolling day, or at most 216 delivery-specific lines. Other deliveries use reviewed AI-assisted wording and verified scorecard facts. The feed distinguishes grammar-constrained model calls, older batch selections, reviewed library lines and scorebook fallbacks. If hosted moderation runs out of quota, sending chat returns 503 until it recovers.
+The simulator runs every three seconds, even with no viewers. SmolLM2 generates each delivery call independently over a private Unix socket. The simulator validates its wording and adds player names and score context. On deadline misses, a small word model generates a provisional call. A later SmolLM2 update retains the original source in replay. No per-ball provider requests, Mac connection or new paid service are needed. Groq quota exhaustion can temporarily disable hosted chat.
 
 ## Test access
 
@@ -80,13 +80,13 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | M3 Realtime/replay | Commit-before-publish; ordered catch-up before live events | 50-client load and replay passed |
 | M4 Predictions | One prediction per fan/cycle/innings/over; start lock; settlement and leaderboard | Private API test verified racing duplicates, first-wide lock and 10/3/0 settlement |
 | M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Groq allow and block cases verified privately |
-| M6 AI | Groq batches, reviewed AI phrase library, grounded questions and refusals | Every sampled ball has a line. Fresh inference on every delivery exceeds the free quota. |
+| M6 AI | Per-delivery SmolLM2 inference, grounded questions and refusals | [Live evidence and deadline behavior](docs/M6.md) |
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
 | G1 Two-instance Redis hub | [Private two-process test](docs/ROUND2.md) | 50 clients passed. Public deployment remains single-process |
 | G2 Innings summary | Summary event and stored highlights | Groq ordered three verified highlights in cycle 234. Quota limits coverage. |
 | Bonus | Offline scorecard/PWA and supported-browser voice questions | Offline reload verified. Voice needs a supported browser. Background Web Push for wickets is opt-in for 15 minutes. |
 
-See the [Round 2 retest and limitations](docs/ROUND2.md) and [earlier validation notes](docs/VALIDATION.md).
+See [current M6 and repository checks](docs/M6.md), the [earlier Round 2 retest](docs/ROUND2.md) and [validation notes](docs/VALIDATION.md).
 
 ## Submission
 
