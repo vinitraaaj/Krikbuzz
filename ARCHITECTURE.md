@@ -13,8 +13,8 @@ flowchart LR
   DB -->|stored match facts| Ask[Grounded question handler]
   Ask --> API
   Engine -.->|after publication| AI[Bounded AI work]
-  AI <-->|moderation, intent, summary| LLM[Groq]
-  AI <-->|local Unix socket| Model[SmolLM2 via llama.cpp]
+  AI <-->|moderation, intent| LLM[Groq]
+  AI <-->|calls and innings highlights via Unix socket| Model[SmolLM2 via llama.cpp]
   AI -->|commentary update| DB
   AI --> Hub
 ```
@@ -55,6 +55,14 @@ The `pending_calls` table holds published provisional sequences. Once the future
 For questions, numerical results are computed from stored match state and delivery records. The LLM can choose a supported question intent, but arbitrary model text and SQL are not executed and model-provided numbers are not accepted as authoritative. The response includes evidence and the source sequence. Unsupported questions receive a refusal instead of an invented statistic.
 
 Chat text is untrusted data. Auth, size limits, rate limits, and moderation all run on the server; a browser cannot opt out. Configure a real provider to evaluate AI moderation. The local keyless demo uses keyword screening. The hosted adapter returns HTTP 503 if its key, quota or model is unavailable.
+
+## Three innings highlights
+
+The same VPS inference worker handles ball calls and summaries serially. With at least ten calls ready, it simulates only already-reserved rolls from the current snapshot. If it reaches the end of an innings it requests a single three-part SmolLM2 completion. An outcome-specific grammar limits each sentence to verified facts. Names, scores, overs, runs, legal balls and boundary counts are server-supplied. The score line also includes a computed target or result.
+
+The private `summary_jobs` table stores draft text under the final delivery sequence. No client sees it before that ball. The simulator validates again against the actual innings and persists the three highlights in the same transaction as the final ball. The WebSocket event follows the commit. On a missed deadline the app sends three scorebook facts with `pending: true`. A durable retry replaces those facts and emits the update even if the next match has started. No viewers or cloud quota are required. Reconnect replay includes the latest six summaries, and Insights displays the latest two.
+
+The worker processes older records when all 24 upcoming calls are ready and no ball corrections are pending. It attempts at most one historical job per minute. Original records are preserved in `original_summaries`, and replacements carry `backfilled: true`. The backlog can stall on a busy host. A scorebook fallback or historical AI ordering does not count as a newly generated summary.
 
 ## Security and operations
 

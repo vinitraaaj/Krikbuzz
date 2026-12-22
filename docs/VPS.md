@@ -20,7 +20,7 @@ Set `DATABASE_PATH=/data/krikbuzz.sqlite`, `PORT=3001`, `BALL_INTERVAL_MS=3000` 
 
 Provision the read-only secret directory described under [Groq](#groq) before staging the container. Keep the admin password in the root-owned app.env file. Leave LLM_API_KEY empty on the VPS.
 
-SmolLM2 works without a key. Moderation, question interpretation and summary ordering use the Groq key.
+SmolLM2 works without a key. Moderation and question interpretation use the Groq key.
 
 ## HTTPS and renewal
 
@@ -45,7 +45,7 @@ After each release, run `TARGET_URL=https://<krikbuzz-hostname> npm run test:loa
 
 The host uses a root-only parent directory at `/opt/krikbuzz/private` (0700) with a `groq` subdirectory owned by root, group 1000 (0750). The staging script mounts only this subdirectory read-only at `/run/groq`. Install `scripts/set-groq.py` as root at `/usr/local/sbin/krikbuzz-set-groq` (0700). Run `sudo /usr/local/sbin/krikbuzz-set-groq` in an interactive SSH terminal. Use a dedicated Groq Free organization and confirm the billing plan before proceeding. The script makes one test request outside the app budget, then saves the key atomically. The application picks up changes without a restart. Keep the key out of shell commands and Git.
 
-Groq uses openai/gpt-oss-20b. The server allows up to 5 attempts per minute and 90 per rolling day. With COMMENTARY_SOCKET configured there are zero Groq calls for delivery commentary. Up to six summary requests per rolling day require an active viewer and a ten-minute cooldown. Hosted chat fails closed with HTTP 503 when moderation is unavailable. These limits cannot control billing on a paid provider account.
+Groq uses openai/gpt-oss-20b. The server allows up to 5 attempts per minute and 90 per rolling day. With COMMENTARY_SOCKET configured, delivery calls and innings summaries use only the VPS model. Hosted chat fails closed with HTTP 503 when moderation is unavailable. These limits cannot control billing on a paid provider account.
 
 ## Background wicket alerts
 

@@ -34,8 +34,13 @@ Two operator-initiated draft requests ran inside the VPS using Groq. The draft s
 
 ## Round 2 verification pass
 
-Codex added a constrained generation prompt, validation, quota failure handling and regression tests. Each new batch gives Groq only sequence numbers, outcomes and a cricket grammar. The server supplies names and score context after validation. A library line receives no new model attribution. The app retains earlier source labels in historical replay. An innings marked AI uses model ordering of three server-computed facts. Direct moderation probes use synthetic comments and never enter a match.
+Codex added a constrained generation prompt, validation, quota failure handling and regression tests. Each new batch gives Groq only sequence numbers, outcomes and a cricket grammar. The server supplies names and score context after validation. A library line receives no new model attribution. The app retains earlier source labels in historical replay. The earlier Groq summary used model ordering of three server-computed facts. Direct moderation probes use synthetic comments and never enter a match.
 
 ## Continuous delivery commentary
 
 Codex implemented the model adapter, tests, decoder constraints and deployment tooling. Each call uses a fresh generation from SmolLM2-135M-Instruct Q4_K_M, hosted privately on the VPS. The prompt supplies only outcome and run count. The application substitutes batter and bowler names and appends a verified score or milestone. A small trigram model trained from the reviewed cricket corpus covers missed deadlines pending a fresh SmolLM2 request. No fan chat, credentials or personal device access is needed by either commentary model.
+
+
+## G2 innings generation
+
+Codex implemented the shared model client, grammar, durable summary queue, UI and verification scripts. SmolLM2 receives the innings figures and produces three clauses in one completion. A deterministic renderer supplies the figures and adds the chase target or result. The wording is constrained to score, leading batter and boundary contribution. Model provenance distinguishes these completions from older Groq-ordered facts. The external provider receives no innings requests in VPS mode.
