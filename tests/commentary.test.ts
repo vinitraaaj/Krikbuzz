@@ -281,3 +281,31 @@ test('late inference repairs the matching provisional delivery without another m
     store.close();
   }
 });
+
+import { callPlan } from '../server/local-call.js';
+test('batch decoder binds generated phrases to ordered outcomes and rejects shifted text', () => {
+  const items = [0, 0.23, 0.51, 0.61, 0.68, 0.85, 0.92, 0.97, 0.99].map((roll, i) => {
+    const ball = generateBall(initialState(), i + 1, () => roll);
+    return { ball, kind: category(ball)! };
+  });
+  const phrases = {
+    dot: ' gets nothing.',
+    single: ' scores one!',
+    double: ' takes two.',
+    triple: ' adds three.',
+    four: ' hits four!',
+    six: ' scores six!',
+    wide: ' bowls a wide.',
+    no_ball: ' delivers a no-ball.',
+    wicket: ' gets BAT out!',
+  };
+  const raw = items.map((i) => phrases[i.kind]).join('');
+  const plan = callPlan(items);
+  const lines = plan.parse(raw);
+  assert.equal(lines.length, 9);
+  for (const [i, line] of lines.entries()) assert.match(line, constraints(items[i].kind).regex);
+  assert.throws(() => plan.parse(raw.replace('two', 'six')));
+  assert.throws(() => plan.parse(raw.slice(0, -1)));
+  assert.throws(() => plan.parse(raw + ' scores one.'));
+  assert.throws(() => callPlan([...items, items[0]]));
+});

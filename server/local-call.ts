@@ -108,30 +108,52 @@ export function compileGrammar(rows: Slot[][]) {
   return { grammar, regex };
 }
 
-export async function inferCall(socketPath: string, b: Ball, kind: Outcome): Promise<string> {
-  // With a fractional CPU, spend decoding time on words rather than
-  // spelling placeholder names. The validated subject is part of the prompt.
-  const bowler = kind === 'wide' || kind === 'no_ball' || kind === 'wicket';
-  const subject = bowler ? 'BOWL' : 'BAT';
-  const row = syntax(kind).find((r) => r[0] === subject + ' ')!;
-  const slots = row.slice(1);
-  if (!bowler) slots.splice(-2, 1);
-  const suffix = compileGrammar([[' ', ...slots]]);
-  const words = await complete(
-    socketPath,
-    'Cricket commentary. Complete the sentence for this ball.\n' +
-      kind +
-      ' ' +
-      b.runs +
-      ': ' +
-      (bowler ? 'Bowler' : 'Batter'),
-    suffix,
-    24,
-    12000,
+export const batchSize = 9;
+export const horizon = 54;
+export type Delivery = { ball: Ball; kind: Outcome };
+
+// One predicate per delivery. The punctuation is also the record separator.
+// Unlike a line index, every verb and outcome is decoded by the language model.
+export function callPlan(items: Delivery[]) {
+  if (!items.length || items.length > batchSize) throw Error('Invalid commentary batch size');
+  const subjects: string[] = [];
+  const slots: Slot[] = [];
+  const labels = items.map(({ kind, ball }) => {
+    const bowler = kind === 'wide' || kind === 'no_ball' || kind === 'wicket';
+    const subject = bowler ? 'BOWL' : 'BAT';
+    subjects.push(subject);
+    const row = syntax(kind).find((r) => r[0] === subject + ' ')!;
+    const words = row.slice(1);
+    if (kind !== 'wicket') words.splice(-2, 1);
+    slots.push(' ', ...words);
+    return bowler ? kind : String(ball.batRuns);
+  });
+  const plan = compileGrammar([slots]);
+  return {
+    prompt: 'Cricket calls in order. Runs or events: ' + labels.join(' ') + '. Calls:',
+    plan,
+    parse(raw: string) {
+      if (!plan.regex.test(raw)) throw Error('Invalid commentary batch');
+      const phrases = raw.split(/(?<=[.!])(?= )/);
+      if (phrases.length !== items.length) throw Error('Incomplete commentary batch');
+      return phrases.map((phrase, i) => {
+        const line = subjects[i] + phrase;
+        if (!constraints(items[i].kind).regex.test(line)) throw Error('Invalid call');
+        return line;
+      });
+    },
+  };
+}
+
+export async function inferBatch(socketPath: string, items: Delivery[]) {
+  const { prompt, plan, parse } = callPlan(items);
+  return parse(
+    await complete(socketPath, prompt, plan, items.length * 16, items.length === 1 ? 12000 : 45000),
   );
-  const line = subject + words;
-  if (!constraints(kind).regex.test(line)) throw Error('Invalid call');
-  return line;
+}
+
+export async function inferCall(socketPath: string, ball: Ball, kind: Outcome): Promise<string> {
+  return (await inferBatch(socketPath, [{ ball, kind }]))[0];
 }
 
 export async function complete(
