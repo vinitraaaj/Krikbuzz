@@ -19,10 +19,14 @@ test('live match, scorebook, insights, and keyboard-accessible sign-in work on t
   await page.getByRole('button', { name: 'Insights', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Runs tell a story.' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Join the action' }).click();
+  const join = page.getByRole('button', { name: 'Join the action' });
+  await join.focus();
+  await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Email address')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(dialog.locator(':focus')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   expect(errors).toEqual([]);

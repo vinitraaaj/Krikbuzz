@@ -4,11 +4,13 @@ import type { ServerEvent, Ball } from '../shared/types.js';
 import type { Store } from './store.js';
 interface Client {
   socket: WebSocket;
+  cutoff: number;
   replaying: boolean;
   queue: Ball[];
   alive: boolean;
 }
 export class Hub {
+  publish?: (event: ServerEvent) => void;
   private wss = new WebSocketServer({ noServer: true, maxPayload: 4096, perMessageDeflate: false });
   private clients = new Set<Client>();
   private heartbeat: ReturnType<typeof setInterval>;
@@ -87,7 +89,8 @@ export class Hub {
     return { ...ball, type: 'ball' as const, ball };
   }
   private async connect(socket: WebSocket, since: number) {
-    const client: Client = { socket, replaying: true, queue: [], alive: true };
+    const cutoff = this.store.snapshot().seq;
+    const client: Client = { cutoff, socket, replaying: true, queue: [], alive: true };
     this.clients.add(client);
     socket.on('pong', () => (client.alive = true));
     socket.on('error', () => socket.terminate());
@@ -95,7 +98,6 @@ export class Hub {
       this.clients.delete(client);
       this.broadcast({ type: 'viewers', count: this.count });
     });
-    const cutoff = this.store.snapshot().seq;
     this.send(socket, { type: 'hello', lastSeq: cutoff, viewerCount: this.count });
     this.broadcast({ type: 'viewers', count: this.count });
     let cursor = since;
@@ -121,7 +123,11 @@ export class Hub {
     this.send(socket, { type: 'replay_complete', seq: cursor });
   }
   ball(ball: Ball) {
+    this.publish?.({ type: 'ball', seq: ball.seq, ball });
     for (const client of this.clients) {
+      // Replay can already include a commit whose Redis notification is still in transit.
+      if (ball.seq <= client.cutoff) continue;
+      client.cutoff = ball.seq;
       if (client.replaying) {
         client.queue.push(ball);
         if (client.queue.length > 1000) client.socket.close(1013, 'Replay overflow; reconnect');
@@ -129,6 +135,7 @@ export class Hub {
     }
   }
   broadcast(event: ServerEvent) {
+    if (event.type !== 'viewers') this.publish?.(event);
     for (const client of this.clients) this.send(client.socket, event);
   }
   close() {

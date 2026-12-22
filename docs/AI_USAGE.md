@@ -12,7 +12,7 @@ AI-generated code must be reviewed through the tests and the final walkthrough. 
 
 | Feature | Model input | Guardrail |
 | --- | --- | --- |
-| Ball commentary | Outcome, sequence and permitted calls and details | Groq composes an exact pair per planned delivery. Revalidate before publication. |
+| Ball commentary | Outcome, sequence and grammar | Validate the generated call twice and fill in player names and context from the committed ball. |
 | Match questions | User question and supported intent vocabulary | Stored-data calculations produce final numbers; unsupported questions refuse |
 | Chat moderation | Untrusted message text | Server-side policy, size/rate/auth checks, HTTP 422 on rejection |
 | Innings highlights | Structured innings facts | Stored association with cycle/innings; clearly identified fallback |

@@ -1,5 +1,7 @@
 # Validation evidence
 
+See the [22 December retest](ROUND2.md) for the latest results. The earlier observations below refer to previous builds.
+
 Observed during development on macOS with Node.js 26.10.0 and on the deployed Oracle VPS with Node.js 24.24.0. The public app is https://krikbuzz.129.154.242.239.sslip.io.
 
 | Check | Observed result |

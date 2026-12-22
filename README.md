@@ -76,17 +76,17 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | Requirement | Implementation | Submission gate |
 | --- | --- | --- |
 | M1 Auth and roles | Server-enforced fan/admin roles; hashed passwords and bearer sessions | Public fan login and 401/403 rejection verified |
-| M2 Live score and storage | Immutable increasing delivery sequences; legal-ball scoring; persisted match snapshots | Confirm storage survives a host restart |
+| M2 Live score and storage | Immutable increasing delivery sequences; legal-ball scoring; persisted match snapshots | 300 live transitions checked. Process restart covered privately. |
 | M3 Realtime/replay | Commit-before-publish; ordered catch-up before live events | 50-client load and replay passed |
-| M4 Predictions | One prediction per fan/cycle/innings/over; start lock; settlement and leaderboard | Verify with live fan accounts |
+| M4 Predictions | One prediction per fan/cycle/innings/over; start lock; settlement and leaderboard | Private API test verified racing duplicates, first-wide lock and 10/3/0 settlement |
 | M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Groq allow and block cases verified privately |
 | M6 AI | Groq batches, reviewed AI phrase library, grounded questions and refusals | Every sampled ball has a line. Fresh inference on every delivery exceeds the free quota. |
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
-| G1 Two-instance Redis hub | Not implemented | Single writer is intentional for this deployment |
-| G2 Innings summary | Summary event and stored highlights | Groq ordered 3 verified highlights in match 23. Quota limits coverage. |
+| G1 Two-instance Redis hub | [Private two-process test](docs/ROUND2.md) | 50 clients passed. Public deployment remains single-process |
+| G2 Innings summary | Summary event and stored highlights | Groq ordered three verified highlights in cycle 234. Quota limits coverage. |
 | Bonus | Offline scorecard/PWA and supported-browser voice questions | Offline reload verified. Voice needs a supported browser. Background Web Push for wickets is opt-in for 15 minutes. |
 
-Current validation evidence belongs in [docs/VALIDATION.md](docs/VALIDATION.md). Do not mark an item verified solely because its implementation exists.
+See the [Round 2 retest and limitations](docs/ROUND2.md) and [earlier validation notes](docs/VALIDATION.md).
 
 ## Submission
 
