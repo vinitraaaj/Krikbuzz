@@ -142,3 +142,78 @@ test('constrained generation is checked against each outcome and rendered from i
   }
   store.close();
 });
+
+import { constraints, localModel, outcomes, type Outcome } from '../server/local-call.js';
+import type { Ball } from '../shared/types.js';
+const fakeCall = (_: Ball, kind: Outcome) =>
+  Promise.resolve('BOWL to BAT: ' + outcomes[kind][0] + '.');
+test('VPS decoding rejects wrong outcomes, made-up facts and malformed punctuation', () => {
+  for (const k of Object.keys(outcomes) as Outcome[]) {
+    const { regex } = constraints(k);
+    for (const j of Object.keys(outcomes) as Outcome[]) {
+      const line = 'BOWL to BAT: ' + outcomes[j][0] + '.';
+      assert.equal(regex.test(line), j === k);
+      assert.ok(!regex.test(line + ' Another six!'));
+      assert.ok(!regex.test(line.slice(0, -1) + '?'));
+    }
+  }
+});
+test('six private calls survive restart, one new inference for each new ball over multiple matches', async () => {
+  const dir = mkdtempSync('/tmp/kb-inference-');
+  let app = setup(dir + '/db');
+  const seqs: number[] = [];
+  const infer = async (b: Ball, k: Outcome) => {
+    seqs.push(b.seq);
+    return fakeCall(b, k);
+  };
+  try {
+    for (let i = 0; i < 6; i++) assert.ok(await app.editor.prepareNext(infer));
+    assert.equal(await app.editor.prepareNext(infer), false);
+    assert.deepEqual(app.store.ballsAfter(0), []);
+    app.store.close();
+    app = setup(dir + '/db');
+    for (let i = 1; i <= 150; i++) {
+      const b = app.tick();
+      assert.equal(b.commentarySource, 'vps_llm');
+      assert.equal(b.commentaryModel, localModel);
+      assert.ok(
+        b.commentary?.startsWith(
+          b.bowlerName + ' to ' + b.batterName + ': ' + outcomes[category(b)!][0] + '.',
+        ),
+      );
+      assert.ok(await app.editor.prepareNext(infer));
+    }
+    assert.deepEqual(
+      seqs,
+      Array.from({ length: 156 }, (_, i) => i + 1),
+    );
+    assert.equal(app.store.ballsAfter(0).length, 150);
+  } finally {
+    app.store.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('a slow or malformed completion cannot delay a delivery or overwrite replay', async () => {
+  const { store, editor, tick } = setup();
+  try {
+    let done!: () => void;
+    const waiting = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    const late = editor.prepareNext(async (b, k) => {
+      await waiting;
+      return fakeCall(b, k);
+    });
+    const first = tick();
+    assert.equal(first.commentarySource, 'ai_library');
+    done();
+    await late;
+    assert.deepEqual(store.ballsAfter(0), [first]);
+    await assert.rejects(editor.prepareNext(async () => 'An invented result!'));
+    assert.equal(tick().commentarySource, 'ai_library');
+    await editor.prepareNext(fakeCall);
+    assert.equal(tick().commentarySource, 'vps_llm');
+  } finally {
+    store.close();
+  }
+});
