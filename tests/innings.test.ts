@@ -153,3 +153,66 @@ test('historical work runs only with a full ball buffer and preserves the origin
     store.close();
   }
 });
+
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { WebSocket } from 'ws';
+import { createApp } from '../server/app.js';
+
+test('no viewer or API key is needed to finish a summary, and reconnect includes it', async () => {
+  const dir = mkdtempSync('/tmp/kb-g2-');
+  const socket = join(dir, 'mock.sock');
+  const previous = process.env.COMMENTARY_SOCKET;
+  let requests = 0;
+  const endpoint = createServer((req, res) => {
+    let raw = '';
+    req.on('data', (c) => (raw += c));
+    req.on('end', () => {
+      const prompt = JSON.parse(raw).prompt;
+      const summary = prompt.startsWith('Write 3 short cricket highlights');
+      if (summary) requests++;
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({ content: summary ? zero : 'BOWL to BAT: no run.', tokens_predicted: 15 }),
+      );
+    });
+  });
+  endpoint.listen(socket);
+  await once(endpoint, 'listening');
+  process.env.COMMENTARY_SOCKET = socket;
+  const app = await createApp({ dbPath: ':memory:', simulate: false, seedBalls: 0 });
+  try {
+    const port = await app.start(0);
+    for (let i = 0; i < 30; i++) app.tick(() => 0.1);
+    assert.equal(app.store.summaries()[0].pending, true);
+    const deadline = Date.now() + 3000;
+    while (app.store.summaries()[0].pending && Date.now() < deadline)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.equal(requests, 1);
+    const stats = (await (
+      await fetch('http://127.0.0.1:' + port + '/api/matches/demo/stats')
+    ).json()) as { summaries: { model: string }[] };
+    assert.equal(stats.summaries[0].model, localModel);
+    const ws = new WebSocket('ws://127.0.0.1:' + port + '/ws?matchId=demo&since=30');
+    try {
+      const replay = await new Promise<unknown>((resolve, reject) => {
+        ws.on('message', (raw) => {
+          const m = JSON.parse(raw.toString());
+          if (m.type === 'replay_complete') resolve(m.summaries);
+        });
+        ws.once('error', reject);
+        setTimeout(() => reject(Error('no replay')), 3000).unref();
+      });
+      assert.deepEqual(replay, stats.summaries);
+    } finally {
+      ws.terminate();
+    }
+  } finally {
+    await app.close();
+    endpoint.closeAllConnections();
+    endpoint.close();
+    if (previous === undefined) delete process.env.COMMENTARY_SOCKET;
+    else process.env.COMMENTARY_SOCKET = previous;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
