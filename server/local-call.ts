@@ -109,25 +109,16 @@ export async function inferCall(socketPath: string, b: Ball, kind: Outcome): Pro
   const { grammar, regex } = constraints(kind);
   const body = JSON.stringify({
     prompt:
-      '<|im_start|>system\nWrite one short live cricket call. Use BAT for the batter and BOWL for the bowler. Only describe the supplied result.<|im_end|>\n<|im_start|>user\n' +
-      'Delivery ' +
-      b.seq +
-      ', ' +
+      'Cricket commentary. BAT bats, BOWL bowls. Write a call for this result.\n' +
       kind +
-      ', runs ' +
+      ' (' +
       b.runs +
-      ', wickets ' +
-      Number(b.wicket) +
-      ', score ' +
-      b.state.runs +
-      '/' +
-      b.state.wickets +
-      '.<|im_end|>\n<|im_start|>assistant\n',
+      '):',
     grammar,
     n_predict: 32,
-    temperature: 1.25,
+    temperature: 0.95,
     top_k: 0,
-    top_p: 1,
+    top_p: 0.97,
     min_p: 0,
     cache_prompt: true,
     stream: false,

@@ -1,4 +1,5 @@
 import { WicketPush, subscription } from './push.js';
+import { inferCall } from './local-call.js';
 import { Commentary } from './commentary.js';
 import { GroqProvider } from './groq.js';
 import express, { type Request, type Response, type NextFunction } from 'express';
@@ -115,7 +116,9 @@ export async function createApp(options: AppOptions = {}) {
       ? new GroqProvider(store, () => hub.count > 0)
       : undefined;
   const llm = options.llm ?? groq ?? new Llm();
-  const editor = groq || (!options.llm && !llm.configured) ? new Commentary(store) : undefined;
+  const modelSocket = options.llm ? undefined : process.env.COMMENTARY_SOCKET;
+  const editor =
+    modelSocket || groq || (!options.llm && !llm.configured) ? new Commentary(store) : undefined;
   const requestedInterval = options.ballIntervalMs ?? Number(process.env.BALL_INTERVAL_MS || 3000);
   if (!Number.isFinite(requestedInterval) || requestedInterval < 1)
     throw new Error('BALL_INTERVAL_MS must be a positive number');
@@ -136,6 +139,25 @@ export async function createApp(options: AppOptions = {}) {
   let preparing = false;
   function drainAi() {
     if (closed || Date.now() < providerRetryAt) return;
+    if (modelSocket && editor) {
+      if (preparing) return;
+      preparing = true;
+      track(
+        editor
+          .prepareNext((ball, kind) => inferCall(modelSocket, ball, kind))
+          .then((more) => {
+            if (more && !closed) setImmediate(drainAi);
+          })
+          .catch(() => {
+            console.warn('Commentary inference unavailable. Retrying after one second.');
+            providerRetryAt = Date.now() + 1000;
+          })
+          .finally(() => {
+            preparing = false;
+          }),
+      );
+      return;
+    }
     if (groq && editor) {
       if (preparing || !groq.backgroundReady) return;
       preparing = true;
@@ -337,7 +359,8 @@ export async function createApp(options: AppOptions = {}) {
   }
   // Persist real simulator deliveries for a useful first screen; never seed fake
   // fans, leaderboard scores, chat or historical performance figures.
-  if (store.snapshot().seq === 0) for (let i = 0; i < (options.seedBalls ?? 14); i++) tick();
+  if (store.snapshot().seq === 0)
+    for (let i = 0; i < (options.seedBalls ?? (modelSocket ? 0 : 14)); i++) tick();
   if (!editor && llm.configured)
     for (const ball of store.recentBalls())
       if (ball.commentarySource !== 'ai')

@@ -1,3 +1,4 @@
+import { constraints, localModel, type Outcome } from './local-call.js';
 import { randomInt } from 'node:crypto';
 import { library, variations } from './library.js';
 import { generateBall, BALLS_PER_INNINGS } from './engine.js';
@@ -157,6 +158,18 @@ export class Commentary {
       .get(b.seq);
     this.store.db.prepare('DELETE FROM prepared_commentary WHERE seq<=?').run(b.seq);
     const lines = kind && this.variants.get(kind);
+    const raw = String(row?.line ?? '');
+    const prefix = localModel + ':';
+    if (kind && raw.startsWith(prefix) && constraints(kind).regex.test(raw.slice(prefix.length))) {
+      const call = raw
+        .slice(prefix.length)
+        .replace('BAT', b.batterName)
+        .replace('BOWL', b.bowlerName);
+      b.commentary = call + ' ' + context(b)[0];
+      b.commentarySource = 'vps_llm';
+      b.commentaryModel = localModel;
+      return;
+    }
     if (kind && generatedLine(brief(b), row?.line)) {
       b.commentary =
         String(row?.line).replace('BAT', b.batterName).replace('BOWL', b.bowlerName) +
@@ -186,6 +199,34 @@ export class Commentary {
   randomFor(seq: number, fallback: () => number = Math.random) {
     const row = this.store.db.prepare('SELECT roll FROM prepared_commentary WHERE seq=?').get(seq);
     return row ? () => Number(row.roll) : fallback;
+  }
+  // Reserve rolls in order. No DB transaction spans a model request. A late
+  // completion updates zero rows once tick has consumed that delivery.
+  async prepareNext(generate: (ball: Ball, kind: Outcome) => Promise<string>) {
+    const { db } = this.store;
+    const { seq, state } = this.store.snapshot();
+    const rows = db
+      .prepare('SELECT seq,roll,line FROM prepared_commentary WHERE seq>? AND seq<=? ORDER BY seq')
+      .all(seq, seq + 6);
+    let current = state;
+    for (let i = 1; i <= 6; i++) {
+      const next = seq + i;
+      const row = rows.find((r) => r.seq === next);
+      const roll = row ? Number(row.roll) : randomInt(1000000) / 1000000;
+      if (!row) db.prepare('INSERT INTO prepared_commentary(seq,roll) VALUES(?,?)').run(next, roll);
+      const ball = generateBall(current, next, () => roll);
+      current = ball.state;
+      if (row?.line) continue;
+      const kind = category(ball);
+      if (!kind) throw Error('Unexpected ball outcome');
+      const line = await generate(ball, kind);
+      if (!constraints(kind).regex.test(line)) throw Error('Rejected ungrounded call');
+      db.prepare(
+        'UPDATE prepared_commentary SET line=? WHERE seq=? AND roll=? AND line IS NULL',
+      ).run(localModel + ':' + line, next, roll);
+      return true;
+    }
+    return false;
   }
   async prepare(generate: (items: Brief[]) => Promise<Record<string, unknown> | null>) {
     const db = this.store.db;
