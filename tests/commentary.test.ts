@@ -158,7 +158,7 @@ test('VPS decoding rejects wrong outcomes, made-up facts and malformed punctuati
     }
   }
 });
-test('six private calls survive restart, one new inference for each new ball over multiple matches', async () => {
+test('24 private calls survive restart, one new inference for each new ball over multiple matches', async () => {
   const dir = mkdtempSync('/tmp/kb-inference-');
   let app = setup(dir + '/db');
   const seqs: number[] = [];
@@ -167,7 +167,7 @@ test('six private calls survive restart, one new inference for each new ball ove
     return fakeCall(b, k);
   };
   try {
-    for (let i = 0; i < 6; i++) assert.ok(await app.editor.prepareNext(infer));
+    for (let i = 0; i < 24; i++) assert.ok(await app.editor.prepareNext(infer));
     assert.equal(await app.editor.prepareNext(infer), false);
     assert.deepEqual(app.store.ballsAfter(0), []);
     app.store.close();
@@ -185,7 +185,7 @@ test('six private calls survive restart, one new inference for each new ball ove
     }
     assert.deepEqual(
       seqs,
-      Array.from({ length: 156 }, (_, i) => i + 1),
+      Array.from({ length: 174 }, (_, i) => i + 1),
     );
     assert.equal(app.store.ballsAfter(0).length, 150);
   } finally {
@@ -215,5 +215,48 @@ test('a slow or malformed completion cannot delay a delivery or overwrite replay
     assert.equal(tick().commentarySource, 'vps_llm');
   } finally {
     store.close();
+  }
+});
+
+import { quickCall } from '../server/trigram.js';
+test('all outcomes stay grounded under word model sampling', () => {
+  for (const k of Object.keys(outcomes) as Outcome[]) {
+    const lines = new Set<string>();
+    for (let i = 0; i < 150; i++) {
+      const line = quickCall(k, () => i / 150);
+      assert.ok(constraints(k).regex.test(line), line);
+      lines.add(line);
+    }
+    assert.ok(lines.size >= 2);
+  }
+});
+test('missed deadline gets a word model call, then a durable LLM update without changing play', async () => {
+  const dir = mkdtempSync('/tmp/kb-repair-');
+  const path = dir + '/db';
+  let store = new Store(path);
+  try {
+    store.init(initialState());
+    let editor = new Commentary(store, true);
+    const b = generateBall(initialState(), 1, () => 0.68);
+    store.transaction(() => {
+      editor.publish(b);
+      store.saveBall(b);
+    });
+    assert.equal(b.commentarySource, 'trigram');
+    assert.ok(b.commentary?.length);
+    store.close();
+    store = new Store(path);
+    editor = new Commentary(store, true);
+    await assert.rejects(editor.finishMiss(async () => 'Invented wicket!'));
+    const update = await editor.finishMiss(fakeCall);
+    const saved = store.ballsAfter(0)[0];
+    assert.equal(saved.commentarySource, 'vps_llm');
+    assert.equal(saved.initialCommentarySource, 'trigram');
+    assert.equal(saved.commentary, update?.commentary);
+    assert.deepEqual(saved.state, b.state);
+    assert.equal(await editor.finishMiss(fakeCall), undefined);
+  } finally {
+    store.close();
+    rmSync(dir, { recursive: true, force: true });
   }
 });
