@@ -18,7 +18,7 @@ export type Outcome = keyof typeof outcomes;
 // Each slot is a language of allowed token sequences. Compile the same constraints
 // to llama.cpp GBNF for decoding and a separate anchored pattern for verification.
 type Slot = string | string[];
-function syntax(kind: Outcome): Slot[][] {
+export function syntax(kind: Outcome): Slot[][] {
   const end = ['.', '!'];
   const calls: Slot[][] = [];
   const result = outcomes[kind];
@@ -130,7 +130,7 @@ export async function inferCall(socketPath: string, b: Ball, kind: Outcome): Pro
         path: '/completion',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(6000),
+        signal: AbortSignal.timeout(12000),
       },
       (res) => {
         let text = '';
