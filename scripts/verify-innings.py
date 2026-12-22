@@ -10,6 +10,9 @@ def connect(path):
 
 backup = connect(sys.argv[1])
 cutoff = backup.execute("select max(seq) from balls where match_id='demo'").fetchone()[0] or 0
+if len(sys.argv)>3:
+    assert int(sys.argv[3])>=cutoff
+    cutoff=int(sys.argv[3])
 db = connect(sys.argv[2])
 db.execute("begin")
 counts = collections.Counter()
@@ -49,6 +52,6 @@ for (raw,) in db.execute("select payload from balls where match_id='demo' and se
     assert f'{fours} four' in power and f'{sixes} six' in power and f'{fours*4+sixes*6} runs' in power
     counts['verified'] += 1
 print(dict(counts),'missing or pending',problems)
-print('Archive left', db.execute("select count(*) from summary_jobs where archive=1").fetchone()[0])
+print('Archive left', sum(1 for s in summaries.values() if s.get('model')!='SmolLM2-135M-Instruct-Q4_K_M' and not s.get('pending')))
 print('Ready calls', db.execute("select count(line) from prepared_commentary").fetchone()[0])
 assert counts['new innings'] and not problems
