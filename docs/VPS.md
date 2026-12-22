@@ -56,3 +56,9 @@ The server generates its VAPID identity once on the persistent data volume at `/
 Before staging the application on a clean Docker host, review and run `sudo bash scripts/vps-model.sh`. It downloads [SmolLM2-135M-Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF), verifies the pinned SHA-256 digest, and starts a pinned [llama.cpp server](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) image. The model runs unprivileged with networking disabled, a read-only root, 245 MiB memory limit and 0.8 CPU limit. The app mounts the private socket directory read-only. No inference port, model key, GPU or personal machine is involved.
 
 Check health with `sudo curl --unix-socket /opt/krikbuzz/inference/model.sock http://localhost/health`. The app sets `COMMENTARY_SOCKET=/ipc/model.sock` inside its own container. Run `node --import tsx scripts/audit-commentary.mjs` for a strict live sample. Keep models and credentials outside Git.
+
+### Small host recovery
+
+The deployment host has 512 MiB of compressed RAM swap at priority 100. During unattended updates, SSH and the public site stalled before swap was enabled. Recovery required no reboot. Check active swap with `swapon --show` and boot configuration with `systemctl is-enabled krikbuzz-zram.service`. Both checks passed. Activation after a reboot remains untested.
+
+The original running model container has an inherited TCP health probe even though the service listens only on its private socket. Docker reported unhealthy while the socket health check and real completions succeeded. The installer configures a socket probe for newly created containers. Running the installer against an existing container leaves its probe unchanged.
