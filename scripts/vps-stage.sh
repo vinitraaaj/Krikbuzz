@@ -36,6 +36,7 @@ print('Private server configuration is ready; secret values were not printed.')
 PY
 
 test -d /opt/krikbuzz/private/groq
+curl -fsS --max-time 5 --unix-socket /opt/krikbuzz/inference/model.sock http://localhost/health
 docker run -v /opt/krikbuzz/private/groq:/run/groq:ro -e GROQ_KEY_FILE=/run/groq/key -d --name krikbuzz-live --restart unless-stopped \
   --user 1000:1000 \
   --memory=192m --memory-swap=256m --cpus=0.5 --pids-limit=96 \
@@ -43,6 +44,7 @@ docker run -v /opt/krikbuzz/private/groq:/run/groq:ro -e GROQ_KEY_FILE=/run/groq
   --tmpfs /tmp:rw,noexec,nosuid,size=16m \
   --log-opt max-size=5m --log-opt max-file=2 \
   --env-file /opt/krikbuzz/shared/app.env \
+  -v /opt/krikbuzz/inference:/ipc:ro -e COMMENTARY_SOCKET=/ipc/model.sock \
   -p 127.0.0.1:3101:3001 \
   -v "$release_dir:/app:ro" \
   -v /opt/krikbuzz/shared/data:/data \
