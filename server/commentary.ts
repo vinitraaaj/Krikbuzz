@@ -5,7 +5,7 @@ import { library, variations } from './library.js';
 import { generateBall, BALLS_PER_INNINGS } from './engine.js';
 import { templateCommentary } from './ai.js';
 import type { Store } from './store.js';
-import type { Ball } from '../shared/types.js';
+import type { Ball, ServerEvent } from '../shared/types.js';
 
 export function category(b: Ball): keyof typeof library | null {
   const key =
@@ -214,9 +214,11 @@ export class Commentary {
     const row = this.store.db.prepare('SELECT roll FROM prepared_commentary WHERE seq=?').get(seq);
     return row ? () => Number(row.roll) : fallback;
   }
-  // Reserve rolls in order. No DB transaction spans a model request. A late
-  // completion updates zero rows once tick has consumed that delivery.
-  async prepareNext(generate: (ball: Ball, kind: Outcome) => Promise<string>) {
+  // Reserve rolls in order. No DB transaction spans a model request.
+  async prepareNext(
+    generate: (ball: Ball, kind: Outcome) => Promise<string>,
+    emit?: (event: Extract<ServerEvent, { type: 'commentary' }>) => void,
+  ) {
     const { db } = this.store;
     const { seq, state } = this.store.snapshot();
     const rows = db
@@ -236,9 +238,21 @@ export class Commentary {
       if (!kind) throw Error('Unexpected ball outcome');
       const line = await generate(ball, kind);
       if (!constraints(kind).regex.test(line)) throw Error('Rejected ungrounded call');
-      db.prepare(
-        'UPDATE prepared_commentary SET line=? WHERE seq=? AND roll=? AND line IS NULL',
-      ).run(localModel + ':' + line, next, roll);
+      const saved = db
+        .prepare('UPDATE prepared_commentary SET line=? WHERE seq=? AND roll=? AND line IS NULL')
+        .run(localModel + ':' + line, next, roll);
+      // Reuse slow inference if the simulator already published this exact roll.
+      if (
+        !saved.changes &&
+        this.continuous &&
+        db.prepare('SELECT 1 FROM pending_calls WHERE seq=?').get(next)
+      ) {
+        const actual = this.store.ballsAfter(next - 1, next, 1)[0];
+        if (actual?.commentarySource === 'trigram' && category(actual) === kind) {
+          const update = this.saveCorrection(actual, line);
+          emit?.(update);
+        }
+      }
       return true;
     }
     return false;
@@ -255,6 +269,11 @@ export class Commentary {
     const kind = category(b)!;
     const line = await generate(b, kind);
     if (!constraints(kind).regex.test(line)) throw Error('Rejected recovery');
+    return this.saveCorrection(b, line);
+  }
+  private saveCorrection(b: Ball, line: string) {
+    const { db } = this.store;
+    const seq = b.seq;
     const commentary =
       line.replace('BAT', b.batterName).replace('BOWL', b.bowlerName) + ' ' + context(b)[0];
     this.store.transaction(() => {

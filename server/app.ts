@@ -158,7 +158,12 @@ export async function createApp(options: AppOptions = {}) {
             (worked) =>
               worked ||
               closed ||
-              editor.prepareNext((ball, kind) => inferCall(modelSocket, ball, kind)),
+              editor.prepareNext(
+                (ball, kind) => inferCall(modelSocket, ball, kind),
+                (event) => {
+                  if (!closed) hub.broadcast(event);
+                },
+              ),
           )
           .then(async (more) => {
             if (closed) return;

@@ -6,10 +6,10 @@ import { initialState, generateBall } from '../server/engine.js';
 import { Commentary, category, brief, validLine, type Brief } from '../server/commentary.js';
 import { library } from '../server/library.js';
 
-function setup(path = ':memory:') {
+function setup(path = ':memory:', continuous = false) {
   const store = new Store(path);
   store.init(initialState());
-  const editor = new Commentary(store);
+  const editor = new Commentary(store, continuous);
   const tick = () => {
     const { state, seq } = store.snapshot();
     const ball = generateBall(state, seq + 1, editor.randomFor(seq + 1));
@@ -258,5 +258,26 @@ test('missed deadline gets a word model call, then a durable LLM update without 
   } finally {
     store.close();
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('late inference repairs the matching provisional delivery without another model request', async () => {
+  const { store, editor, tick } = setup(':memory:', true);
+  try {
+    const corrected: number[] = [];
+    const late = editor.prepareNext(fakeCall, (event) => corrected.push(event.seq));
+    const first = tick();
+    const second = tick();
+    await late;
+    assert.deepEqual(corrected, [first.seq]);
+    const [a, b] = store.ballsAfter(0);
+    assert.equal(a.initialCommentarySource, 'trigram');
+    assert.equal(a.commentarySource, 'vps_llm');
+    assert.deepEqual(a.state, first.state);
+    assert.deepEqual(b, second);
+    assert.equal((await editor.finishMiss(fakeCall))?.seq, second.seq);
+    assert.equal(await editor.finishMiss(fakeCall), undefined);
+  } finally {
+    store.close();
   }
 });
