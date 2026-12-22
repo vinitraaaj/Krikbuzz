@@ -109,18 +109,29 @@ export function compileGrammar(rows: Slot[][]) {
 }
 
 export async function inferCall(socketPath: string, b: Ball, kind: Outcome): Promise<string> {
-  const { grammar, regex } = constraints(kind);
-  return complete(
+  // With a fractional CPU, spend decoding time on words rather than
+  // spelling placeholder names. The validated subject is part of the prompt.
+  const bowler = kind === 'wide' || kind === 'no_ball' || kind === 'wicket';
+  const subject = bowler ? 'BOWL' : 'BAT';
+  const row = syntax(kind).find((r) => r[0] === subject + ' ')!;
+  const slots = row.slice(1);
+  if (!bowler) slots.splice(-2, 1);
+  const suffix = compileGrammar([[' ', ...slots]]);
+  const words = await complete(
     socketPath,
-    'Cricket commentary. BAT bats, BOWL bowls. Write a call for this result.\n' +
+    'Cricket commentary. Complete the sentence for this ball.\n' +
       kind +
-      ' (' +
+      ' ' +
       b.runs +
-      '):',
-    { grammar, regex },
-    32,
+      ': ' +
+      (bowler ? 'Bowler' : 'Batter'),
+    suffix,
+    24,
     12000,
   );
+  const line = subject + words;
+  if (!constraints(kind).regex.test(line)) throw Error('Invalid call');
+  return line;
 }
 
 export async function complete(
