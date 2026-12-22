@@ -329,14 +329,14 @@ button {
   border-radius: 50%;
 }
 .connection-pill.offline {
-  color: #ae6c28;
+  color: #874b18;
   background: #fff6e7;
   border-color: #efdfbf;
 }
 .connection-pill.reconnecting,
 .connection-pill.connecting,
 .connection-pill.catching-up {
-  color: #8d7933;
+  color: #705b1c;
   background: #f9f4e2;
   border-color: #eae3c4;
 }
@@ -818,7 +818,7 @@ button {
 .ball-chip.kind-wicket {
   background: #fce7e0;
   border-color: #f3d9ce;
-  color: #c45f46;
+  color: #9a4029;
 }
 .ball-chip.kind-wide,
 .ball-chip.kind-no_ball {
@@ -841,7 +841,7 @@ button {
   color: #a2ae94;
 }
 .ball-chip.small.kind-four {
-  background: #657a46;
+  background: #52683a;
   color: #eff6df;
 }
 .ball-chip.small.kind-six {
@@ -849,12 +849,12 @@ button {
   color: #344e23;
 }
 .ball-chip.small.kind-wicket {
-  background: #bd6a55;
+  background: #993f2c;
   color: #fff3ea;
 }
 .ball-chip.small.kind-wide,
 .ball-chip.small.kind-no_ball {
-  color: #e2c98a;
+  color: #ffe7ac;
   background: #625736;
   font-size: 8px;
 }
