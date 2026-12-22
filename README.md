@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre built around an ordered, replayable ball feed. An always-running India–Australia exhibition drives the scorecard, prediction game, fan conversation, and grounded match questions.
 
-**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. A private SmolLM2 model generates delivery calls on the VPS. [Groq](docs/VPS.md#groq) handles moderation, question intent and innings highlights.
+**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. A private SmolLM2 model on the VPS generates delivery calls and innings highlights. [Groq](docs/VPS.md#groq) handles moderation and question intent.
 
 **Stack:** React + TypeScript + Vite; Express + native WebSockets; SQLite in WAL mode; an OpenAI-compatible LLM provider. One service serves the web app, API, simulator, and WebSocket endpoint from the same origin.
 
@@ -83,10 +83,10 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | M6 AI | Per-delivery SmolLM2 inference, grounded questions and refusals | [Live evidence and deadline behavior](docs/M6.md) |
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
 | G1 Two-instance Redis hub | [Private two-process test](docs/ROUND2.md) | 50 clients passed. Public deployment remains single-process |
-| G2 Innings summary | Summary event and stored highlights | Groq ordered three verified highlights in cycle 234. Quota limits coverage. |
+| G2 Innings summary | Three constrained SmolLM2 highlights per completed innings | [Generation and verification](docs/G2.md). Insights shows scorebook facts while inference is pending. |
 | Bonus | Offline scorecard/PWA and supported-browser voice questions | Offline reload verified. Voice needs a supported browser. Background Web Push for wickets is opt-in for 15 minutes. |
 
-See [current M6 and repository checks](docs/M6.md), the [earlier Round 2 retest](docs/ROUND2.md) and [validation notes](docs/VALIDATION.md).
+See [earlier M6 and repository checks](docs/M6.md), the [earlier Round 2 retest](docs/ROUND2.md) and [validation notes](docs/VALIDATION.md).
 
 ## Submission
 
