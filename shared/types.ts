@@ -147,15 +147,16 @@ export type ServerEvent =
   | { type: 'leaderboard'; entries: LeaderboardEntry[] }
   | { type: 'hello'; lastSeq: number; viewerCount: number }
   | { type: 'viewers'; count: number }
-  | { type: 'replay_complete'; seq: number }
-  | {
-      type: 'summary';
-      model?: string;
-      pending?: boolean;
-      seq?: number;
-      backfilled?: boolean;
-      innings: number;
-      cycle: number;
-      highlights: string[];
-      source: 'ai' | 'template';
-    };
+  | { type: 'replay_complete'; seq: number; summaries?: InningsSummary[] }
+  | ({ type: 'summary' } & InningsSummary);
+
+export interface InningsSummary {
+  innings: number;
+  cycle: number;
+  highlights: string[];
+  source: 'ai' | 'template';
+  model?: string;
+  seq?: number;
+  pending?: boolean;
+  backfilled?: boolean;
+}

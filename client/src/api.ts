@@ -3,6 +3,7 @@ import type {
   Ball,
   ChatMessage,
   LeaderboardEntry,
+  InningsSummary,
   Match,
   ServerEvent,
 } from '../../shared/types';
@@ -56,12 +57,7 @@ export function saveAuth(value: AuthResponse | null) {
   }
 }
 export type Connection = 'connecting' | 'live' | 'catching-up' | 'reconnecting' | 'offline';
-export type Summary = {
-  innings: number;
-  cycle: number;
-  highlights: string[];
-  source: 'ai' | 'template';
-};
+export type Summary = InningsSummary;
 
 export function useLiveMatch() {
   const initial = useRef(readCache());
@@ -202,6 +198,7 @@ export function useLiveMatch() {
             );
             break;
           case 'replay_complete':
+            if (message.summaries) setSummaries(message.summaries);
             setConnection('live');
             break;
           case 'summary':

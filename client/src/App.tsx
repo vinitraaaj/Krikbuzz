@@ -1385,11 +1385,7 @@ function Insights({
   }));
   const maxOver = Math.max(12, ...overs.map((over) => over.runs));
   const recent = [...summaries].sort((a, b) => b.cycle - a.cycle || b.innings - a.innings);
-  const summary = recent[0];
-  const latestAI = recent.find((item) => item.source === 'ai');
-  const visibleSummaries = summary
-    ? [summary, ...(latestAI && latestAI !== summary ? [latestAI] : [])]
-    : [];
+  const visibleSummaries = recent.slice(0, 2);
   return (
     <>
       <section className="panel insights-panel">
@@ -1501,7 +1497,12 @@ function Insights({
         </section>
       </div>
       {visibleSummaries.map((summary) => (
-        <section key={summary.cycle + '-' + summary.innings} className="panel summary-panel">
+        <section
+          key={summary.cycle + '-' + summary.innings}
+          className="panel summary-panel"
+          aria-live="polite"
+          aria-label={`Match ${summary.cycle}, innings ${summary.innings} highlights`}
+        >
           <div className="panel-heading">
             <div className="label-with-icon">
               <Sparkles size={17} />
@@ -1510,7 +1511,13 @@ function Insights({
               </SectionLabel>
             </div>
             <span className="subtle-badge">
-              {summary.source === 'ai' ? 'AI summary' : 'Scorebook summary'}
+              {summary.model
+                ? 'AI summary · SmolLM2'
+                : summary.pending
+                  ? 'Scorebook · AI pending'
+                  : summary.source === 'ai'
+                    ? 'AI-ordered facts'
+                    : 'Scorebook summary'}
             </span>
           </div>
           {summary.highlights.map((highlight, index) => (

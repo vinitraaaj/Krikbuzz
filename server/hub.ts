@@ -120,7 +120,7 @@ export class Hub {
     }
     client.queue = [];
     client.replaying = false;
-    this.send(socket, { type: 'replay_complete', seq: cursor });
+    this.send(socket, { type: 'replay_complete', seq: cursor, summaries: this.store.summaries() });
   }
   ball(ball: Ball) {
     this.publish?.({ type: 'ball', seq: ball.seq, ball });
