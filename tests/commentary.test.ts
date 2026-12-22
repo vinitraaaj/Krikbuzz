@@ -158,17 +158,19 @@ test('VPS decoding rejects wrong outcomes, made-up facts and malformed punctuati
     }
   }
 });
-test('24 private calls survive restart, one new inference for each new ball over multiple matches', async () => {
+const fakeBatch = (items: Delivery[]) =>
+  Promise.all(items.map(({ ball, kind }) => fakeCall(ball, kind)));
+test('private batches survive restart and cover every ball in order across matches', async () => {
   const dir = mkdtempSync('/tmp/kb-inference-');
   let app = setup(dir + '/db');
   const seqs: number[] = [];
-  const infer = async (b: Ball, k: Outcome) => {
-    seqs.push(b.seq);
-    return fakeCall(b, k);
+  const infer = async (items: Delivery[]) => {
+    seqs.push(...items.map((i) => i.ball.seq));
+    return fakeBatch(items);
   };
   try {
-    for (let i = 0; i < 24; i++) assert.ok(await app.editor.prepareNext(infer));
-    assert.equal(await app.editor.prepareNext(infer), false);
+    for (let i = 0; i < horizon / batchSize; i++) assert.ok(await app.editor.prepareBatch(infer));
+    assert.equal(await app.editor.prepareBatch(infer), false);
     assert.deepEqual(app.store.ballsAfter(0), []);
     app.store.close();
     app = setup(dir + '/db');
@@ -181,11 +183,11 @@ test('24 private calls survive restart, one new inference for each new ball over
           b.bowlerName + ' to ' + b.batterName + ': ' + outcomes[category(b)!][0] + '.',
         ),
       );
-      assert.ok(await app.editor.prepareNext(infer));
+      assert.equal(await app.editor.prepareBatch(infer), i % batchSize === 0);
     }
     assert.deepEqual(
       seqs,
-      Array.from({ length: 174 }, (_, i) => i + 1),
+      Array.from({ length: horizon + Math.floor(150 / batchSize) * batchSize }, (_, i) => i + 1),
     );
     assert.equal(app.store.ballsAfter(0).length, 150);
   } finally {
@@ -200,18 +202,20 @@ test('a slow or malformed completion cannot delay a delivery or overwrite replay
     const waiting = new Promise<void>((resolve) => {
       done = resolve;
     });
-    const late = editor.prepareNext(async (b, k) => {
+    const late = editor.prepareBatch(async (items) => {
       await waiting;
-      return fakeCall(b, k);
+      return fakeBatch(items);
     });
     const first = tick();
     assert.equal(first.commentarySource, 'ai_library');
     done();
     await late;
     assert.deepEqual(store.ballsAfter(0), [first]);
-    await assert.rejects(editor.prepareNext(async () => 'An invented result!'));
-    assert.equal(tick().commentarySource, 'ai_library');
-    await editor.prepareNext(fakeCall);
+    await assert.rejects(
+      editor.prepareBatch(async () => Array(batchSize).fill('An invented result!')),
+    );
+    assert.equal(tick().commentarySource, 'vps_llm');
+    await editor.prepareBatch(fakeBatch);
     assert.equal(tick().commentarySource, 'vps_llm');
   } finally {
     store.close();
@@ -265,24 +269,25 @@ test('late inference repairs the matching provisional delivery without another m
   const { store, editor, tick } = setup(':memory:', true);
   try {
     const corrected: number[] = [];
-    const late = editor.prepareNext(fakeCall, (event) => corrected.push(event.seq));
+    const late = editor.prepareBatch(fakeBatch, (event) => corrected.push(event.seq));
     const first = tick();
     const second = tick();
     await late;
-    assert.deepEqual(corrected, [first.seq]);
+    assert.deepEqual(corrected, [first.seq, second.seq]);
     const [a, b] = store.ballsAfter(0);
     assert.equal(a.initialCommentarySource, 'trigram');
     assert.equal(a.commentarySource, 'vps_llm');
     assert.deepEqual(a.state, first.state);
-    assert.deepEqual(b, second);
-    assert.equal((await editor.finishMiss(fakeCall))?.seq, second.seq);
+    assert.deepEqual(b.state, second.state);
+    assert.equal(b.commentarySource, 'vps_llm');
+
     assert.equal(await editor.finishMiss(fakeCall), undefined);
   } finally {
     store.close();
   }
 });
 
-import { callPlan } from '../server/local-call.js';
+import { callPlan, type Delivery, batchSize, horizon } from '../server/local-call.js';
 test('batch decoder binds generated phrases to ordered outcomes and rejects shifted text', () => {
   const items = [0, 0.23, 0.51, 0.61, 0.68, 0.85, 0.92, 0.97, 0.99].map((roll, i) => {
     const ball = generateBall(initialState(), i + 1, () => roll);

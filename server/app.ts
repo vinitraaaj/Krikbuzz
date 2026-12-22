@@ -1,7 +1,7 @@
 import { SummaryQueue } from './summary-queue.js';
 import { draftInnings } from './innings.js';
 import { WicketPush, subscription } from './push.js';
-import { inferCall } from './local-call.js';
+import { inferCall, inferBatch } from './local-call.js';
 import { Commentary } from './commentary.js';
 import { GroqProvider } from './groq.js';
 import express, { type Request, type Response, type NextFunction } from 'express';
@@ -158,8 +158,8 @@ export async function createApp(options: AppOptions = {}) {
             (worked) =>
               worked ||
               closed ||
-              editor.prepareNext(
-                (ball, kind) => inferCall(modelSocket, ball, kind),
+              editor.prepareBatch(
+                (items) => inferBatch(modelSocket, items),
                 (event) => {
                   if (!closed) hub.broadcast(event);
                 },

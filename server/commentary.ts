@@ -1,5 +1,12 @@
 import { quickCall } from './trigram.js';
-import { constraints, localModel, type Outcome } from './local-call.js';
+import {
+  constraints,
+  localModel,
+  batchSize,
+  horizon,
+  type Delivery,
+  type Outcome,
+} from './local-call.js';
 import { randomInt } from 'node:crypto';
 import { library, variations } from './library.js';
 import { generateBall, BALLS_PER_INNINGS } from './engine.js';
@@ -215,47 +222,59 @@ export class Commentary {
     return row ? () => Number(row.roll) : fallback;
   }
   // Reserve rolls in order. No DB transaction spans a model request.
-  async prepareNext(
-    generate: (ball: Ball, kind: Outcome) => Promise<string>,
+  async prepareBatch(
+    generate: (items: Delivery[]) => Promise<string[]>,
     emit?: (event: Extract<ServerEvent, { type: 'commentary' }>) => void,
   ) {
     const { db } = this.store;
     const { seq, state } = this.store.snapshot();
     const rows = db
       .prepare('SELECT seq,roll,line FROM prepared_commentary WHERE seq>? AND seq<=? ORDER BY seq')
-      .all(seq, seq + 24);
-    if (rows.length === 24 && rows.every((r) => r.line)) return false;
-    let current = state;
-    for (let i = 1; i <= 24; i++) {
-      const next = seq + i;
-      const row = rows.find((r) => r.seq === next);
-      const roll = row ? Number(row.roll) : randomInt(1000000) / 1000000;
-      if (!row) db.prepare('INSERT INTO prepared_commentary(seq,roll) VALUES(?,?)').run(next, roll);
-      const ball = generateBall(current, next, () => roll);
-      current = ball.state;
-      if (row?.line) continue;
-      const kind = category(ball);
-      if (!kind) throw Error('Unexpected ball outcome');
-      const line = await generate(ball, kind);
-      if (!constraints(kind).regex.test(line)) throw Error('Rejected ungrounded call');
-      const saved = db
-        .prepare('UPDATE prepared_commentary SET line=? WHERE seq=? AND roll=? AND line IS NULL')
-        .run(localModel + ':' + line, next, roll);
-      // Reuse slow inference if the simulator already published this exact roll.
-      if (
-        !saved.changes &&
-        this.continuous &&
-        db.prepare('SELECT 1 FROM pending_calls WHERE seq=?').get(next)
-      ) {
-        const actual = this.store.ballsAfter(next - 1, next, 1)[0];
-        if (actual?.commentarySource === 'trigram' && category(actual) === kind) {
-          const update = this.saveCorrection(actual, line);
-          emit?.(update);
-        }
+      .all(seq, seq + horizon);
+    if (rows.filter((r) => r.line).length > horizon - batchSize) return false;
+    const items: (Delivery & { roll: number })[] = [];
+    this.store.transaction(() => {
+      const reserve = db.prepare('INSERT INTO prepared_commentary(seq,roll) VALUES(?,?)');
+      let current = state;
+      for (let i = 1; i <= horizon && items.length < batchSize; i++) {
+        const next = seq + i;
+        const row = rows.find((r) => r.seq === next);
+        const roll = row ? Number(row.roll) : randomInt(1000000) / 1000000;
+        if (!row) reserve.run(next, roll);
+        const ball = generateBall(current, next, () => roll);
+        current = ball.state;
+        if (row?.line) continue;
+        const kind = category(ball);
+        if (!kind) throw Error('Unexpected ball outcome');
+        items.push({ ball, kind, roll });
       }
-      return true;
+    });
+    const lines = await generate(items);
+    if (
+      lines.length !== items.length ||
+      items.some(({ kind }, i) => !constraints(kind).regex.test(lines[i]))
+    )
+      throw Error('Rejected commentary batch');
+    const late = this.store.transaction(() => {
+      const save = db.prepare(
+        'UPDATE prepared_commentary SET line=? WHERE seq=? AND roll=? AND line IS NULL',
+      );
+      return items.filter(
+        ({ ball, roll }, i) => !save.run(localModel + ':' + lines[i], ball.seq, roll).changes,
+      );
+    });
+    // The simulator may have consumed part of the batch during inference.
+    for (const item of late) {
+      const next = item.ball.seq;
+      if (!this.continuous || !db.prepare('SELECT 1 FROM pending_calls WHERE seq=?').get(next))
+        continue;
+      const actual = this.store.ballsAfter(next - 1, next, 1)[0];
+      if (actual?.commentarySource === 'trigram' && category(actual) === item.kind) {
+        const update = this.saveCorrection(actual, lines[items.indexOf(item)]);
+        emit?.(update);
+      }
     }
-    return false;
+    return true;
   }
   // Only use spare capacity for missed deadlines. Keep the original provenance
   // visible in replay and never touch the match snapshot or scoring.
