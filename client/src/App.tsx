@@ -1,3 +1,4 @@
+import { alertStatus, togglePush } from './wicketPush';
 import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
@@ -93,9 +94,11 @@ export default function App() {
   const [auth, setAuth] = useState<AuthResponse | null>(readAuth);
   const [authOpen, setAuthOpen] = useState(false);
   const [tab, setTab] = useState<Tab>('Live');
-  const [alerts, setAlerts] = useState(false);
+  const [expires, setExpires] = useState(0);
+  const [pushBusy, setPushBusy] = useState(false);
+  const alerts = expires > Date.now();
   const [toast, setToast] = useState('');
-  const notifiedSeq = useRef(0);
+
   const match = live.match;
   const showToast = (message: string) => setToast(message);
   useEffect(() => {
@@ -113,44 +116,41 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
   useEffect(() => {
-    const ball = live.lastEvent;
-    if (!ball || ball.seq <= notifiedSeq.current) return;
-    const previous = notifiedSeq.current;
-    notifiedSeq.current = ball.seq;
-    if (
-      previous &&
-      alerts &&
-      ball.wicket &&
-      'Notification' in window &&
-      Notification.permission === 'granted'
-    ) {
-      try {
-        new Notification('WICKET · Krikbuzz Live', {
-          body: `${ball.batterName} is out. ${ball.state.runs}/${ball.state.wickets} (${ball.state.overs})`,
-          icon: '/icon.svg',
-          tag: `wicket-${ball.seq}`,
-        });
-      } catch {
-        setAlerts(false);
-        setToast('This browser cannot show wicket alerts. The live feed will keep you up to date.');
-      }
-    }
-  }, [live.lastEvent, alerts]);
+    if (pushBusy) return;
+    let stopped = false;
+    const sync = () =>
+      void alertStatus()
+        .then((value) => {
+          if (!stopped) setExpires(value);
+        })
+        .catch(() => {});
+    sync();
+    window.addEventListener('focus', sync);
+    return () => {
+      stopped = true;
+      window.removeEventListener('focus', sync);
+    };
+  }, [pushBusy]);
+  useEffect(() => {
+    if (!expires) return;
+    const timer = setTimeout(() => setExpires(0), Math.max(0, expires - Date.now()));
+    return () => clearTimeout(timer);
+  }, [expires]);
   async function toggleAlerts() {
-    if (!('Notification' in window)) {
-      showToast('This browser does not support match notifications.');
-      return;
+    setPushBusy(true);
+    try {
+      const end = await togglePush(alerts);
+      setExpires(end);
+      showToast(
+        end
+          ? 'Wicket alerts on for 15 minutes, even with the tab closed. Tap the bell to stop.'
+          : 'Wicket alerts turned off.',
+      );
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Push unavailable. Please retry.');
+    } finally {
+      setPushBusy(false);
     }
-    if (alerts) {
-      setAlerts(false);
-      showToast('Wicket alerts turned off.');
-      return;
-    }
-    const permission = await Notification.requestPermission();
-    if (permission === 'granted') {
-      setAlerts(true);
-      showToast('Wicket alerts are on while this tab is open.');
-    } else showToast('Allow notifications in your browser settings to enable wicket alerts.');
   }
   async function signOut() {
     const current = auth;
@@ -201,8 +201,11 @@ export default function App() {
             <button
               className={`icon-button alert-button ${alerts ? 'active' : ''}`}
               aria-label={
-                alerts ? 'Turn off wicket alerts' : 'Enable wicket alerts while this tab is open'
+                alerts ? 'Turn off wicket alerts' : 'Enable background wicket alerts for 15 minutes'
               }
+              title={alerts ? 'Stop wicket alerts' : 'Background wicket alerts · 15 minutes'}
+              aria-pressed={alerts}
+              disabled={pushBusy}
               onClick={() => void toggleAlerts()}
             >
               <Bell size={19} />

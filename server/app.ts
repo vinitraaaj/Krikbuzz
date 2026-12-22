@@ -1,3 +1,4 @@
+import { WicketPush, subscription } from './push.js';
 import { Commentary } from './commentary.js';
 import { GroqProvider } from './groq.js';
 import express, { type Request, type Response, type NextFunction } from 'express';
@@ -66,7 +67,9 @@ export interface AppOptions {
 }
 
 export async function createApp(options: AppOptions = {}) {
-  const store = new Store(options.dbPath ?? process.env.DATABASE_PATH ?? 'data/krikbuzz.sqlite');
+  const dbPath = options.dbPath ?? process.env.DATABASE_PATH ?? 'data/krikbuzz.sqlite';
+  const store = new Store(dbPath);
+  const push = new WicketPush(store, dbPath === ':memory:' ? undefined : dbPath + '.vapid.json');
   store.init(initialState());
   if (!store.userByEmail('fan@krikbuzz.local'))
     store.createUser('fan@krikbuzz.local', 'Matchday Fan', await hashPassword('Matchday2026!'));
@@ -295,6 +298,7 @@ export async function createApp(options: AppOptions = {}) {
     });
     nextBallAt = Date.now() + interval;
     hub.ball(ball);
+    if (ball.wicket) track(push.deliver(ball).catch(() => console.warn('Wicket dispatch failed')));
     hub.broadcast({ type: 'leaderboard', entries: store.leaderboard() });
     if (ball.state.status !== 'live') {
       const highlights = summaryFacts(ball.state);
@@ -368,6 +372,29 @@ export async function createApp(options: AppOptions = {}) {
     if (entry.count > max) fail(429, 'Too many requests. Please try again shortly.');
     if (rates.size > 10000) for (const [k, v] of rates) if (now - v.start > period) rates.delete(k);
   }
+  app.get('/api/push/key', (_req, res) => res.json({ publicKey: push.publicKey }));
+  app.post('/api/push/:action', (req, res) => {
+    rate(req, 'push', 30);
+    if (!req.is('application/json')) fail(415, 'JSON required.');
+    if (req.headers.origin && req.headers.origin !== req.protocol + '://' + req.get('host'))
+      fail(403, 'Invalid origin.');
+    const sub = subscription.parse(req.body);
+    switch (req.params.action) {
+      case 'subscribe': {
+        rate(req, 'push-add', 8);
+        const expires = push.add(sub);
+        if (!expires) fail(409, 'Unable to register this device. Please retry later.');
+        return res.json({ expires });
+      }
+      case 'unsubscribe':
+        push.remove(sub);
+        return res.json({ expires: 0 });
+      case 'status':
+        return res.json({ expires: push.expiry(sub) });
+      default:
+        fail(404, 'Unknown push operation.');
+    }
+  });
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.post('/api/auth/signup', async (req, res) => {
     rate(req, 'auth', 30);

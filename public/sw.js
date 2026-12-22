@@ -1,5 +1,5 @@
 /* Offline app shell only. Authenticated API responses and secrets are never cached. */
-const CACHE = 'krikbuzz-shell-v2';
+const CACHE = 'krikbuzz-shell-v3';
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -83,5 +83,30 @@ self.addEventListener('fetch', (event) => {
       }
       return network;
     }),
+  );
+});
+
+// Browser push wakes this worker even with no Krikbuzz window open.
+self.addEventListener('push', (event) => {
+  const data = event.data?.json();
+  if (!Number.isSafeInteger(data?.seq) || typeof data.body !== 'string') return;
+  event.waitUntil(
+    self.registration.showNotification('WICKET · Krikbuzz Live', {
+      body: data.body,
+      icon: '/icon.svg',
+      tag: 'wicket-' + data.seq,
+      data: { seq: data.seq },
+    }),
+  );
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const match = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (match) return match.focus();
+      return self.clients.openWindow('/');
+    })(),
   );
 });
