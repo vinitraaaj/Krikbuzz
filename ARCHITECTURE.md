@@ -72,3 +72,9 @@ The production worker has a bounded private queue, one pending batch request, SQ
 ## Code walkthrough route
 
 Start with shared types, then the pure engine, persistence/schema, auth, prediction transactions, WebSocket replay and publication, AI grounding, API routes, and finally client state and presentation. Finish by running tests and following one ball from generation through persistence, publication, replay, display, and asynchronous commentary. See `docs/AI_USAGE.md` for how AI assisted implementation; the author should understand every shipped line before submission.
+
+## Web Push
+
+The header bell requests browser consent and registers a subscription for the demo match. The server stores the browser-provided endpoint and encryption keys in SQLite for a 15-minute alert window. Registration, status and removal require the subscription details. These are device capabilities and should never be logged. The server accepts only known HTTPS push-service hosts and rate-limits changes. There is no public send endpoint.
+
+After the delivery transaction commits and the hub publishes the ball, each wicket starts asynchronous encrypted Web Push delivery. Six workers per wicket dispatch payloads containing the committed score and sequence. Expired records are pruned on registration and wickets. HTTP 404/410 removes stale subscriptions. Delivery is best effort, with a maximum 60-second TTL. The service worker displays a notification tagged by sequence and focuses or opens the match when clicked.

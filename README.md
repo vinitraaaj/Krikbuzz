@@ -84,7 +84,7 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
 | G1 Two-instance Redis hub | Not implemented | Single writer is intentional for this deployment |
 | G2 Innings summary | Summary event and stored highlights | Groq ordered 3 verified highlights in match 23. Quota limits coverage. |
-| Bonus | Offline scorecard/PWA and supported-browser voice questions | Offline reload verified. Voice needs a supported browser. Wicket alerts require an open page. |
+| Bonus | Offline scorecard/PWA and supported-browser voice questions | Offline reload verified. Voice needs a supported browser. Background Web Push for wickets is opt-in for 15 minutes. |
 
 Current validation evidence belongs in [docs/VALIDATION.md](docs/VALIDATION.md). Do not mark an item verified solely because its implementation exists.
 
@@ -95,3 +95,9 @@ Use a fresh, public GitHub repository created after the permitted start time. Co
 See [Oracle VPS deployment](docs/VPS.md) for the current deployment and [alternative hosting instructions](docs/DEPLOYMENT.md) for the optional Render configuration. Keep the app as one always-on process with a persistent disk. Free hosts that sleep or discard their local filesystem are unsuitable for the final demo.
 
 The final walkthrough should cover the full codebase, with particular attention to replay ordering, grounded AI answers, prediction race conditions, and what must change at 100,000 fans.
+
+## Wicket alerts
+
+Tap the bell in the header and grant notifications. This browser receives wicket alerts for 15 minutes, even after the match tab closes. Tap again to stop early. Each device opts in separately. The demo loops indefinitely, so alerts expire automatically. Delivery depends on browser and OS notification settings. For iOS or iPadOS 16.4 or newer, install the site on the Home Screen and open it there.
+
+Run `node scripts/verify-webpush.mjs` with Chrome installed for an opt-in live test. It registers a disposable subscription, closes the match tab, waits up to four minutes for a wicket and checks the service worker's notifications. It removes the test registration afterward.
