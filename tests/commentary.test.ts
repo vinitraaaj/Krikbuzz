@@ -104,3 +104,10 @@ test('a failed batch leaves the entire match playable and the library available'
   assert.ok(store.snapshot().state.cycle > 1);
   store.close();
 });
+
+test('the last legal delivery remaining uses singular wording', () => {
+  let state = initialState();
+  for (let i = 1; i <= 28; i++) state = generateBall(state, i, () => 0.1).state;
+  const item = brief(generateBall(state, 29, () => 0.1));
+  assert.ok(item.details.includes('1 legal ball left in the innings.'));
+});

@@ -12,7 +12,7 @@ AI-generated code must be reviewed through the tests and the final walkthrough. 
 
 | Feature | Model input | Guardrail |
 | --- | --- | --- |
-| Ball commentary | Immutable batter/bowler/outcome facts and three derived sentence candidates | Model selects an exact candidate; server rejects alterations; durable job and exact-facts semantic cache; score publication never waits |
+| Ball commentary | Outcome, sequence and permitted calls and details | Groq composes an exact pair per planned delivery. Revalidate before publication. |
 | Match questions | User question and supported intent vocabulary | Stored-data calculations produce final numbers; unsupported questions refuse |
 | Chat moderation | Untrusted message text | Server-side policy, size/rate/auth checks, HTTP 422 on rejection |
 | Innings highlights | Structured innings facts | Stored association with cycle/innings; clearly identified fallback |
@@ -27,3 +27,7 @@ The VPS reads its key from a read-only secret mount. No model key belongs in the
 - Budget and error handling tests use simulated responses. The server limits background work and reserves capacity for interactive requests. See [VPS configuration](VPS.md#groq).
 - Public live-link 50-client test passed after redeployment. See [validation](VALIDATION.md).
 - Candidate's full code walkthrough is pending.
+
+## Commentary library and batching
+
+Two operator-initiated draft requests ran inside the VPS using Groq. The draft script is in scripts/draft-commentary.ts. Codex edited and expanded the drafts, eliminating unsupported claims such as field positions. The 1,116 combinations include shared wording and deterministic statistics. They are not independent model completions. The library works without a network call. Production batch inference uses the same Groq key and requires an active viewer. No Mac inference service is used.

@@ -78,7 +78,10 @@ function context(b: Ball) {
     facts.unshift(
       `${s.target - s.runs} needed from ${BALLS_PER_INNINGS - s.legalBalls} legal balls.`,
     );
-  else facts.push(`${BALLS_PER_INNINGS - s.legalBalls} legal balls left in the innings.`);
+  else {
+    const left = BALLS_PER_INNINGS - s.legalBalls;
+    facts.push(`${left} legal ${left === 1 ? 'ball' : 'balls'} left in the innings.`);
+  }
   return facts;
 }
 export type Brief = { seq: number; calls: string[]; details: string[] };

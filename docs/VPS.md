@@ -20,7 +20,7 @@ Set `DATABASE_PATH=/data/krikbuzz.sqlite`, `PORT=3001`, `BALL_INTERVAL_MS=3000` 
 
 Provision the read-only secret directory described under [Groq](#groq) before staging the container. Keep the admin password in the root-owned app.env file. Leave LLM_API_KEY empty on the VPS.
 
-Without a configured AI key, the app remains a clearly labeled template/basic-filter demo. Real-provider moderation, commentary, and intent interpretation must be verified before submission.
+Without a key the reviewed library still works. Groq batches, moderation, intent selection and summary ordering require the key.
 
 ## HTTPS and renewal
 

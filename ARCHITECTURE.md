@@ -31,7 +31,7 @@ A match `cycle` distinguishes repeated demo matches. Sequences continue increasi
 1. The timer asks the pure engine for the next delivery and resulting state.
 2. A synchronous SQLite transaction stores that ball and state, and settles a completed over's predictions.
 3. Only after commit does the hub publish the ball. An event contains both `type: "ball"` and its increasing integer `seq`.
-4. The transaction also enqueues AI commentary when a provider is configured. A separate worker runs afterward; its completion publishes a commentary event for the original sequence. It cannot delay or replace the delivery event.
+4. The VPS consumes a private prepared line or renders a library entry inside the delivery transaction. The initial WebSocket event and REST replay carry identical commentary.
 
 A reconnecting browser supplies its last applied sequence in `/ws?matchId=demo&since=N`. The hub captures a high-water sequence, reads persisted deliveries through that sequence in ascending batches, and queues newer live balls separately while replay runs. It yields between batches so large histories do not monopolize the event loop. After replay, it drains the queued balls in order before switching that connection to direct live delivery. The browser deduplicates by sequence and detects gaps rather than silently skipping them. `replay_complete` identifies the handoff.
 
@@ -45,11 +45,11 @@ Prediction API overs are **zero-based**. The UI displays one-based over labels. 
 
 ## Grounded AI
 
-Commentary receives only immutable delivery facts: batter, bowler, outcome, bat runs, extras, and wicket flag. It never holds up the commit/fan-out path. Each configured-provider ball has a durable job; two workers cap concurrency, and failures trigger a cooldown rather than a tight retry loop. A provider failure leaves clearly identified fallback text while the score continues. Pending jobs survive a restart. Commentary is associated with its original `seq`, so an out-of-order inference completion cannot attach a sentence to the wrong ball.
+The production worker plans 21 rolls using server randomness, simulating the next states privately without advancing the published sequence. The first three deliveries give inference a head start. For each remaining delivery Groq composes a line from three approved calls and two factual details. Model output never sets the roll, score, timing or winner.
 
-Generation is deliberately constrained: the provider selects an exact sentence from three candidates derived from those facts. The server rejects altered sentences and invented details. This favors reliable grounding over unrestricted model-written color, and makes the claim that commentary uses ball data alone auditable.
+The private prepared_commentary table holds sequence, roll and optional text. Only the simulator reads it. Each line must exactly match a permitted composition for its sequence, both when stored and when published. Late results cannot recreate consumed rows. The public balls table, prediction locks and replay all follow actual publication.
 
-The persistent semantic cache keys commentary by exactly those supplied facts, provider, model, and prompt version. It deliberately excludes scoreboard totals and over numbers; a cached sentence cannot mention a previous score or over. The repeated simulator can therefore reuse a genuine model-generated sentence for the same delivery facts, reducing calls after warm-up. Different facts cannot reuse the same cache entry. Templates remain labelled as templates until a valid generated or cached line is attached.
+The reviewed commentary_library table contains 105 base calls expanded into 1,116 combinations with optional scorecard details. The public source is ai_batch for validated Groq output, ai_library for local rendering of reviewed wording, or template for an unsupported outcome. Earlier records keep their original labels. A separate legacy adapter handles generic development providers.
 
 For questions, numerical results are computed from stored match state and delivery records. The LLM can choose a supported question intent, but arbitrary model text and SQL are not executed and model-provided numbers are not accepted as authoritative. The response includes evidence and the source sequence. Unsupported questions receive a refusal instead of an invented statistic.
 
@@ -67,7 +67,7 @@ This deployment deliberately avoids a second database service, a message broker,
 
 To scale, move durable state to Postgres, give the simulator an elected single-writer lease, commit events through a transactional outbox, and distribute them to stateless hubs through Redis Streams or another durable stream. Plain pub/sub can fan out promptly but cannot itself replay missed data; sequence-based database or stream recovery remains necessary. Hubs need bounded buffers, pagination/streaming of long replay, regional placement, admission limits, load tests, and metrics. Predictions need database constraints and transactional locking across all replicas; rate limits need shared counters. Add two-instance integration tests before claiming G1.
 
-The current AI worker has durable jobs, two-worker concurrency, provider timeouts, semantic caching, and a retry cooldown. At scale, add queue-depth limits and alarms, explicit overload policy, quota dashboards, and a spend ceiling. Scaling inference independently protects the score path. A model outage should degrade commentary and interpretation while stored-stat questions and score delivery remain available. A prolonged provider outage can accumulate a durable backlog; monitor that backlog and make recovery capacity an operational concern.
+The production worker has a bounded private queue, one pending batch request, SQLite-backed quota limits and a cooldown. At scale, monitor queue age, validation rejects and provider latency.
 
 ## Code walkthrough route
 

@@ -50,3 +50,9 @@ Initial browser runs exposed a hidden mobile status label and a duplicate-URL er
 - Summary calls are independent of commentary. The VPS allows 6 summaries and 12 background commentary calls within 90 total requests per rolling day, with a viewer required and a ten-minute cooldown per background category. Other innings use scorebook summaries. A sample before the fix had AI commentary on only 1 of 120 balls. Every-ball AI coverage remains a gap.
 - Public fan login passed. Simulation rejected anonymous requests with 401 and fans with 403. REST replay was contiguous. A forecast question received a refusal.
 - 50 clients received sequences 1390–1394 in order. Of 250 messages, 200 were live timing samples. Median 100 ms, p95 and maximum 108 ms, clock uncertainty 22 ms. Replay passed. Six public browser checks across desktop and mobile passed for live views, offline reload and footer isolation.
+
+## Commentary audit, 22 December 2026
+
+Release 2d9676d published a nonempty line on all 12,032 deliveries from sequence 1579 through 13610. All nine outcomes appeared. Of these, 37 were validated Groq batch compositions and 11,995 used the reviewed library. None required the emergency template. The sample excludes earlier releases.
+
+A separate overlapping public WebSocket check on sequences 13606–13631 found 17 validated batch compositions and 9 library lines. REST replay matched all 26 original balls exactly. Both source labels appeared at widths 390 and 1366. The live check exposed a singular grammar issue on the penultimate ball, fixed with a regression test. The 50-client test delivered 250 ordered messages, including 200 live samples with p50 36 ms, p95 55 ms, maximum 56 ms and estimated clock uncertainty 22 ms. Reconnect replay passed.

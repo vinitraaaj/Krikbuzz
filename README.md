@@ -38,9 +38,9 @@ For the optional hosted provider, set `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_
 
 The example configuration uses Groq's `openai/gpt-oss-20b`, listed in the provider's [supported-model documentation](https://console.groq.com/docs/models). Listing is not an end-to-end verification: check your account's actual model access and limits, then test the real integration before submission.
 
-Commentary work runs after score persistence and WebSocket publication, so slow inference cannot delay the live ball. Match answers are assembled from stored statistics; a model can select a supported question intent but cannot supply the final numbers. See [ARCHITECTURE.md](ARCHITECTURE.md) and the [AI usage log](docs/AI_USAGE.md).
+The VPS publishes commentary with each delivery, without waiting for the network. Match answers use stored statistics. See [architecture](ARCHITECTURE.md) and the [AI usage log](docs/AI_USAGE.md).
 
-At a three-second cadence, a continuously running simulator produces **28,800 deliveries per day**. A persistent semantic cache reuses model-generated commentary only when the supplied ball facts match; one VPS worker limits background requests and provider failures trigger a retry cooldown. This reduces calls after warm-up, but it is not a guarantee of free inference. Check provider rate limits and spend caps before keeping AI enabled through the evaluation period. Provider failures leave the scoreboard operational and the fallback visible.
+At three seconds per ball the demo produces 28,800 deliveries per day. A viewer-triggered Groq call prepares up to 18 future lines. The server caps these batches at 12 per rolling day, or at most 216 delivery-specific lines. Other deliveries use reviewed AI-assisted wording and verified scorecard facts. The feed distinguishes batch, library and emergency scorebook sources.
 
 ## Test access
 
@@ -80,7 +80,7 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | M3 Realtime/replay | Commit-before-publish; ordered catch-up before live events | 50-client load and replay passed |
 | M4 Predictions | One prediction per fan/cycle/innings/over; start lock; settlement and leaderboard | Verify with live fan accounts |
 | M5 Chat | Match-scoped fan-out; sliding-window rate limit; moderation interface | Groq allow and block cases verified privately |
-| M6 AI | Async commentary; data-backed questions and refusal; explicit fallback | Partial. Q&A works. AI commentary does not cover every delivery. |
+| M6 AI | Groq batches, reviewed AI phrase library, grounded questions and refusals | Every sampled ball has a line. Fresh inference on every delivery exceeds the free quota. |
 | M7 Product quality | Responsive UI; loading/error/empty states; keyboard controls | Review real mobile and screen-reader behavior |
 | G1 Two-instance Redis hub | Not implemented | Single writer is intentional for this deployment |
 | G2 Innings summary | Summary event and stored highlights | Groq ordered 3 verified highlights in match 23. Quota limits coverage. |
