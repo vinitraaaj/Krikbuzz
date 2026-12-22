@@ -67,7 +67,10 @@ export function syntax(kind: Outcome): Slot[][] {
 }
 const values = (s: Slot) => (Array.isArray(s) ? s : [s]);
 export function constraints(kind: Outcome) {
-  const rows = syntax(kind);
+  return compileGrammar(syntax(kind));
+}
+
+export function compileGrammar(rows: Slot[][]) {
   const grammar =
     'root ::= ' +
     rows
@@ -107,15 +110,30 @@ export function constraints(kind: Outcome) {
 
 export async function inferCall(socketPath: string, b: Ball, kind: Outcome): Promise<string> {
   const { grammar, regex } = constraints(kind);
-  const body = JSON.stringify({
-    prompt:
-      'Cricket commentary. BAT bats, BOWL bowls. Write a call for this result.\n' +
+  return complete(
+    socketPath,
+    'Cricket commentary. BAT bats, BOWL bowls. Write a call for this result.\n' +
       kind +
       ' (' +
       b.runs +
       '):',
+    { grammar, regex },
+    32,
+    12000,
+  );
+}
+
+export async function complete(
+  socketPath: string,
+  prompt: string,
+  { grammar, regex }: { grammar: string; regex: RegExp },
+  limit: number,
+  timeout: number,
+) {
+  const body = JSON.stringify({
+    prompt,
     grammar,
-    n_predict: 32,
+    n_predict: limit,
     temperature: 0.95,
     top_k: 0,
     top_p: 0.97,
@@ -130,7 +148,7 @@ export async function inferCall(socketPath: string, b: Ball, kind: Outcome): Pro
         path: '/completion',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(timeout),
       },
       (res) => {
         let text = '';
