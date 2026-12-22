@@ -84,17 +84,39 @@ function context(b: Ball) {
   }
   return facts;
 }
-export type Brief = { seq: number; calls: string[]; details: string[] };
+// The model writes a short call using placeholders. Validate the entire sentence
+// against the delivery before substituting any names or numbers.
+export const grammar = {
+  dot: 'BOWL (keeps BAT scoreless|allows no run|delivers a dot|holds BAT to a dot)',
+  single: 'BAT (takes|collects|adds|picks up) (one|a single|one run)',
+  double: 'BAT (takes|collects|adds|picks up) (two|a pair|two runs)',
+  triple: 'BAT (takes|collects|adds|picks up) (three|three runs)',
+  four: 'BAT (hits|collects|adds|scores) (four|a four|four runs)',
+  six: 'BAT (hits|collects|adds|scores) (six|a six|six runs)',
+  wicket: 'BOWL (dismisses BAT|gets BAT out|takes the wicket of BAT)',
+  wide: 'BOWL (sends down|delivers|bowls) a wide',
+  no_ball: 'BOWL (sends down|delivers|bowls) a no-ball',
+};
+export type Brief = { kind: keyof typeof grammar; seq: number; calls: string[]; details: string[] };
 export function brief(b: Ball): Brief {
   const kind = category(b);
   if (!kind) throw Error('Unsupported outcome');
   const lines = library[kind];
   const start = b.seq % lines.length;
   return {
+    kind,
     seq: b.seq,
     calls: [0, 1, 2].map((i) => render(lines[(start + i) % lines.length], b)),
     details: context(b),
   };
+}
+export function generatedLine(item: Brief, line: unknown): line is string {
+  return (
+    typeof line === 'string' &&
+    line.length <= 100 &&
+    new RegExp('^' + grammar[item.kind] + '(?: off BOWL)?[.!]$').test(line) &&
+    (!line.includes('off BOWL') || line.startsWith('BAT '))
+  );
 }
 export function validLine(item: Brief, line: unknown): line is string {
   return (
@@ -135,7 +157,13 @@ export class Commentary {
       .get(b.seq);
     this.store.db.prepare('DELETE FROM prepared_commentary WHERE seq<=?').run(b.seq);
     const lines = kind && this.variants.get(kind);
-    if (kind && row?.line && validLine(brief(b), row.line)) {
+    if (kind && generatedLine(brief(b), row?.line)) {
+      b.commentary =
+        String(row?.line).replace('BAT', b.batterName).replace('BOWL', b.bowlerName) +
+        ' ' +
+        context(b)[0];
+      b.commentarySource = 'groq_generated';
+    } else if (kind && row?.line && validLine(brief(b), row.line)) {
       b.commentary = row.line;
       b.commentarySource = 'ai_batch';
     } else if (lines && lines.length) {
@@ -147,6 +175,7 @@ export class Commentary {
       if (previous === compose(index)) index = (index + 1) % pool.length;
       b.commentary = compose(index);
       b.commentarySource = 'ai_library';
+      return;
     } else {
       b.commentary = templateCommentary(b);
       b.commentarySource = 'template';
@@ -182,7 +211,7 @@ export class Commentary {
     this.store.transaction(() => {
       for (const item of items) {
         const line = reply[String(item.seq)];
-        if (validLine(item, line)) save.run(line, item.seq);
+        if (generatedLine(item, line) || validLine(item, line)) save.run(line, item.seq);
       }
     });
   }

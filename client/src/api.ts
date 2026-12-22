@@ -247,6 +247,12 @@ export function useLiveMatch() {
         if (!stopped) {
           setError(failure instanceof Error ? failure.message : 'Unable to load the match.');
           setConnection(navigator.onLine ? 'reconnecting' : 'offline');
+          // A socket cannot rebuild match metadata after the initial REST request fails.
+          if (!seq.current) {
+            if (navigator.onLine)
+              reconnect = setTimeout(load, Math.min(3000 * 2 ** attempts++, 15000));
+            return;
+          }
         }
       }
       if (!stopped) connect();

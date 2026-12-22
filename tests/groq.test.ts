@@ -57,6 +57,7 @@ test('Groq loads the key dynamically, skips unattended work and cools down after
     assert.equal(await groq.plan('leading batter?'), 'top_scorer');
     cloudFailed = true;
     await assert.rejects(groq.moderate('Hello'));
+    await assert.rejects(groq.moderate('Cooldown retry'), /Moderation unavailable/);
     assert.equal(await groq.plan('leader?'), null);
     assert.equal(cloudCalls, 2);
   } finally {

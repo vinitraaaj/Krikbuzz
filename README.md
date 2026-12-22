@@ -40,7 +40,7 @@ The example configuration uses Groq's `openai/gpt-oss-20b`, listed in the provid
 
 The VPS publishes commentary with each delivery, without waiting for the network. Match answers use stored statistics. See [architecture](ARCHITECTURE.md) and the [AI usage log](docs/AI_USAGE.md).
 
-At three seconds per ball the demo produces 28,800 deliveries per day. A viewer-triggered Groq call prepares up to 18 future lines. The server caps these batches at 12 per rolling day, or at most 216 delivery-specific lines. Other deliveries use reviewed AI-assisted wording and verified scorecard facts. The feed distinguishes batch, library and emergency scorebook sources.
+At three seconds per ball the demo produces 28,800 deliveries per day. A viewer-triggered Groq call prepares up to 18 future lines. The server caps these batches at 12 per rolling day, or at most 216 delivery-specific lines. Other deliveries use reviewed AI-assisted wording and verified scorecard facts. The feed distinguishes grammar-constrained model calls, older batch selections, reviewed library lines and scorebook fallbacks. If hosted moderation runs out of quota, sending chat returns 503 until it recovers.
 
 ## Test access
 

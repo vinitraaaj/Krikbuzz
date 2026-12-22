@@ -185,8 +185,8 @@ export default function App() {
       </a>
       <header className="site-header">
         <div className="header-inner">
-          <a className="brand" href="/" aria-label="Krikbuzz Live home">
-            <span className="brand-icon">
+          <a className="brand" href="/">
+            <span className="brand-icon" aria-hidden="true">
               k<span>.</span>
             </span>
             <span>
@@ -537,6 +537,7 @@ function ScoreHero({
             <div className="active-batter" key={batter.id}>
               <span
                 className={batter.id === state.strikerId ? 'striker-bat' : 'non-striker'}
+                role={batter.id === state.strikerId ? 'img' : undefined}
                 aria-label={batter.id === state.strikerId ? 'On strike' : undefined}
               >
                 {batter.id === state.strikerId ? <span className="bat-icon" /> : <span />}
@@ -751,17 +752,19 @@ function Commentary({
                   </span>
                   <span className="tiny-dot" />
                   <span>
-                    {ball.commentarySource === 'ai_batch'
-                      ? 'AI · delivery batch'
-                      : ball.commentarySource === 'ai_library'
-                        ? 'AI · phrase library'
-                        : ball.commentarySource === 'ai'
-                          ? 'AI · ball data only'
-                          : ball.commentarySource === 'template'
-                            ? 'From the scorebook'
-                            : ai
-                              ? 'AI commentary pending'
-                              : 'From the scorebook'}
+                    {ball.commentarySource === 'groq_generated'
+                      ? 'Groq · generated call'
+                      : ball.commentarySource === 'ai_batch'
+                        ? 'AI · delivery batch'
+                        : ball.commentarySource === 'ai_library'
+                          ? 'Reviewed phrase library'
+                          : ball.commentarySource === 'ai'
+                            ? 'AI · ball data only'
+                            : ball.commentarySource === 'template'
+                              ? 'From the scorebook'
+                              : ai
+                                ? 'AI commentary pending'
+                                : 'From the scorebook'}
                   </span>
                 </div>
               </div>
@@ -1565,7 +1568,7 @@ function AuthDialog({
         <button className="icon-button auth-close" onClick={onClose} aria-label="Close sign in">
           <X size={20} />
         </button>
-        <span className="brand-icon">
+        <span className="brand-icon" aria-hidden="true">
           k<span>.</span>
         </span>
         <SectionLabel>THERE’S ROOM IN THE STANDS</SectionLabel>

@@ -31,3 +31,7 @@ The VPS reads its key from a read-only secret mount. No model key belongs in the
 ## Commentary library and batching
 
 Two operator-initiated draft requests ran inside the VPS using Groq. The draft script is in scripts/draft-commentary.ts. Codex edited and expanded the drafts, eliminating unsupported claims such as field positions. The 1,116 combinations include shared wording and deterministic statistics. They are not independent model completions. The library works without a network call. Production batch inference uses the same Groq key and requires an active viewer. No Mac inference service is used.
+
+## Round 2 verification pass
+
+Codex added a constrained generation prompt, validation, quota failure handling and regression tests. Each new batch gives Groq only sequence numbers, outcomes and a cricket grammar. The server supplies names and score context after validation. A library line receives no new model attribution. The app retains earlier source labels in historical replay. An innings marked AI uses model ordering of three server-computed facts. Direct moderation probes use synthetic comments and never enter a match.

@@ -67,7 +67,7 @@ export interface Ball {
   bowlerName: string;
   createdAt: string;
   commentary: string | null;
-  commentarySource: 'ai' | 'ai_batch' | 'ai_library' | 'template' | null;
+  commentarySource: 'ai' | 'groq_generated' | 'ai_batch' | 'ai_library' | 'template' | null;
   commentaryModel?: string;
   state: MatchState;
 }

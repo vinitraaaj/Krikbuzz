@@ -787,7 +787,9 @@ export async function createApp(options: AppOptions = {}) {
     start: (port = Number(process.env.PORT ?? 3001)) =>
       new Promise<number>((resolve, reject) => {
         server.once('error', reject);
-        server.listen(port, '0.0.0.0', () => resolve((server.address() as { port: number }).port));
+        server.listen(port, process.env.BIND_HOST || '0.0.0.0', () =>
+          resolve((server.address() as { port: number }).port),
+        );
       }),
     close: async () => {
       closed = true;

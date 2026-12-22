@@ -93,7 +93,7 @@ export class GroqProvider implements AiProvider {
   }
   async moderate(text: string) {
     if (locallyAbusive(text)) return false;
-    if (!this.configured) return true;
+    if (!this.key()) throw new Error('Moderation unavailable');
     const decision = await this.run<boolean | null>(false, (p) => p.moderate(text), null);
     if (decision === null) throw new Error('Moderation unavailable');
     return decision;

@@ -1,4 +1,4 @@
-import type { Brief } from './commentary.js';
+import { grammar, type Brief } from './commentary.js';
 import type { Ball, MatchState } from '../shared/types.js';
 export interface AiProvider {
   configured: boolean;
@@ -172,8 +172,8 @@ export class Llm implements AiProvider {
   }
   async batch(items: Brief[]) {
     return this.json(
-      'You are the live cricket editor. Compose a distinct commentary line for each delivery. Return ONLY a flat JSON object with each seq as a string key and its line as the string value. For each row combine exactly ONE sentence group from calls, a single space, and exactly ONE string from details. Copy each part verbatim with punctuation unchanged. Vary the rhythm across consecutive balls. Prefer a chase, free hit, result or end of over detail to a generic score. Avoid repeating the score. Never use a different row’s facts. No markdown or wrapper keys.',
-      items,
+      'Write an original short cricket call for each delivery using the supplied outcome grammar. Return only a flat JSON object mapping each seq string to a sentence. In the grammar choose one alternative inside each pair of parentheses, omit parentheses and bars. Keep BAT and BOWL literal. For sentences starting with BAT you may append " off BOWL". End each sentence with . or ! Vary verbs and rhythm. Use only the given outcome. No other facts, wrappers or numbers.',
+      { grammar, deliveries: items.map(({ seq, kind }) => ({ seq, kind })) },
       true,
     );
   }

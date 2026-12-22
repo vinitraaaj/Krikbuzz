@@ -31,6 +31,7 @@ test('live match, scorebook, insights, and keyboard-accessible sign-in work on t
 test('a fan can register, ask a grounded question, submit a prediction, and chat', async ({
   page,
 }, testInfo) => {
+  test.skip(Boolean(process.env.E2E_URL), 'Write test only runs against the private fixture');
   await page.goto('/');
   await expect(page.getByRole('region', { name: 'Live scoreboard' })).toBeVisible();
   await page.getByRole('button', { name: 'Join the action' }).click();
@@ -99,4 +100,50 @@ test('footer has no local connection actions', async ({ page }) => {
   await expect(page.locator('footer a')).toHaveCount(1);
   await expect(page.locator('footer a')).toHaveAttribute('href', '/');
   await expect(page.locator('footer button')).toHaveCount(0);
+});
+
+test('initial loading, request failure, retry and empty commentary', async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    '**/api/matches/demo/stats',
+    async (route) => {
+      await gate;
+      await route.fulfill({ status: 503, json: { error: 'Temporary test failure' } });
+    },
+    { times: 1 },
+  );
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('Finding your seat at the match.')).toBeVisible();
+  release();
+  await expect(page.getByText('The connection needs a moment.')).toBeVisible();
+  await page.route('**/api/matches/demo/stats', (route) =>
+    route.fulfill({ json: { balls: [], summaries: [] } }),
+  );
+  await page.routeWebSocket('**/ws**', () => {});
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.getByText('Ready for the first delivery.')).toBeVisible();
+});
+test('simulated recognition fills a question and allows keyboard submission', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'SpeechRecognition', {
+      value: class {
+        onresult!: (e: unknown) => void;
+        start() {
+          this.onresult({ results: [[{ transcript: 'Who is the top scorer?' }]] });
+        }
+      },
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Join the action' }).click();
+  await page.getByRole('button', { name: /Try the shared demo/ }).click();
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+  await page.getByRole('button', { name: /Dictate a question/ }).click();
+  const field = page.getByLabel('Ask a question about this match');
+  await expect(field).toHaveValue('Who is the top scorer?');
+  await field.press('Enter');
+  await expect(page.locator('.ask-answer')).toContainText(/top scorer|No deliveries/);
 });

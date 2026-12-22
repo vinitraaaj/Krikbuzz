@@ -665,3 +665,34 @@ test('an innings receives three persisted AI highlights even without commentary'
     await app.close();
   }
 });
+
+test('three different predictions settle to 10, 3 and 0 on the same over', async () => {
+  const isolated = await createApp({ dbPath: ':memory:', seedBalls: 0, simulate: false });
+  try {
+    const origin = 'http://127.0.0.1:' + (await isolated.start(0));
+    const path = '/api/matches/demo/';
+    const expected = new Map<string, number>();
+    for (const [name, bucket, points] of [
+      ['Exact', '0-5', 10],
+      ['Adjacent', '6-10', 3],
+      ['Distant', '11+', 0],
+    ] as const) {
+      const fan = await signup(name, origin);
+      const { innings, over, cycle } = (
+        await request(path + 'predictions', undefined, fan.token, origin)
+      ).body;
+      assert.equal(
+        (await request(path + 'predictions', { innings, over, cycle, bucket }, fan.token, origin))
+          .response.status,
+        201,
+      );
+      expected.set(fan.user.id, points);
+    }
+    for (let i = 0; i < 6; i++) isolated.tick(() => 0.1);
+    const board = (await request(path + 'leaderboard', undefined, undefined, origin)).body.entries;
+    for (const [id, score] of expected)
+      assert.equal(board.find((e: { userId: string }) => e.userId === id)?.points, score);
+  } finally {
+    await isolated.close();
+  }
+});

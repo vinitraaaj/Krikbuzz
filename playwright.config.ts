@@ -15,11 +15,17 @@ export default defineConfig({
   webServer: process.env.E2E_URL
     ? undefined
     : {
-        command: 'npm run build && npm start',
+        command: 'npm run build && node --import tsx server/index.ts',
         url: 'http://127.0.0.1:3001/api/health',
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 60000,
-        env: { PORT: '3001', DATABASE_PATH: './data/e2e.sqlite' },
+        env: {
+          BIND_HOST: '127.0.0.1',
+          LLM_API_KEY: '',
+          GROQ_KEY_FILE: '',
+          PORT: '3001',
+          DATABASE_PATH: './data/e2e.sqlite',
+        },
       },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

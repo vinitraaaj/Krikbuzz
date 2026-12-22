@@ -151,7 +151,7 @@ button {
   text-transform: uppercase;
   letter-spacing: 1.3px;
   font-weight: 750;
-  color: #687658;
+  color: #48593d;
   padding: 5px 7px;
   border-radius: 4px;
   background: #edf3e3;
@@ -165,7 +165,7 @@ button {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.1px;
-  color: #7b8378;
+  color: #48593d;
 }
 .header-match > span:last-child {
   color: #333f32;
@@ -283,7 +283,7 @@ button {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.8px;
-  color: #758363;
+  color: #48593d;
   margin-bottom: 14px;
 }
 .eyebrow-line {
@@ -303,7 +303,7 @@ button {
   color: #8baa43;
 }
 .page-intro p {
-  color: #7a8273;
+  color: #48593d;
   font-size: 12px;
   margin-top: 10px;
 }
@@ -317,7 +317,7 @@ button {
   border: 1px solid #e1e7d7;
   border-radius: 30px;
   padding: 9px 11px;
-  color: #627346;
+  color: #48593d;
 }
 .connection-pill.live svg {
   color: #6f8c43;
@@ -394,7 +394,7 @@ button {
   gap: 5px;
   border: 1px solid #d7e5c5;
   background: #eaf2e1;
-  color: #5b763e;
+  color: #48593d;
   font-weight: 750;
   font-size: 8px;
   letter-spacing: 0.8px;
@@ -408,7 +408,7 @@ button {
   background: #72944d;
 }
 .strip-description {
-  color: #8c9285;
+  color: #48593d;
   font-size: 10px;
   border-left: 1px solid #dce1d4;
   padding-left: 10px;
@@ -418,7 +418,7 @@ button {
   display: flex;
   align-items: center;
   gap: 11px;
-  color: #7e8775;
+  color: #48593d;
   font-size: 8px;
   font-weight: 550;
   letter-spacing: 0.6px;
@@ -663,7 +663,7 @@ button {
   color: #c6cdbd;
 }
 .versus {
-  color: #6d7b63;
+  color: #b6c9a6;
   font-size: 9px;
   font-weight: 400;
   margin-right: 3px;
@@ -824,7 +824,7 @@ button {
 .ball-chip.kind-no_ball {
   font-size: 10px;
   background: #fff3dd;
-  color: #ab8649;
+  color: #48593d;
   border-color: #f0e2c8;
 }
 .ball-chip.small {
@@ -882,7 +882,7 @@ button {
 }
 .bowler-overs {
   font-size: 8px;
-  color: #66795b;
+  color: #b6c9a6;
 }
 .hero-bottomline > span:last-child {
   display: flex;
@@ -925,7 +925,7 @@ button {
   height: 100%;
   background: none;
   padding: 0;
-  color: #889080;
+  color: #48593d;
   font-size: 11px;
   font-weight: 500;
   position: relative;
@@ -958,7 +958,7 @@ button {
   letter-spacing: 0.7px;
   padding: 3px 4px;
   background: #e7eddb;
-  color: #7b9159;
+  color: #48593d;
   border-radius: 3px;
   margin-left: 2px;
 }
@@ -966,7 +966,7 @@ button {
   margin-left: auto;
   font-size: 7px;
   letter-spacing: 1px;
-  color: #99a18e;
+  color: #48593d;
   font-variant-numeric: tabular-nums;
 }
 .panel {
@@ -985,7 +985,7 @@ button {
   font-weight: 700;
   letter-spacing: 1.15px;
   line-height: 1.4;
-  color: #76816a;
+  color: #48593d;
 }
 .two-up {
   display: grid;
@@ -1000,7 +1000,7 @@ button {
 .over-number {
   font-size: 7px;
   font-weight: 550;
-  color: #9aa28f;
+  color: #48593d;
 }
 .over-balls {
   display: flex;
@@ -1032,7 +1032,7 @@ button {
   align-items: center;
   gap: 6px;
   font-size: 9px;
-  color: #929986;
+  color: #48593d;
   line-height: 1.4;
 }
 .over-bottom strong {
@@ -1062,7 +1062,7 @@ button {
 }
 .pulse-stat > span {
   font-size: 8px;
-  color: #929b85;
+  color: #48593d;
 }
 .pulse-chart {
   width: 126px;
@@ -1101,7 +1101,7 @@ button {
   align-items: center;
   gap: 4px;
   white-space: nowrap;
-  color: #8b947e;
+  color: #48593d;
   border: 1px solid #e7ebdf;
   background: #fafbf7;
   padding: 5px 7px;
@@ -1122,7 +1122,7 @@ button {
 }
 .timeline-time strong {
   display: block;
-  color: #72815f;
+  color: #48593d;
   font-size: 11px;
   font-weight: 650;
 }
@@ -1130,7 +1130,7 @@ button {
   display: block;
   white-space: nowrap;
   font-size: 7px;
-  color: #afb5a6;
+  color: #48593d;
   margin-top: 5px;
 }
 .timeline-marker {
@@ -1177,26 +1177,26 @@ button {
 }
 .six-tag {
   background: #ebf3d9;
-  color: #7e9949;
+  color: #48593d;
 }
 .four-tag {
-  color: #879b5e;
+  color: #48593d;
   background: #f0f4e6;
 }
 .wicket-tag {
-  color: #bf755f;
+  color: #48593d;
   background: #fcf0e9;
 }
 .just-in {
   font-size: 6px;
-  color: #97ab75;
+  color: #48593d;
   letter-spacing: 0.8px;
   margin-left: auto;
 }
 .timeline-copy p {
   font-size: 11px;
   line-height: 1.8;
-  color: #8a9280;
+  color: #48593d;
   margin-top: 7px;
   max-width: 90%;
 }
@@ -1205,11 +1205,11 @@ button {
   align-items: center;
   gap: 6px;
   font-size: 7px;
-  color: #b0b6a7;
+  color: #48593d;
   margin-top: 7px;
 }
 .timeline-meta > span:first-child {
-  color: #89987a;
+  color: #48593d;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
@@ -1227,7 +1227,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #829668;
+  color: #48593d;
   font-size: 9px;
   font-weight: 500;
   padding: 15px;
@@ -1243,13 +1243,13 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #a0a895;
+  color: #48593d;
   font-size: 8px;
   padding: 17px 2px;
   line-height: 1.5;
 }
 .transparency-bar svg {
-  color: #9aa98a;
+  color: #48593d;
   flex-shrink: 0;
 }
 .transparency-bar button {
@@ -1257,7 +1257,7 @@ button {
   align-items: center;
   gap: 3px;
   background: none;
-  color: #798f5d;
+  color: #48593d;
   white-space: nowrap;
   margin-left: auto;
   padding: 0;
@@ -1301,7 +1301,7 @@ button {
   color: #607e37;
 }
 .prediction-heading .section-label {
-  color: #708c4d;
+  color: #48593d;
   font-size: 7px;
   letter-spacing: 1px;
 }
@@ -1311,7 +1311,7 @@ button {
   background: #dce9c4;
   border: 1px solid #d1dfb8;
   border-radius: 4px;
-  color: #809c56;
+  color: #48593d;
   font-size: 6px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -1328,7 +1328,7 @@ button {
 }
 .prediction-card > p {
   font-size: 10px;
-  color: #8a9d70;
+  color: #48593d;
   margin-top: 9px;
 }
 .prediction-card > p > strong {
@@ -1362,11 +1362,11 @@ button {
   font-size: 17px;
   letter-spacing: -0.5px;
   font-weight: 650;
-  color: #6d8257;
+  color: #48593d;
 }
 .prediction-options > button > span {
   font-size: 8px;
-  color: #9aa98a;
+  color: #48593d;
 }
 .prediction-options > button.chosen {
   border-color: #8fa95f;
@@ -1407,14 +1407,14 @@ button {
   justify-content: center;
   gap: 5px;
   font-size: 7px;
-  color: #9aaa85;
+  color: #48593d;
   margin-top: 11px;
 }
 .prediction-rules {
   margin-top: 11px;
   border-top: 1px solid #dae5c5;
   padding-top: 8px;
-  color: #91a275;
+  color: #48593d;
   font-size: 7px;
 }
 .prediction-rules summary {
@@ -1460,7 +1460,7 @@ button {
 }
 .ask-heading > div > span {
   font-size: 8px;
-  color: #a1a893;
+  color: #48593d;
   display: block;
   margin-top: 4px;
 }
@@ -1475,7 +1475,7 @@ button {
 }
 .ask-description {
   font-size: 10px;
-  color: #9aa38b;
+  color: #48593d;
   margin: 18px 0 10px;
 }
 .question-suggestions {
@@ -1491,7 +1491,7 @@ button {
   background: #fafbf7;
   border: 1px solid #edf0e6;
   border-radius: 5px;
-  color: #889674;
+  color: #48593d;
   font-size: 8px;
   text-align: left;
 }
@@ -1557,7 +1557,7 @@ button {
   align-items: center;
   gap: 4px;
   font-size: 7px;
-  color: #b2bba7;
+  color: #48593d;
   margin-top: 9px;
 }
 .ask-answer {
@@ -1655,13 +1655,13 @@ button {
 }
 .leaderboard-empty > strong {
   font-size: 10px;
-  color: #82946c;
+  color: #48593d;
   font-weight: 550;
 }
 .leaderboard-empty > p {
   font-size: 8px;
   margin-top: 5px;
-  color: #acb69c;
+  color: #48593d;
 }
 .leaderboard-list {
   margin-top: 13px;
@@ -1680,7 +1680,7 @@ button {
   width: 15px;
 }
 .rank-0 {
-  color: #9da962;
+  color: #48593d;
 }
 .leader-avatar {
   height: 25px;
@@ -1716,7 +1716,7 @@ button {
   display: block;
   font-weight: 400;
   font-size: 7px;
-  color: #b2bca4;
+  color: #48593d;
   margin-top: 3px;
 }
 .leader-name > small:not(:last-child) {
@@ -1739,7 +1739,7 @@ button {
 }
 .leaderboard-row > strong > small {
   font-size: 6px;
-  color: #b4bea7;
+  color: #48593d;
   font-weight: 400;
   margin-top: 2px;
 }
@@ -1778,7 +1778,7 @@ button {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #9dab87;
+  color: #48593d;
 }
 .chat-heading .live-dot {
   height: 4px;
@@ -1887,7 +1887,7 @@ button {
   align-items: center;
   gap: 4px;
   font-size: 6px;
-  color: #b7c0ab;
+  color: #48593d;
   margin-top: 9px;
   line-height: 1.5;
 }
@@ -1901,13 +1901,13 @@ button {
 }
 .empty-chat > strong {
   font-size: 9px;
-  color: #98a889;
+  color: #48593d;
   font-weight: 500;
   margin-top: 10px;
 }
 .empty-chat > p {
   font-size: 8px;
-  color: #b5c0a8;
+  color: #48593d;
   margin-top: 4px;
 }
 .empty-state {
@@ -1950,7 +1950,7 @@ table {
 }
 thead {
   font-size: 9px;
-  color: #a8b199;
+  color: #48593d;
   font-weight: 400;
   border-bottom: 1px solid #e6ecdc;
 }
@@ -1969,38 +1969,38 @@ tbody th {
   text-align: left;
   padding: 16px 8px 16px 0;
   font-size: 11px;
-  color: #6c7f59;
+  color: #48593d;
   font-weight: 500;
 }
 tbody th small {
   display: block;
   margin-top: 5px;
   font-size: 8px;
-  color: #b2bda3;
+  color: #48593d;
   font-weight: 400;
 }
 tbody td {
   font-size: 10px;
-  color: #a5b097;
+  color: #48593d;
   padding: 15px 8px;
 }
 tbody td strong {
   font-weight: 650;
-  color: #798d62;
+  color: #48593d;
 }
 tfoot {
   background: #f7faef;
 }
 tfoot th {
   font-size: 12px;
-  color: #73895a;
+  color: #48593d;
   text-align: left;
   padding: 15px 12px;
 }
 tfoot th small {
   display: block;
   font-size: 8px;
-  color: #b2bca4;
+  color: #48593d;
   font-weight: 400;
   margin-top: 5px;
 }
@@ -2008,7 +2008,7 @@ tfoot td {
   font-size: 23px;
   font-weight: 650;
   letter-spacing: -1px;
-  color: #6c8451;
+  color: #48593d;
   padding: 15px 12px;
 }
 .strike-star {
@@ -2027,13 +2027,13 @@ tfoot td {
 }
 .bowling-summary strong {
   font-weight: 500;
-  color: #7d9067;
+  color: #48593d;
 }
 .bowling-summary > div > span {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #b1bca2;
+  color: #48593d;
   font-size: 9px;
 }
 .previous-innings {
@@ -2046,16 +2046,16 @@ tfoot td {
   justify-content: space-between;
   font-size: 10px;
   padding: 15px 0 0;
-  color: #a0ad90;
+  color: #48593d;
 }
 .previous-innings > div > strong {
-  color: #7e9561;
+  color: #48593d;
   font-weight: 600;
 }
 .previous-innings small {
   font-weight: 400;
   font-size: 8px;
-  color: #b2bda3;
+  color: #48593d;
 }
 .insights-panel {
   padding: 23px 23px 13px;
@@ -2068,7 +2068,7 @@ tfoot td {
   align-items: center;
   gap: 5px;
   font-size: 8px;
-  color: #a6b297;
+  color: #48593d;
 }
 .chart-legend > span {
   height: 5px;
@@ -2091,7 +2091,7 @@ tfoot td {
   align-items: center;
   justify-content: space-between;
   font-size: 8px;
-  color: #b3bda6;
+  color: #48593d;
   padding: 6px 8px;
 }
 .chart-foot > span:first-child {
@@ -2134,7 +2134,7 @@ tfoot td {
 .boundary-counts span {
   font-size: 7px;
   letter-spacing: 1px;
-  color: #a8b598;
+  color: #48593d;
   margin-top: 10px;
 }
 .boundary-counts > .boundary-divider {
@@ -2147,7 +2147,7 @@ tfoot td {
   margin-top: 17px;
   text-align: center;
   font-size: 9px;
-  color: #b1bca3;
+  color: #48593d;
 }
 .bar-chart {
   display: flex;
@@ -2165,7 +2165,7 @@ tfoot td {
 }
 .bar-column > span {
   font-size: 7px;
-  color: #a4b38f;
+  color: #48593d;
   height: 11px;
 }
 .bar-track {
@@ -2203,12 +2203,12 @@ tfoot td {
 }
 .summary-highlight > span {
   font-size: 10px;
-  color: #b0c18f;
+  color: #48593d;
 }
 .summary-highlight > p {
   font-size: 11px;
   line-height: 1.8;
-  color: #91a17e;
+  color: #48593d;
 }
 .site-footer {
   border-top: 1px solid #e0e5d7;
@@ -2218,18 +2218,18 @@ tfoot td {
   margin-top: 36px;
   padding: 23px 0 28px;
   font-size: 8px;
-  color: #a1ab93;
+  color: #48593d;
 }
 .footer-brand {
   font-family: var(--display);
   font-size: 13px;
   font-weight: 750;
   letter-spacing: -0.6px;
-  color: #7d8b69;
+  color: #48593d;
 }
 .footer-brand > span {
   font-weight: 500;
-  color: #9eb57b;
+  color: #48593d;
 }
 .footer-right {
   margin-left: auto;

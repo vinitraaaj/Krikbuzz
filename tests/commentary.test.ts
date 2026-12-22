@@ -111,3 +111,34 @@ test('the last legal delivery remaining uses singular wording', () => {
   const item = brief(generateBall(state, 29, () => 0.1));
   assert.ok(item.details.includes('1 legal ball left in the innings.'));
 });
+
+test('constrained generation is checked against each outcome and rendered from its own ball', async () => {
+  const { editor, tick, store } = setup();
+  const calls = {
+    dot: 'BOWL delivers a dot.',
+    single: 'BAT takes one.',
+    double: 'BAT collects two.',
+    triple: 'BAT adds three.',
+    four: 'BAT hits four off BOWL!',
+    six: 'BAT hits six!',
+    wicket: 'BOWL dismisses BAT.',
+    wide: 'BOWL bowls a wide.',
+    no_ball: 'BOWL bowls a no-ball.',
+  };
+  await editor.prepare(async (items) =>
+    Object.fromEntries(
+      items.map((i) => [i.seq, i.seq === 4 ? 'BAT hits ten off BOWL!' : calls[i.kind]]),
+    ),
+  );
+  for (let i = 1; i <= 21; i++) {
+    const b = tick();
+    assert.equal(b.commentarySource, i <= 4 ? 'ai_library' : 'groq_generated');
+    if (i > 4)
+      assert.ok(
+        b.commentary?.startsWith(
+          calls[category(b)!].replace('BAT', b.batterName).replace('BOWL', b.bowlerName),
+        ),
+      );
+  }
+  store.close();
+});

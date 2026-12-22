@@ -45,15 +45,15 @@ Prediction API overs are **zero-based**. The UI displays one-based over labels. 
 
 ## Grounded AI
 
-The production worker plans 21 rolls using server randomness, simulating the next states privately without advancing the published sequence. The first three deliveries give inference a head start. For each remaining delivery Groq composes a line from three approved calls and two factual details. Model output never sets the roll, score, timing or winner.
+The production worker plans 21 rolls using server randomness, simulating the next states privately without advancing the published sequence. The first three deliveries give inference a head start. For each remaining delivery Groq writes a short call from the sequence and outcome using a limited cricket grammar. The server checks the entire call against that outcome before substituting names and adding a score or milestone from the same ball. Model output never sets the roll, score, timing or winner.
 
 The private prepared_commentary table holds sequence, roll and optional text. Only the simulator reads it. Each line must exactly match a permitted composition for its sequence, both when stored and when published. Late results cannot recreate consumed rows. The public balls table, prediction locks and replay all follow actual publication.
 
-The reviewed commentary_library table contains 105 base calls expanded into 1,116 combinations with optional scorecard details. The public source is ai_batch for validated Groq output, ai_library for local rendering of reviewed wording, or template for an unsupported outcome. Earlier records keep their original labels. A separate legacy adapter handles generic development providers.
+The reviewed commentary_library table contains 105 base calls expanded into 1,116 combinations with optional scorecard details. The public source is groq_generated for grammar-constrained calls, ai_batch for older model selections, ai_library for local rendering of reviewed wording, or template for an unsupported outcome. Earlier records keep their original labels. A separate legacy adapter handles generic development providers.
 
 For questions, numerical results are computed from stored match state and delivery records. The LLM can choose a supported question intent, but arbitrary model text and SQL are not executed and model-provided numbers are not accepted as authoritative. The response includes evidence and the source sequence. Unsupported questions receive a refusal instead of an invented statistic.
 
-Chat text is untrusted data. Auth, size limits, rate limits, and moderation all run on the server; a browser cannot opt out. Configure a real provider to evaluate AI moderation. With no key, the app makes its degraded capability visible rather than claiming full AI protection.
+Chat text is untrusted data. Auth, size limits, rate limits, and moderation all run on the server; a browser cannot opt out. Configure a real provider to evaluate AI moderation. The local keyless demo uses keyword screening. The hosted adapter returns HTTP 503 if its key, quota or model is unavailable.
 
 ## Security and operations
 
