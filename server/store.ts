@@ -186,10 +186,21 @@ export class Store {
       return true;
     });
   }
-  saveSummary(cycle: number, innings: number, highlights: string[], source: 'ai' | 'template') {
+  saveSummary(
+    cycle: number,
+    innings: number,
+    highlights: string[],
+    source: 'ai' | 'template',
+    metadata?: { seq: number; model?: string; pending?: boolean; backfilled?: boolean },
+  ) {
     this.db
       .prepare('INSERT OR REPLACE INTO summaries(match_id,cycle,innings,payload) VALUES(?,?,?,?)')
-      .run('demo', cycle, innings, JSON.stringify({ cycle, innings, highlights, source }));
+      .run(
+        'demo',
+        cycle,
+        innings,
+        JSON.stringify({ cycle, innings, highlights, source, ...metadata }),
+      );
   }
   summaries() {
     return this.db

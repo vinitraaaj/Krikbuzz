@@ -150,6 +150,10 @@ export type ServerEvent =
   | { type: 'replay_complete'; seq: number }
   | {
       type: 'summary';
+      model?: string;
+      pending?: boolean;
+      seq?: number;
+      backfilled?: boolean;
       innings: number;
       cycle: number;
       highlights: string[];

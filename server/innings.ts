@@ -7,8 +7,10 @@ import { TEAMS } from './engine.js';
 export function inningsPlan(s: MatchState) {
   if (s.status === 'live') throw Error('Innings still in progress');
   const team = Object.values(TEAMS).find((t) => t.id === s.battingTeamId)!.name;
-  const [best, second] = [...s.batters].sort((a, b) => b.runs - a.runs || a.balls - b.balls);
-  const tied = best.runs === second?.runs;
+  const [best, second] = s.batters
+    .filter((b) => b.balls > 0 || b.runs > 0)
+    .sort((a, b) => b.runs - a.runs || a.balls - b.balls);
+  const tied = best?.runs === second?.runs;
   const fours = s.batters.reduce((n, b) => n + b.fours, 0);
   const sixes = s.batters.reduce((n, b) => n + b.sixes, 0);
   const boundaryRuns = 4 * fours + 6 * sixes;
@@ -16,9 +18,9 @@ export function inningsPlan(s: MatchState) {
     TEAM: team,
     SCORE: s.runs + '/' + s.wickets,
     OVERS: s.overs + (s.legalBalls === 6 ? ' over' : ' overs'),
-    PLAYER: best.name,
-    RUNS: String(best.runs),
-    BALLS: best.balls + (best.balls === 1 ? ' ball' : ' balls'),
+    PLAYER: best?.name ?? '',
+    RUNS: String(best?.runs ?? 0),
+    BALLS: (best?.balls ?? 0) + (best?.balls === 1 ? ' ball' : ' balls'),
     FOURS: fours + (fours === 1 ? ' four' : ' fours'),
     SIXES: sixes + (sixes === 1 ? ' six' : ' sixes'),
     POWER: boundaryRuns + ' runs',
@@ -31,10 +33,16 @@ export function inningsPlan(s: MatchState) {
       ['TEAM ', ['finished on', 'posted', 'made'], ' SCORE ', ['in', 'after'], ' OVERS.'],
       ['After OVERS, TEAM ', ['had', 'finished on'], ' SCORE.'],
     ]),
-    compileGrammar([
-      ['PLAYER ', lead, ' with RUNS ', ['from', 'off'], ' BALLS.'],
-      ['With RUNS ', ['from', 'off'], ' BALLS, PLAYER ', lead, '.'],
-    ]),
+    !best?.runs
+      ? compileGrammar(
+          s.runs
+            ? [['All runs ', ['came from', 'were scored as'], ' extras.']]
+            : [['No batter ', ['scored', 'made a run'], '.']],
+        )
+      : compileGrammar([
+          ['PLAYER ', lead, ' with RUNS ', ['from', 'off'], ' BALLS.'],
+          ['With RUNS ', ['from', 'off'], ' BALLS, PLAYER ', lead, '.'],
+        ]),
     compileGrammar([
       ['FOURS and SIXES ', ['accounted for', 'brought', 'added up to'], ' POWER.'],
       ['TEAM ', ['scored', 'collected'], ' POWER ', ['from', 'through'], ' FOURS and SIXES.'],
@@ -56,7 +64,7 @@ export function inningsPlan(s: MatchState) {
   return { grammar, regex, prompt, render };
 }
 
-export async function inferInnings(socket: string, s: MatchState) {
+export async function draftInnings(socket: string, s: MatchState) {
   const plan = inningsPlan(s);
-  return plan.render(await complete(socket, plan.prompt, plan, 128, 25000));
+  return complete(socket, plan.prompt, plan, 128, 25000);
 }

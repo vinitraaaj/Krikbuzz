@@ -1,3 +1,5 @@
+import { SummaryQueue } from './summary-queue.js';
+import { draftInnings } from './innings.js';
 import { WicketPush, subscription } from './push.js';
 import { inferCall } from './local-call.js';
 import { Commentary } from './commentary.js';
@@ -138,6 +140,9 @@ export async function createApp(options: AppOptions = {}) {
     void job.finally(() => jobs.delete(job));
   };
 
+  const summaries = modelSocket
+    ? new SummaryQueue(store, (state) => draftInnings(modelSocket, state))
+    : undefined;
   let preparing = false;
   function drainAi() {
     if (closed || Date.now() < providerRetryAt) return;
@@ -145,8 +150,16 @@ export async function createApp(options: AppOptions = {}) {
       if (preparing) return;
       preparing = true;
       track(
-        editor
-          .prepareNext((ball, kind) => inferCall(modelSocket, ball, kind))
+        summaries!
+          .run((event) => {
+            if (!closed) hub.broadcast(event);
+          })
+          .then(
+            (worked) =>
+              worked ||
+              closed ||
+              editor.prepareNext((ball, kind) => inferCall(modelSocket, ball, kind)),
+          )
           .then(async (more) => {
             if (closed) return;
             if (!more) {
@@ -315,6 +328,7 @@ export async function createApp(options: AppOptions = {}) {
     if (closed) throw new Error('Application closed');
     const { state, seq } = store.snapshot();
     const ball = generateBall(state, seq + 1, editor?.randomFor(seq + 1, random) ?? random);
+    let summary: ReturnType<SummaryQueue['publish']> | undefined;
     store.transaction(() => {
       if (editor) editor.publish(ball);
       else {
@@ -323,6 +337,7 @@ export async function createApp(options: AppOptions = {}) {
       }
       store.saveBall(ball);
       settle(ball);
+      if (summaries && ball.state.status !== 'live') summary = summaries.publish(ball);
       if (!editor && llm.configured)
         store.db.prepare('INSERT INTO ai_jobs(seq) VALUES(?)').run(ball.seq);
     });
@@ -330,7 +345,8 @@ export async function createApp(options: AppOptions = {}) {
     hub.ball(ball);
     if (ball.wicket) track(push.deliver(ball).catch(() => console.warn('Wicket dispatch failed')));
     hub.broadcast({ type: 'leaderboard', entries: store.leaderboard() });
-    if (ball.state.status !== 'live') {
+    if (summary) hub.broadcast(summary);
+    else if (ball.state.status !== 'live') {
       const highlights = summaryFacts(ball.state);
       store.saveSummary(ball.cycle, ball.innings, highlights, 'template');
       hub.broadcast({
