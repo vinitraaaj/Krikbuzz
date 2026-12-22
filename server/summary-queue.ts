@@ -20,14 +20,38 @@ export class SummaryQueue {
     retry INTEGER NOT NULL DEFAULT 0, draft TEXT
   );
   CREATE TABLE IF NOT EXISTS original_summaries AS SELECT * FROM summaries WHERE 0;`);
-    // Reconcile old deployments once per startup. The last delivery of an
-    // unfinished innings must never enter the archive queue.
-    db.prepare(
-      `INSERT OR IGNORE INTO summary_jobs(seq,archive)
-    SELECT (SELECT max(b.seq) FROM balls b WHERE b.match_id=s.match_id AND b.cycle=s.cycle AND b.innings=s.innings),1
-    FROM summaries s WHERE s.match_id='demo' AND json_extract(payload,'$.model') IS NOT ?
-    AND EXISTS(SELECT 1 FROM balls b WHERE b.match_id=s.match_id AND b.cycle=s.cycle AND b.innings=s.innings)`,
-    ).run(localModel);
+  }
+
+  // Only inspect the selected innings, after startup and with the ball buffer full.
+  // A correlated max(seq) on every historical row can scan the match thousands of times.
+  private nextArchive(now: number) {
+    const db = this.store.db;
+    const queued = db
+      .prepare(
+        'SELECT seq FROM summary_jobs WHERE archive=1 AND retry<=? ORDER BY seq DESC LIMIT 1',
+      )
+      .get(now);
+    if (queued) return queued;
+    const row = db
+      .prepare(
+        `SELECT cycle,innings FROM summaries
+      WHERE match_id='demo' AND json_extract(payload,'$.model') IS NOT ?
+      AND json_extract(payload,'$.pending') IS NOT 1
+      ORDER BY cycle DESC,innings DESC LIMIT 1`,
+      )
+      .get(localModel);
+    if (!row) return;
+    const last = db
+      .prepare(
+        `SELECT max(seq) AS seq FROM balls INDEXED BY balls_over
+      WHERE match_id='demo' AND cycle=? AND innings=?`,
+      )
+      .get(row.cycle, row.innings);
+    if (!last?.seq) return;
+    const inserted = db
+      .prepare('INSERT OR IGNORE INTO summary_jobs(seq,archive) VALUES(?,1)')
+      .run(last.seq);
+    return inserted.changes ? last : undefined;
   }
   private save(ball: Ball, draft: string, archive = false): Event {
     const { cycle, innings, seq } = ball;
@@ -96,11 +120,7 @@ export class SummaryQueue {
       now >= this.archiveAfter &&
       !db.prepare('SELECT 1 FROM pending_calls LIMIT 1').get()
     ) {
-      job = db
-        .prepare(
-          'SELECT seq FROM summary_jobs WHERE archive=1 AND retry<=? ORDER BY seq DESC LIMIT 1',
-        )
-        .get(now);
+      job = this.nextArchive(now);
       archive = true;
       this.archiveAfter = now + 60000;
     }

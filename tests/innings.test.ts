@@ -145,6 +145,7 @@ test('historical work runs only with a full ball buffer and preserves the origin
     store.saveSummary(1, 1, ['old', 'three', 'facts'], 'template');
     const worker = new SummaryQueue(store, async () => zero);
     assert.equal(await worker.run(() => assert.fail()), false);
+    assert.equal(store.db.prepare('SELECT count(*) AS n FROM summary_jobs').get()!.n, 0);
     reserve(store, 24);
     assert.equal(await worker.run((e) => assert.ok(e.backfilled)), true);
     assert.equal(store.summaries()[0].model, localModel);
