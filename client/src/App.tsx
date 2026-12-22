@@ -706,7 +706,9 @@ function Commentary({
         </div>
         <span className="subtle-badge">
           <Sparkles size={12} />
-          {newest.some((ball) => ball.commentarySource?.startsWith('ai'))
+          {newest.some((ball) =>
+            ['ai', 'ai_batch', 'groq_generated', 'vps_llm'].includes(ball.commentarySource ?? ''),
+          )
             ? 'AI commentary'
             : 'Scorebook commentary'}
         </span>
@@ -752,19 +754,21 @@ function Commentary({
                   </span>
                   <span className="tiny-dot" />
                   <span>
-                    {ball.commentarySource === 'groq_generated'
-                      ? 'Groq · generated call'
-                      : ball.commentarySource === 'ai_batch'
-                        ? 'AI · delivery batch'
-                        : ball.commentarySource === 'ai_library'
-                          ? 'Reviewed phrase library'
-                          : ball.commentarySource === 'ai'
-                            ? 'AI · ball data only'
-                            : ball.commentarySource === 'template'
-                              ? 'From the scorebook'
-                              : ai
-                                ? 'AI commentary pending'
-                                : 'From the scorebook'}
+                    {ball.commentarySource === 'vps_llm'
+                      ? 'AI · SmolLM2'
+                      : ball.commentarySource === 'groq_generated'
+                        ? 'Groq · generated call'
+                        : ball.commentarySource === 'ai_batch'
+                          ? 'AI · delivery batch'
+                          : ball.commentarySource === 'ai_library'
+                            ? 'Reviewed phrase library'
+                            : ball.commentarySource === 'ai'
+                              ? 'AI · ball data only'
+                              : ball.commentarySource === 'template'
+                                ? 'From the scorebook'
+                                : ai
+                                  ? 'AI commentary pending'
+                                  : 'From the scorebook'}
                   </span>
                 </div>
               </div>
@@ -1250,7 +1254,7 @@ function FanChat({
       )}
       <div className="chat-footnote">
         <ShieldCheck size={11} />
-        {ai ? 'AI moderation may use Groq.' : 'Basic filter · Groq may process chat when online.'}
+        {ai ? 'AI moderation may use Groq.' : 'Groq offline · hosted chat temporarily unavailable.'}
       </div>
     </section>
   );
