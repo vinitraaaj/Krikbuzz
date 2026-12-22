@@ -12,16 +12,16 @@ AI-generated code must be reviewed through the tests and the final walkthrough. 
 
 | Feature | Model input | Guardrail |
 | --- | --- | --- |
-| Ball commentary | Outcome, sequence and grammar | Validate the generated call twice and fill in player names and context from the committed ball. |
+| Ball commentary | Outcome and runs, plus an outcome-specific grammar | SmolLM2 generates a call. Validate twice and fill names and context from the ball. |
 | Match questions | User question and supported intent vocabulary | Stored-data calculations produce final numbers; unsupported questions refuse |
 | Chat moderation | Untrusted message text | Server-side policy, size/rate/auth checks, HTTP 422 on rejection |
 | Innings highlights | Structured innings facts | Stored association with cycle/innings; clearly identified fallback |
 
 The VPS reads its key from a read-only secret mount. No model key belongs in the repository or client bundle.
 
-## Final-deployment record
+## Earlier Groq deployment
 
-- The production server sends inference requests only to Groq, using `openai/gpt-oss-20b`. Live provider checks passed for intent selection, commentary and moderation on release `8df7ac9`.
+- The prior deployment used Groq for all cloud inference. Provider checks passed for intent selection, commentary and moderation on release `8df7ac9`.
 - Groq ordered three fixed innings highlights in the live match 23 test. The model selects commentary from grounded candidates and chooses a question intent. Stored match data supplies the final numbers.
 - Prompts can include fan text. Avoid personal information in chat and questions.
 - Budget and error handling tests use simulated responses. The server limits background work and reserves capacity for interactive requests. See [VPS configuration](VPS.md#groq).
@@ -30,8 +30,12 @@ The VPS reads its key from a read-only secret mount. No model key belongs in the
 
 ## Commentary library and batching
 
-Two operator-initiated draft requests ran inside the VPS using Groq. The draft script is in scripts/draft-commentary.ts. Codex edited and expanded the drafts, eliminating unsupported claims such as field positions. The 1,116 combinations include shared wording and deterministic statistics. They are not independent model completions. The library works without a network call. Production batch inference uses the same Groq key and requires an active viewer. No Mac inference service is used.
+Two operator-initiated draft requests ran inside the VPS using Groq. The draft script is in scripts/draft-commentary.ts. Codex edited and expanded the drafts, eliminating unsupported claims such as field positions. The 1,116 combinations include shared wording and deterministic statistics. They are not independent model completions. The library works without a network call. Earlier Groq batches required a viewer. The current VPS model runs without viewers or a Mac connection.
 
 ## Round 2 verification pass
 
 Codex added a constrained generation prompt, validation, quota failure handling and regression tests. Each new batch gives Groq only sequence numbers, outcomes and a cricket grammar. The server supplies names and score context after validation. A library line receives no new model attribution. The app retains earlier source labels in historical replay. An innings marked AI uses model ordering of three server-computed facts. Direct moderation probes use synthetic comments and never enter a match.
+
+## Continuous delivery commentary
+
+Codex implemented the model adapter, tests, decoder constraints and deployment tooling. Each call uses a fresh generation from SmolLM2-135M-Instruct Q4_K_M, hosted privately on the VPS. The prompt supplies only outcome and run count. The application substitutes batter and bowler names and appends a verified score or milestone. A small trigram model trained from the reviewed cricket corpus covers missed deadlines pending a fresh SmolLM2 request. No fan chat, credentials or personal device access is needed by either commentary model.

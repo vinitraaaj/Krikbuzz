@@ -13,7 +13,8 @@ flowchart LR
   DB -->|stored match facts| Ask[Grounded question handler]
   Ask --> API
   Engine -.->|after publication| AI[Bounded AI work]
-  AI <-->|commentary / moderation / intent / summary| LLM[External LLM provider]
+  AI <-->|moderation, intent, summary| LLM[Groq]
+  AI <-->|local Unix socket| Model[SmolLM2 via llama.cpp]
   AI -->|commentary update| DB
   AI --> Hub
 ```
@@ -31,7 +32,7 @@ A match `cycle` distinguishes repeated demo matches. Sequences continue increasi
 1. The timer asks the pure engine for the next delivery and resulting state.
 2. A synchronous SQLite transaction stores that ball and state, and settles a completed over's predictions.
 3. Only after commit does the hub publish the ball. An event contains both `type: "ball"` and its increasing integer `seq`.
-4. The VPS consumes a private prepared line or renders a library entry inside the delivery transaction. The initial WebSocket event and REST replay carry identical commentary.
+4. The first frame includes a call. A late LLM completion can replace a provisional word-model call at the same sequence. Stored replay retains its initial source.
 
 A reconnecting browser supplies its last applied sequence in `/ws?matchId=demo&since=N`. The hub captures a high-water sequence, reads persisted deliveries through that sequence in ascending batches, and queues newer live balls separately while replay runs. It yields between batches so large histories do not monopolize the event loop. After replay, it drains the queued balls in order before switching that connection to direct live delivery. The browser deduplicates by sequence and detects gaps rather than silently skipping them. `replay_complete` identifies the handoff.
 
@@ -45,11 +46,11 @@ Prediction API overs are **zero-based**. The UI displays one-based over labels. 
 
 ## Grounded AI
 
-The production worker plans 21 rolls using server randomness, simulating the next states privately without advancing the published sequence. The first three deliveries give inference a head start. For each remaining delivery Groq writes a short call from the sequence and outcome using a limited cricket grammar. The server checks the entire call against that outcome before substituting names and adding a score or milestone from the same ball. Model output never sets the roll, score, timing or winner.
+The worker reserves up to 24 private simulator rolls, independent of viewer count. It computes each outcome using the same engine as publication. The local model receives the outcome and runs with a grammar for that outcome. It decodes one short call per request. Prompt prefix caching saves computation on shared instructions. Completed lines are never reused for another delivery. A separate validator checks the words before storage and publication. Names and score details come from the delivered ball.
 
-The private prepared_commentary table holds sequence, roll and optional text. Only the simulator reads it. Each line must exactly match a permitted composition for its sequence, both when stored and when published. Late results cannot recreate consumed rows. The public balls table, prediction locks and replay all follow actual publication.
+The private `prepared_commentary` table stores sequence, roll and optional model call. Each tick consumes its roll and line atomically with the score. Inference runs outside that transaction. A slow or malformed completion cannot change play. A bounded word-level decoder uses outcome-conditioned trigram counts, shorter contexts and smoothing learned from reviewed examples to generate a provisional call when the buffer runs dry. The grammar restricts next words to consistent outcomes.
 
-The reviewed commentary_library table contains 105 base calls expanded into 1,116 combinations with optional scorecard details. The public source is groq_generated for grammar-constrained calls, ai_batch for older model selections, ai_library for local rendering of reviewed wording, or template for an unsupported outcome. Earlier records keep their original labels. A separate legacy adapter handles generic development providers.
+The `pending_calls` table holds published provisional sequences. Once the future buffer is full, spare inference capacity completes them in sequence order. The worker updates only commentary, preserves `initialCommentarySource` and emits a commentary event. When CPU throughput stays below simulator throughput this backlog can grow. Current source labels are `vps_llm` and `trigram`. Historical and local-development sources include `groq_generated`, `ai_batch`, `ai_library`, `ai` and `template`.
 
 For questions, numerical results are computed from stored match state and delivery records. The LLM can choose a supported question intent, but arbitrary model text and SQL are not executed and model-provided numbers are not accepted as authoritative. The response includes evidence and the source sequence. Unsupported questions receive a refusal instead of an invented statistic.
 
@@ -67,7 +68,7 @@ This deployment deliberately avoids a second database service, a message broker,
 
 To scale, move durable state to Postgres, give the simulator an elected single-writer lease, commit events through a transactional outbox, and distribute them to stateless hubs through Redis Streams or another durable stream. Plain pub/sub can fan out promptly but cannot itself replay missed data; sequence-based database or stream recovery remains necessary. Hubs need bounded buffers, pagination/streaming of long replay, regional placement, admission limits, load tests, and metrics. Predictions need database constraints and transactional locking across all replicas; rate limits need shared counters. Add two-instance integration tests before claiming G1.
 
-The production worker has a bounded private queue, one pending batch request, SQLite-backed quota limits and a cooldown. At scale, monitor queue age, validation rejects and provider latency.
+One in-flight inference request limits CPU and memory pressure on the small host. Monitor inference duration, the number of ready calls, the oldest pending sequence and the fraction of initial frames generated by SmolLM2.
 
 ## Code walkthrough route
 

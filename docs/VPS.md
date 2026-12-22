@@ -20,7 +20,7 @@ Set `DATABASE_PATH=/data/krikbuzz.sqlite`, `PORT=3001`, `BALL_INTERVAL_MS=3000` 
 
 Provision the read-only secret directory described under [Groq](#groq) before staging the container. Keep the admin password in the root-owned app.env file. Leave LLM_API_KEY empty on the VPS.
 
-Without a key the reviewed library still works. Groq batches, moderation, intent selection and summary ordering require the key.
+SmolLM2 works without a key. Moderation, question interpretation and summary ordering use the Groq key.
 
 ## HTTPS and renewal
 
@@ -45,8 +45,14 @@ After each release, run `TARGET_URL=https://<krikbuzz-hostname> npm run test:loa
 
 The host uses a root-only parent directory at `/opt/krikbuzz/private` (0700) with a `groq` subdirectory owned by root, group 1000 (0750). The staging script mounts only this subdirectory read-only at `/run/groq`. Install `scripts/set-groq.py` as root at `/usr/local/sbin/krikbuzz-set-groq` (0700). Run `sudo /usr/local/sbin/krikbuzz-set-groq` in an interactive SSH terminal. Use a dedicated Groq Free organization and confirm the billing plan before proceeding. The script makes one test request outside the app budget, then saves the key atomically. The application picks up changes without a restart. Keep the key out of shell commands and Git.
 
-Groq uses openai/gpt-oss-20b. The server counts attempted calls in SQLite and allows up to 5 per minute and 90 per rolling 24 hours. Background work requires a viewer and is limited to 12 commentary calls and 6 summary calls per rolling 24 hours within that total. Each category has its own 10-minute cooldown. These caps do not control billing on a paid account or usage by other apps. When Groq is unavailable the app uses reviewed commentary and stored data. Hosted chat rejects unscreened messages with HTTP 503 until moderation recovers. Groq errors trigger a 60-second cooldown.
+Groq uses openai/gpt-oss-20b. The server allows up to 5 attempts per minute and 90 per rolling day. With COMMENTARY_SOCKET configured there are zero Groq calls for delivery commentary. Up to six summary requests per rolling day require an active viewer and a ten-minute cooldown. Hosted chat fails closed with HTTP 503 when moderation is unavailable. These limits cannot control billing on a paid provider account.
 
 ## Background wicket alerts
 
 The server generates its VAPID identity once on the persistent data volume at `/data/krikbuzz.sqlite.vapid.json`, mode 0600. Keep a protected backup separate from the SQLite snapshots. Replacing the key pair requires browsers to subscribe again. Only the public key is returned from `GET /api/push/key`. POST subscription JSON to `/api/push/subscribe`, `/api/push/status` or `/api/push/unsubscribe`. Do not log subscription JSON or commit key files. Push uses the browser's existing push service over outbound HTTPS and requires no extra inbound ports or paid messaging account.
+
+## Local commentary
+
+Before staging the application on a clean Docker host, review and run `sudo bash scripts/vps-model.sh`. It downloads [SmolLM2-135M-Instruct Q4_K_M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF), verifies the pinned SHA-256 digest, and starts a pinned [llama.cpp server](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) image. The model runs unprivileged with networking disabled, a read-only root, 245 MiB memory limit and 0.8 CPU limit. The app mounts the private socket directory read-only. No inference port, model key, GPU or personal machine is involved.
+
+Check health with `sudo curl --unix-socket /opt/krikbuzz/inference/model.sock http://localhost/health`. The app sets `COMMENTARY_SOCKET=/ipc/model.sock` inside its own container. Run `node --import tsx scripts/audit-commentary.mjs` for a strict live sample. Keep models and credentials outside Git.
