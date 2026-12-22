@@ -148,7 +148,14 @@ export function callPlan(items: Delivery[]) {
 export async function inferBatch(socketPath: string, items: Delivery[]) {
   const { prompt, plan, parse } = callPlan(items);
   return parse(
-    await complete(socketPath, prompt, plan, items.length * 16, items.length === 1 ? 12000 : 45000),
+    await complete(
+      socketPath,
+      prompt,
+      plan,
+      items.length * 16,
+      items.length === 1 ? 12000 : 45000,
+      await wordBias(socketPath),
+    ),
   );
 }
 
@@ -162,11 +169,13 @@ export async function complete(
   { grammar, regex }: { grammar: string; regex: RegExp },
   limit: number,
   timeout: number,
+  bias?: number[][],
 ) {
   const body = JSON.stringify({
     prompt,
     grammar,
     n_predict: limit,
+    logit_bias: bias,
     temperature: 0.95,
     top_k: 0,
     top_p: 0.97,
@@ -174,11 +183,24 @@ export async function complete(
     cache_prompt: true,
     stream: false,
   });
+  const raw = await post(socketPath, '/completion', body, timeout);
+  const { content, tokens_predicted } = JSON.parse(raw);
+  if (
+    typeof content !== 'string' ||
+    !Number.isInteger(tokens_predicted) ||
+    tokens_predicted < 2 ||
+    !regex.test(content)
+  )
+    throw Error('Invalid model output');
+  return content;
+}
+
+async function post(socketPath: string, path: string, body: string, timeout: number) {
   const raw = await new Promise<string>((resolve, reject) => {
     const req = request(
       {
         socketPath,
-        path: '/completion',
+        path,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(timeout),
@@ -201,13 +223,45 @@ export async function complete(
     req.on('error', reject);
     req.end(body);
   });
-  const { content, tokens_predicted } = JSON.parse(raw);
-  if (
-    typeof content !== 'string' ||
-    !Number.isInteger(tokens_predicted) ||
-    tokens_predicted < 2 ||
-    !regex.test(content)
-  )
-    throw Error('Invalid model output');
-  return content;
+  return raw;
+}
+
+// Prefer whole words over spelling the same allowed phrase character by
+// character. Equal bias leaves their relative logits to the model. Only
+// tokenizer metadata is cached, never predictions or sampled wording.
+const vocabulary = new Map<string, number[][]>();
+async function wordBias(socketPath: string) {
+  const cached = vocabulary.get(socketPath);
+  if (cached) return cached;
+  const words = new Set<string>();
+  for (const kind of Object.keys(outcomes) as Outcome[]) {
+    for (const row of syntax(kind))
+      for (const slot of row)
+        for (const option of values(slot)) {
+          for (const word of option.match(/[A-Za-z-]+/g) ?? []) words.add(word);
+        }
+  }
+  const content = ' ' + [...words].join(' ') + ' one! two.';
+  const { tokens } = JSON.parse(
+    await post(
+      socketPath,
+      '/tokenize',
+      JSON.stringify({ content, add_special: false, with_pieces: true }),
+      5000,
+    ),
+  );
+  if (!Array.isArray(tokens)) throw Error('Invalid tokenization');
+  const ids = new Set<number>();
+  for (const token of tokens) {
+    if (
+      Number.isInteger(token?.id) &&
+      typeof token.piece === 'string' &&
+      ((words.has(token.piece.slice(1)) && token.piece.startsWith(' ')) ||
+        /^[.!]$/.test(token.piece))
+    )
+      ids.add(token.id);
+  }
+  const bias = [...ids].map((id) => [id, 25]);
+  vocabulary.set(socketPath, bias);
+  return bias;
 }

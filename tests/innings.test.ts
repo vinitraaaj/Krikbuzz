@@ -175,9 +175,28 @@ test('no viewer or API key is needed to finish a summary, and reconnect includes
     let raw = '';
     req.on('data', (c) => (raw += c));
     req.on('end', () => {
-      const prompt = JSON.parse(raw).prompt;
+      if (req.url === '/tokenize') {
+        res.end(
+          JSON.stringify({
+            tokens: [
+              { id: 1, piece: ' takes' },
+              { id: 2, piece: ' ' },
+              { id: 3, piece: '.' },
+            ],
+          }),
+        );
+        return;
+      }
+      const { prompt, logit_bias } = JSON.parse(raw);
       const summary = prompt.startsWith('Cricket recap.');
-      if (summary) requests++;
+      if (summary) {
+        assert.equal(logit_bias, undefined);
+        requests++;
+      } else
+        assert.deepEqual(logit_bias, [
+          [1, 25],
+          [3, 25],
+        ]);
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(
         JSON.stringify({
