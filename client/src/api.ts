@@ -166,7 +166,17 @@ export function useLiveMatch() {
             setBalls((previous) =>
               previous.map((ball) =>
                 ball.seq === message.seq
-                  ? { ...ball, commentary: message.commentary, commentarySource: message.source }
+                  ? {
+                      ...ball,
+                      commentary: message.commentary,
+                      commentarySource: message.source,
+                      ...(message.model
+                        ? {
+                            commentaryModel: message.model,
+                            initialCommentarySource: 'trigram' as const,
+                          }
+                        : {}),
+                    }
                   : ball,
               ),
             );

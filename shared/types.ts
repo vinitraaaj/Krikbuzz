@@ -68,7 +68,8 @@ export interface Ball {
   createdAt: string;
   commentary: string | null;
   commentarySource:
-    'ai' | 'vps_llm' | 'groq_generated' | 'ai_batch' | 'ai_library' | 'template' | null;
+    'ai' | 'trigram' | 'vps_llm' | 'groq_generated' | 'ai_batch' | 'ai_library' | 'template' | null;
+  initialCommentarySource?: 'trigram';
   commentaryModel?: string;
   state: MatchState;
 }
@@ -135,7 +136,13 @@ export interface AskResponse {
 }
 export type ServerEvent =
   | { type: 'ball'; seq: number; ball: Ball }
-  | { type: 'commentary'; seq: number; commentary: string; source: 'ai' | 'template' }
+  | {
+      type: 'commentary';
+      seq: number;
+      commentary: string;
+      source: 'ai' | 'template' | 'vps_llm';
+      model?: string;
+    }
   | { type: 'chat'; message: ChatMessage }
   | { type: 'leaderboard'; entries: LeaderboardEntry[] }
   | { type: 'hello'; lastSeq: number; viewerCount: number }

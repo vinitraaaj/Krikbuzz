@@ -92,13 +92,21 @@ export class Store {
       .all('demo', cycle, innings, over)
       .reduce((sum, r) => sum + (JSON.parse(String(r.payload)) as Ball).runs, 0);
   }
-  updateCommentary(seq: number, commentary: string, source: 'ai' | 'template') {
+  updateCommentary(
+    seq: number,
+    commentary: string,
+    source: 'ai' | 'template' | 'vps_llm',
+    model?: string,
+  ) {
     const row = this.db
       .prepare('SELECT payload FROM balls WHERE match_id=? AND seq=?')
       .get('demo', seq);
     if (!row) return;
     const ball: Ball = JSON.parse(String(row.payload));
     ball.commentary = commentary;
+    if (source === 'vps_llm' && ball.commentarySource === 'trigram')
+      ball.initialCommentarySource = 'trigram';
+    if (model) ball.commentaryModel = model;
     ball.commentarySource = source;
     this.db
       .prepare('UPDATE balls SET payload=? WHERE match_id=? AND seq=?')

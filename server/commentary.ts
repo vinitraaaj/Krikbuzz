@@ -1,3 +1,4 @@
+import { quickCall } from './trigram.js';
 import { constraints, localModel, type Outcome } from './local-call.js';
 import { randomInt } from 'node:crypto';
 import { library, variations } from './library.js';
@@ -129,9 +130,13 @@ export function validLine(item: Brief, line: unknown): line is string {
 // Neither forecast rolls nor prepared lines enter the public store until tick().
 export class Commentary {
   private variants = new Map<string, string[]>();
-  constructor(private store: Store) {
+  constructor(
+    private store: Store,
+    private continuous = false,
+  ) {
     store.db
       .exec(`CREATE TABLE IF NOT EXISTS commentary_library(kind TEXT,variant INTEGER,line TEXT NOT NULL,PRIMARY KEY(kind,variant));
+    CREATE TABLE IF NOT EXISTS pending_calls(seq INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS prepared_commentary(seq INTEGER PRIMARY KEY,roll REAL NOT NULL,line TEXT);`);
     const save = store.db.prepare('INSERT OR REPLACE INTO commentary_library VALUES(?,?,?)');
     store.transaction(() => {
@@ -168,6 +173,15 @@ export class Commentary {
       b.commentary = call + ' ' + context(b)[0];
       b.commentarySource = 'vps_llm';
       b.commentaryModel = localModel;
+      return;
+    }
+    if (kind && this.continuous) {
+      const call = quickCall(kind);
+      b.commentary =
+        call.replace('BAT', b.batterName).replace('BOWL', b.bowlerName) + ' ' + context(b)[0];
+      b.commentarySource = 'trigram';
+      b.commentaryModel = 'cricket-trigram-v1';
+      this.store.db.prepare('INSERT INTO pending_calls(seq) VALUES(?)').run(b.seq);
       return;
     }
     if (kind && generatedLine(brief(b), row?.line)) {
@@ -207,9 +221,10 @@ export class Commentary {
     const { seq, state } = this.store.snapshot();
     const rows = db
       .prepare('SELECT seq,roll,line FROM prepared_commentary WHERE seq>? AND seq<=? ORDER BY seq')
-      .all(seq, seq + 6);
+      .all(seq, seq + 24);
+    if (rows.length === 24 && rows.every((r) => r.line)) return false;
     let current = state;
-    for (let i = 1; i <= 6; i++) {
+    for (let i = 1; i <= 24; i++) {
       const next = seq + i;
       const row = rows.find((r) => r.seq === next);
       const roll = row ? Number(row.roll) : randomInt(1000000) / 1000000;
@@ -227,6 +242,32 @@ export class Commentary {
       return true;
     }
     return false;
+  }
+  // Only use spare capacity for missed deadlines. Keep the original provenance
+  // visible in replay and never touch the match snapshot or scoring.
+  async finishMiss(generate: (b: Ball, k: Outcome) => Promise<string>) {
+    const db = this.store.db;
+    const pending = db.prepare('SELECT seq FROM pending_calls ORDER BY seq LIMIT 1').get();
+    if (!pending) return;
+    const seq = Number(pending.seq);
+    const b = this.store.ballsAfter(seq - 1, seq, 1)[0];
+    if (!b || b.commentarySource !== 'trigram') throw Error('Invalid pending call');
+    const kind = category(b)!;
+    const line = await generate(b, kind);
+    if (!constraints(kind).regex.test(line)) throw Error('Rejected recovery');
+    const commentary =
+      line.replace('BAT', b.batterName).replace('BOWL', b.bowlerName) + ' ' + context(b)[0];
+    this.store.transaction(() => {
+      this.store.updateCommentary(seq, commentary, 'vps_llm', localModel);
+      db.prepare('DELETE FROM pending_calls WHERE seq=?').run(seq);
+    });
+    return {
+      type: 'commentary' as const,
+      seq,
+      commentary,
+      source: 'vps_llm' as const,
+      model: localModel,
+    };
   }
   async prepare(generate: (items: Brief[]) => Promise<Record<string, unknown> | null>) {
     const db = this.store.db;

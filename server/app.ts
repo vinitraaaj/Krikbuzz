@@ -118,7 +118,9 @@ export async function createApp(options: AppOptions = {}) {
   const llm = options.llm ?? groq ?? new Llm();
   const modelSocket = options.llm ? undefined : process.env.COMMENTARY_SOCKET;
   const editor =
-    modelSocket || groq || (!options.llm && !llm.configured) ? new Commentary(store) : undefined;
+    modelSocket || groq || (!options.llm && !llm.configured)
+      ? new Commentary(store, Boolean(modelSocket))
+      : undefined;
   const requestedInterval = options.ballIntervalMs ?? Number(process.env.BALL_INTERVAL_MS || 3000);
   if (!Number.isFinite(requestedInterval) || requestedInterval < 1)
     throw new Error('BALL_INTERVAL_MS must be a positive number');
@@ -145,8 +147,14 @@ export async function createApp(options: AppOptions = {}) {
       track(
         editor
           .prepareNext((ball, kind) => inferCall(modelSocket, ball, kind))
-          .then((more) => {
-            if (more && !closed) setImmediate(drainAi);
+          .then(async (more) => {
+            if (closed) return;
+            if (!more) {
+              const update = await editor.finishMiss((b, k) => inferCall(modelSocket, b, k));
+              if (!update) return;
+              if (!closed) hub.broadcast(update);
+            }
+            setImmediate(drainAi);
           })
           .catch(() => {
             console.warn('Commentary inference unavailable. Retrying after one second.');

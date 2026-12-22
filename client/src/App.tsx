@@ -707,7 +707,9 @@ function Commentary({
         <span className="subtle-badge">
           <Sparkles size={12} />
           {newest.some((ball) =>
-            ['ai', 'ai_batch', 'groq_generated', 'vps_llm'].includes(ball.commentarySource ?? ''),
+            ['ai', 'ai_batch', 'groq_generated', 'trigram', 'vps_llm'].includes(
+              ball.commentarySource ?? '',
+            ),
           )
             ? 'AI commentary'
             : 'Scorebook commentary'}
@@ -754,21 +756,23 @@ function Commentary({
                   </span>
                   <span className="tiny-dot" />
                   <span>
-                    {ball.commentarySource === 'vps_llm'
-                      ? 'AI · SmolLM2'
-                      : ball.commentarySource === 'groq_generated'
-                        ? 'Groq · generated call'
-                        : ball.commentarySource === 'ai_batch'
-                          ? 'AI · delivery batch'
-                          : ball.commentarySource === 'ai_library'
-                            ? 'Reviewed phrase library'
-                            : ball.commentarySource === 'ai'
-                              ? 'AI · ball data only'
-                              : ball.commentarySource === 'template'
-                                ? 'From the scorebook'
-                                : ai
-                                  ? 'AI commentary pending'
-                                  : 'From the scorebook'}
+                    {ball.commentarySource === 'trigram'
+                      ? 'Word model · awaiting SmolLM2'
+                      : ball.commentarySource === 'vps_llm'
+                        ? 'AI · SmolLM2'
+                        : ball.commentarySource === 'groq_generated'
+                          ? 'Groq · generated call'
+                          : ball.commentarySource === 'ai_batch'
+                            ? 'AI · delivery batch'
+                            : ball.commentarySource === 'ai_library'
+                              ? 'Reviewed phrase library'
+                              : ball.commentarySource === 'ai'
+                                ? 'AI · ball data only'
+                                : ball.commentarySource === 'template'
+                                  ? 'From the scorebook'
+                                  : ai
+                                    ? 'AI commentary pending'
+                                    : 'From the scorebook'}
                   </span>
                 </div>
               </div>
