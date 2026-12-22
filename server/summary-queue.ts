@@ -2,7 +2,7 @@ import type { Ball, MatchState, ServerEvent } from '../shared/types.js';
 import { summaryFacts } from './ai.js';
 import { generateBall } from './engine.js';
 import { inningsPlan } from './innings.js';
-import { localModel } from './local-call.js';
+import { localModel, horizon, batchSize } from './local-call.js';
 import type { Store } from './store.js';
 
 type Event = Extract<ServerEvent, { type: 'summary' }>;
@@ -83,8 +83,8 @@ export class SummaryQueue {
   private forecast() {
     const { seq, state } = this.store.snapshot();
     const rows = this.store.db
-      .prepare('SELECT seq,roll FROM prepared_commentary WHERE seq>? ORDER BY seq LIMIT 24')
-      .all(seq);
+      .prepare('SELECT seq,roll FROM prepared_commentary WHERE seq>? ORDER BY seq LIMIT ?')
+      .all(seq, horizon);
     let current = state,
       cursor = seq;
     for (const row of rows) {
@@ -116,7 +116,7 @@ export class SummaryQueue {
     if (
       !job &&
       !ball &&
-      ready === 24 &&
+      ready > horizon - batchSize &&
       now >= this.archiveAfter &&
       !db.prepare('SELECT 1 FROM pending_calls LIMIT 1').get()
     ) {
