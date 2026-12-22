@@ -29,6 +29,7 @@ for (raw,) in db.execute("select payload from balls where match_id='demo' and se
     state = ball['state']
     counts['deliveries'] += 1
     counts['initial SmolLM2 calls'] += ball.get('initialCommentarySource',ball['commentarySource']) == 'vps_llm'
+    counts['stored SmolLM2 calls'] += ball['commentarySource'] == 'vps_llm'
     if state['status']=='live':
         continue
     counts['new innings'] += 1
@@ -53,5 +54,6 @@ for (raw,) in db.execute("select payload from balls where match_id='demo' and se
     counts['verified'] += 1
 print(dict(counts),'missing or pending',problems)
 print('Archive left', sum(1 for s in summaries.values() if s.get('model')!='SmolLM2-135M-Instruct-Q4_K_M' and not s.get('pending')))
+print('Pending commentary across all matches', db.execute("select count(*) from pending_calls").fetchone()[0])
 print('Ready calls', db.execute("select count(line) from prepared_commentary").fetchone()[0])
 assert counts['new innings'] and not problems
