@@ -170,11 +170,16 @@ test('no viewer or API key is needed to finish a summary, and reconnect includes
     req.on('data', (c) => (raw += c));
     req.on('end', () => {
       const prompt = JSON.parse(raw).prompt;
-      const summary = prompt.startsWith('Write 3 short cricket highlights');
+      const summary = prompt.startsWith('Cricket recap.');
       if (summary) requests++;
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(
-        JSON.stringify({ content: summary ? zero : 'BOWL to BAT: no run.', tokens_predicted: 15 }),
+        JSON.stringify({
+          content: summary
+            ? 'T posted S in O.|No batter scored.|F and X brought Y.'
+            : ' takes no run.',
+          tokens_predicted: 15,
+        }),
       );
     });
   });

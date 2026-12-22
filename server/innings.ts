@@ -52,8 +52,19 @@ export function inningsPlan(s: MatchState) {
     'root ::= ' + lines.map((l) => '(' + l.grammar.slice('root ::= '.length) + ')').join(' "|" ');
   const regex = new RegExp('^' + lines.map((l) => l.regex.source.slice(1, -1)).join('\\|') + '$');
   const prompt =
-    'Write 3 short cricket highlights separated by |. Use capital placeholders. ' +
-    JSON.stringify(slots);
+    'Cricket recap. Score, leader, boundaries: ' +
+    slots.SCORE +
+    ' in ' +
+    s.overs +
+    ', ' +
+    slots.RUNS +
+    ' off ' +
+    (best?.balls ?? 0) +
+    ', ' +
+    fours +
+    ' fours ' +
+    sixes +
+    ' sixes.\n';
   function render(text: string) {
     if (!regex.test(text)) throw Error('Invalid innings highlights');
     const result = text.split('|').map((line) => line.replace(/\b[A-Z]+\b/g, (k) => slots[k] ?? k));
@@ -66,5 +77,32 @@ export function inningsPlan(s: MatchState) {
 
 export async function draftInnings(socket: string, s: MatchState) {
   const plan = inningsPlan(s);
-  return complete(socket, plan.prompt, plan, 128, 25000);
+  // One-letter aliases keep numeric slots atomic for the small CPU model.
+  // Expand and validate against the full grammar before persisting any text.
+  const aliases: Record<string, string> = {
+    TEAM: 'T',
+    SCORE: 'S',
+    OVERS: 'O',
+    PLAYER: 'P',
+    RUNS: 'R',
+    BALLS: 'B',
+    FOURS: 'F',
+    SIXES: 'X',
+    POWER: 'Y',
+  };
+  const names = Object.fromEntries(Object.entries(aliases).map(([name, key]) => [key, name]));
+  const compact = (text: string) => text.replace(/[A-Z]{3,}/g, (word) => aliases[word] ?? word);
+  const draft = await complete(
+    socket,
+    plan.prompt,
+    {
+      grammar: compact(plan.grammar),
+      regex: new RegExp(compact(plan.regex.source)),
+    },
+    96,
+    90000,
+  );
+  const expanded = draft.replace(/\b[A-Z]\b/g, (key) => names[key] ?? key);
+  if (!plan.regex.test(expanded)) throw Error('Invalid expanded summary');
+  return expanded;
 }
