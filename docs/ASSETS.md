@@ -18,3 +18,9 @@ The scoreboard celebrates the credited batter crossing 50 or 100, including runs
 
 All 18 local browser checks passed. On the deployed frontend, 12 read-only desktop and mobile checks passed. Private WebSocket fixtures covered both teams winning, a tie, a century, crossing 50, strike rotation, replay and reduced motion. A private replay of stored delivery 135091 showed Kohli crossing from 48 to 52. The unmodified live feed at sequence 135187 showed India winning by 20 runs with the trophy and 42 confetti pieces. The century was fixture-tested only. The replay also revealed a singular ball wording issue, corrected in 5aee695.
 After the wording change, all 12 public checks passed again. The configured axe scan reported zero violations on Live, Commentary, Scorecard and Insights at 375 and 1440 pixels.
+
+## Responsive match centre
+
+The desktop layout groups score, batters and bowling across the top. On phones the score sits between both crests, with separate rows for the header, scrolling content and section links. The recent deliveries remain available in the over and commentary feed.
+
+The local Chrome suite passed 20 checks. The deployed frontend passed 14 read-only checks including mobile navigation, text size, offline reload and private animation fixtures. Public previews covered widths of 320, 390, 768, 844, 960, 1200 and 1470 CSS pixels. The configured axe scan returned zero violations for Live, Commentary, Scorecard and Insights at 375 and 1440 pixels. These were browser emulations. Physical devices and other browser engines remain unverified.
