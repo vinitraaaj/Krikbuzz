@@ -479,6 +479,7 @@ function ScoreHero({
   );
   const last = balls.slice(-6);
   const remaining = Math.max(0, 30 - state.legalBalls);
+  const ballsLeft = `${remaining} ${remaining === 1 ? 'ball' : 'balls'}`;
   const required = state.target ? Math.max(0, state.target - state.runs) : null;
   return (
     <section id="match-top" className="score-hero" aria-label="Live scoreboard">
@@ -528,8 +529,8 @@ function ScoreHero({
         <span className={`match-note-dot ${state.status === 'complete' ? 'finished' : ''}`} />
         {state.result ||
           (required !== null
-            ? `${batting.name} need ${required} runs from ${remaining} balls`
-            : `${batting.name} batting · ${remaining} balls remaining`)}
+            ? `${batting.name} need ${required} ${required === 1 ? 'run' : 'runs'} from ${ballsLeft}`
+            : `${batting.name} batting · ${ballsLeft} remaining`)}
         <span className="hero-rr">
           CRR <strong>{state.runRate.toFixed(2)}</strong>
           {state.target && remaining > 0 && (
