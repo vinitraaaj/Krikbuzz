@@ -325,3 +325,39 @@ test('live milestones and winners respect strike rotation, replay, ties and redu
   await expect(page.locator('.victory')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.victory i').first()).toBeHidden();
 });
+
+test('match layout keeps mobile navigation visible and reading text legible', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.timeline-meta').first().waitFor();
+  for (const width of [320, 390, 768, 1200, 1470]) {
+    await page.setViewportSize({ width, height: 812 });
+    const main = page.locator('main');
+    await expect.poll(() => main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    for (const selector of [
+      '.timeline-copy p',
+      '.ask-input input',
+      '.chat-input input',
+      '.prediction-submit',
+    ]) {
+      expect(
+        await page
+          .locator(selector)
+          .first()
+          .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+      ).toBeGreaterThanOrEqual(16);
+    }
+    if (width > 760) continue;
+    const nav = page.locator('.mobile-match-nav');
+    for (const id of ['predictions', 'ask-match', 'rankings', 'fan-chat', 'main']) {
+      await nav.locator('a[href="#' + id + '"]').click();
+      await expect(page.locator('#' + id)).toBeInViewport();
+      await expect
+        .poll(() =>
+          nav.evaluate((el) => Math.round(el.getBoundingClientRect().bottom - innerHeight)),
+        )
+        .toBe(0);
+      await expect(page.locator('.site-header')).toBeInViewport({ ratio: 0.98 });
+    }
+    await expect.poll(() => main.evaluate((el) => el.scrollTop)).toBe(0);
+  }
+});
