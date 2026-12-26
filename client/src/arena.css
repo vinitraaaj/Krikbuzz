@@ -19,11 +19,6 @@
   height: 70px;
   border: 0;
 }
-.brand-icon {
-  background: #255aff;
-  transform: skew(-7deg);
-  border-radius: 9px;
-}
 .brand-live {
   color: #091532;
   background: var(--lime);

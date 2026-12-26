@@ -1,5 +1,5 @@
 /* Offline app shell only. Authenticated API responses and secrets are never cached. */
-const CACHE = 'krikbuzz-shell-v5';
+const CACHE = 'krikbuzz-shell-v6';
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -27,7 +27,7 @@ self.addEventListener('install', (event) => {
         '/australia.svg',
         '/barlow.ttf',
         '/arena.svg',
-        '/icon.svg',
+        '/icon.svg?v=6',
         '/manifest.webmanifest',
         ...assets,
       ].map((asset) => new URL(asset, self.location.origin).href);
@@ -99,7 +99,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification('WICKET · Krikbuzz Live', {
       body: data.body,
-      icon: '/icon.svg',
+      icon: '/icon.svg?v=6',
       tag: 'wicket-' + data.seq,
       data: { seq: data.seq },
     }),

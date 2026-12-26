@@ -188,9 +188,7 @@ export default function App() {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="/">
-            <span className="brand-icon" aria-hidden="true">
-              k<span>.</span>
-            </span>
+            <img className="brand-icon" src="/icon.svg?v=6" alt="" />
             <span>
               krikbuzz<span className="brand-live">live</span>
             </span>
@@ -1604,9 +1602,7 @@ function AuthDialog({
         <button className="icon-button auth-close" onClick={onClose} aria-label="Close sign in">
           <X size={20} />
         </button>
-        <span className="brand-icon" aria-hidden="true">
-          k<span>.</span>
-        </span>
+        <img className="brand-icon" src="/icon.svg?v=6" alt="" />
         <SectionLabel>THERE’S ROOM IN THE STANDS</SectionLabel>
         <h2 id="auth-title">
           {mode === 'login' ? 'Welcome to matchday.' : 'Your seat is waiting.'}

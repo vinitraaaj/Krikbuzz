@@ -127,24 +127,10 @@ button {
   letter-spacing: -1.5px;
 }
 .brand-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 41px;
+  display: block;
+  flex: none;
   width: 41px;
-  background: var(--ink);
-  color: #eefffb;
-  font-family: Georgia, serif;
-  font-weight: 700;
-  font-size: 36px;
-  letter-spacing: -4px;
-  border-radius: 12px;
-  line-height: 1;
-  padding-right: 5px;
-}
-.brand-icon > span {
-  color: var(--lime);
-  margin-left: 1px;
+  height: 41px;
 }
 .brand-live {
   font-size: 12px;
