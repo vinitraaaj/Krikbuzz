@@ -18,7 +18,7 @@ services:
       - key: DATABASE_PATH
         value: /data/krikbuzz.sqlite
       - key: BALL_INTERVAL_MS
-        value: 3000
+        value: 2600
       - key: TRUST_PROXY_HOPS
         value: 1
       - key: ADMIN_EMAIL

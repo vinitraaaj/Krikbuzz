@@ -14,7 +14,7 @@ The Ubuntu 24.04 host runs only Krikbuzz as a web application. Ubuntu packages p
 
 Runtime: official `node:24-bookworm-slim` image, unprivileged `node` user, read-only root filesystem and release mount, writable data mount, limited temporary filesystem, no Linux capabilities, and no privilege escalation. Initial container limits are 192 MB RAM, 256 MB combined RAM/swap, 0.5 CPU, and 96 processes. Verify actual memory/latency under the final public load test rather than assuming this capacity is sufficient.
 
-Set `DATABASE_PATH=/data/krikbuzz.sqlite`, `PORT=3001`, `BALL_INTERVAL_MS=3000` and `TRUST_PROXY_HOPS=1`. Nginx overwrites forwarded client headers and preserves the public Host header for WebSocket origin checks. Only Nginx is publicly reachable; the application port is loopback-only.
+Set `DATABASE_PATH=/data/krikbuzz.sqlite`, `PORT=3001`, `BALL_INTERVAL_MS=2600` and `TRUST_PROXY_HOPS=1`. Nginx overwrites forwarded client headers and preserves the public Host header for WebSocket origin checks. Only Nginx is publicly reachable; the application port is loopback-only.
 
 ## AI credentials
 

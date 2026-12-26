@@ -21,7 +21,7 @@ Set these in the hosting secret/settings UI:
 | `NODE_ENV=production` | Production behavior |
 | `PORT=3001` | Internal service port; honor the host's assigned port if it overrides this |
 | `DATABASE_PATH=/data/krikbuzz.sqlite` | Database on persistent storage |
-| `BALL_INTERVAL_MS=3000` | Required always-live cadence |
+| `BALL_INTERVAL_MS=2600` | Leaves 400 ms of scheduling headroom |
 | `TRUST_PROXY_HOPS` | Number of trusted reverse-proxy hops used to recover client IPs for rate limits |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Private admin bootstrap credentials |
 | `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` | Real AI provider configuration |

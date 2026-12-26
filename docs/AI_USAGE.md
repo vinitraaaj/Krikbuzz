@@ -48,3 +48,7 @@ Codex implemented the shared model client, grammar, durable summary queue, UI an
 ## M6 batch update
 
 Codex adapted the SmolLM2 worker to generate nine constrained predicates in a single completion. The only variable prompt data is an ordered list of run values or delivery events. A whole-word token preference reduces decoding time. The server checks each predicate against its delivery and inserts verified names and score details. See [M6](M6.md) for first-publication coverage and corrections.
+
+## Contract audit
+
+Codex checked first-publication timing, found the three-second interval left no scheduling margin and changed the server cap and client estimate to 2.6 seconds. The public timing probe uses stored creation timestamps. Fan-out tests measure a separate network delay.
