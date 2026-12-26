@@ -194,10 +194,6 @@ export default function App() {
               krikbuzz<span className="brand-live">live</span>
             </span>
           </a>
-          <div className="header-match">
-            <span className="live-dot" /> MATCH CENTRE <span className="header-separator">/</span>{' '}
-            <span>IND vs AUS</span>
-          </div>
           <div className="header-actions">
             <button
               className={`icon-button alert-button ${alerts ? 'active' : ''}`}
@@ -237,14 +233,15 @@ export default function App() {
       <main id="main" className="page-shell">
         <div className="page-intro">
           <div>
-            <div className="eyebrow">
-              <span className="eyebrow-line" />
-              MATCH CENTRE
-            </div>
             <h1>
               India <span>vs</span> Australia
             </h1>
           </div>
+          {match && (
+            <span className="viewers">
+              <Users size={16} /> {match.viewerCount} watching
+            </span>
+          )}
           <div
             className={`connection-pill ${live.connection}`}
             role="status"
@@ -278,35 +275,14 @@ export default function App() {
           <LoadingMatch retry={live.retry} error={Boolean(live.error)} />
         ) : (
           <>
-            <div className="match-strip">
-              <div className="match-strip-title">
-                <span className="live-tag">
-                  <span />
-                  LIVE
-                </span>
-                <strong>Wankhede Stadium</strong>
-                <span className="strip-description">{match.format || '5-over exhibition'}</span>
-              </div>
-              <div className="match-strip-info">
-                <span>
-                  <Users size={14} />
-                  {match.viewerCount} watching
-                </span>
-                <span className="strip-divider" />
-                <span>
-                  DEMO MATCH <span className="tiny-dot" /> #
-                  {String(match.state.cycle).padStart(3, '0')}
-                </span>
-              </div>
-            </div>
+            <ScoreHero
+              event={live.lastEvent}
+              match={match}
+              balls={currentBalls}
+              connection={live.connection}
+            />
             <div className="content-grid">
               <div className="main-column">
-                <ScoreHero
-                  event={live.lastEvent}
-                  match={match}
-                  balls={currentBalls}
-                  connection={live.connection}
-                />
                 <nav className="match-nav" aria-label="Match view">
                   {(['Live', 'Commentary', 'Scorecard', 'Insights'] as Tab[]).map((item) => (
                     <button
@@ -317,11 +293,10 @@ export default function App() {
                     >
                       {item === 'Live' && <span className="nav-live-dot" />}
                       {item}
-                      {item === 'Live' && <span className="nav-new">NOW</span>}
                     </button>
                   ))}
                   <span className="nav-seq" title="Last applied delivery sequence">
-                    SEQ {match.lastSeq.toLocaleString()}
+                    Demo #{match.state.cycle} · Seq {match.lastSeq.toLocaleString()}
                   </span>
                 </nav>
                 {tab === 'Live' && (
@@ -497,7 +472,7 @@ function ScoreHero({
         </span>
         <span className="venue">
           {match.venue}
-          <span className="venue-dot" />5 OVERS
+          <span className="venue-dot" />5 overs
         </span>
       </div>
       <div className="hero-score-row">
@@ -528,9 +503,11 @@ function ScoreHero({
       <div className="hero-match-note">
         <span className={`match-note-dot ${state.status === 'complete' ? 'finished' : ''}`} />
         {state.result ||
-          (required !== null
-            ? `${batting.name} need ${required} ${required === 1 ? 'run' : 'runs'} from ${ballsLeft}`
-            : `${batting.name} batting · ${ballsLeft} remaining`)}
+          (state.status === 'innings_break'
+            ? `${bowling.name} need ${state.runs + 1} to win`
+            : required !== null
+              ? `${batting.name} need ${required} ${required === 1 ? 'run' : 'runs'} from ${ballsLeft}`
+              : `${batting.name} batting · ${ballsLeft} remaining`)}
         <span className="hero-rr">
           CRR <strong>{state.runRate.toFixed(2)}</strong>
           {state.target && remaining > 0 && (
@@ -544,6 +521,9 @@ function ScoreHero({
       </div>
       <div className="hero-bottom">
         <div className="active-batters">
+          <div className="crease-label">
+            At the crease <span>Runs (balls)</span>
+          </div>
           {batters.map((batter) => (
             <div className="active-batter" key={batter.id}>
               <span
@@ -574,7 +554,7 @@ function ScoreHero({
       </div>
       <div className="hero-bottomline">
         <span>
-          {state.bowler.name}{' '}
+          <span className="bowling-label">Bowling</span> {state.bowler.name}{' '}
           <strong>
             {state.bowler.wickets}–{state.bowler.runs}
           </strong>
@@ -598,6 +578,7 @@ function ScoreHero({
 function OverCard({ balls }: { balls: Ball[] }) {
   const last = balls.at(-1);
   const thisOver = last ? balls.filter((ball) => ball.over === last.over) : [];
+  const overRuns = thisOver.reduce((sum, ball) => sum + ball.runs, 0);
   const legal = thisOver.filter((ball) => ball.legal).length;
   return (
     <section className="panel over-panel">
@@ -617,7 +598,7 @@ function OverCard({ balls }: { balls: Ball[] }) {
       </div>
       <div className="over-bottom">
         <span>
-          <strong>{thisOver.reduce((sum, ball) => sum + ball.runs, 0)}</strong> runs this over
+          <strong>{overRuns}</strong> run{overRuns === 1 ? '' : 's'} this over
         </span>
         <span>
           {thisOver.filter((ball) => ball.wicket).length} wicket
