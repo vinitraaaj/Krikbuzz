@@ -1,9 +1,11 @@
-import { chromium } from 'playwright';
+import { chromium, webkit } from 'playwright';
 import axe from 'axe-core';
 import { mkdir, writeFile } from 'node:fs/promises';
 const folder = process.env.REVIEW_DIR || 'test-results/review';
 await mkdir(folder, { recursive: true });
-const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
+const browser = process.env.WEBKIT
+  ? await webkit.launch()
+  : await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
 const p = await browser.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 const url = process.env.TARGET_URL || 'http://127.0.0.1:3027';
 const pics = [];
@@ -13,7 +15,8 @@ async function capture(label, full = false) {
   if (process.env.CHECK_ONLY) return;
   const style = full
     ? await p.addStyleTag({
-        content: '#root{height:auto;grid-template-rows:auto auto auto}main{overflow:visible}',
+        content:
+          '#root{height:auto;grid-template-rows:auto auto auto}main{overflow:visible}@media(min-width:1120px){#root{grid-template-rows:72px auto}}',
       })
     : null;
   const original = p.viewportSize();

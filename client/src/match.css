@@ -1323,3 +1323,65 @@ tfoot {
     top: 16px;
   }
 }
+/* Large displays: widen the score and gutters while limiting prose to a reading measure. */
+@media (min-width: 1680px) {
+  :root {
+    --measure: clamp(1360px, 76vw, 1512px);
+    --gutter: 32px;
+  }
+  main {
+    gap: 0 48px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+  .page-intro {
+    padding-block: 32px;
+  }
+  main[data-view] .score-hero .scoreboard {
+    padding: 28px 32px;
+  }
+  .crest {
+    width: 48px;
+    height: 48px;
+  }
+  .team-row strong {
+    font-size: 1.5rem;
+  }
+  .score-number {
+    font-size: 3.75rem;
+  }
+  .hero-match-note,
+  .hero-rr,
+  .hero-bottomline,
+  .active-batter {
+    font-size: 1.125rem;
+  }
+  .players,
+  .hero-bottomline {
+    margin-inline: 32px;
+  }
+  .timeline-item {
+    gap: 24px;
+    padding-block: 24px;
+  }
+  .timeline-copy p {
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  .timeline-copy-heading strong {
+    font-size: 1.125rem;
+  }
+  .chat-message p,
+  .summary-highlight p,
+  .ask-answer > p {
+    max-width: 65ch;
+  }
+  .sidebar > section {
+    padding: 36px;
+  }
+  .match-nav {
+    height: 72px;
+  }
+  .match-nav button {
+    padding-inline: 16px;
+  }
+}
