@@ -24,7 +24,7 @@ config=Path('/opt/krikbuzz/shared/app.env')
 if not config.exists():
     lines=[
         'NODE_ENV=production', 'PORT=3001',
-        'DATABASE_PATH=/data/krikbuzz.sqlite', 'BALL_INTERVAL_MS=3000',
+        'DATABASE_PATH=/data/krikbuzz.sqlite', 'BALL_INTERVAL_MS=2600',
         'TRUST_PROXY_HOPS=1', 'ADMIN_EMAIL=admin@krikbuzz.local',
         'ADMIN_PASSWORD='+secrets.token_urlsafe(32),
         'LLM_BASE_URL=https://api.groq.com/openai/v1',

@@ -720,7 +720,7 @@ function Commentary({
           <div className="empty-state">
             <Radio size={23} />
             <strong>Ready for the first delivery.</strong>
-            <p>The scorebook updates every three seconds.</p>
+            <p>The scorebook updates about every 2.6 seconds.</p>
           </div>
         ) : (
           newest.map((ball, index) => (

@@ -1,3 +1,4 @@
+import { deliveryIntervalMs, simulatorInterval } from '../shared/cadence.js';
 import { SummaryQueue } from './summary-queue.js';
 import { draftInnings } from './innings.js';
 import { WicketPush, subscription } from './push.js';
@@ -123,10 +124,9 @@ export async function createApp(options: AppOptions = {}) {
     modelSocket || groq || (!options.llm && !llm.configured)
       ? new Commentary(store, Boolean(modelSocket))
       : undefined;
-  const requestedInterval = options.ballIntervalMs ?? Number(process.env.BALL_INTERVAL_MS || 3000);
-  if (!Number.isFinite(requestedInterval) || requestedInterval < 1)
-    throw new Error('BALL_INTERVAL_MS must be a positive number');
-  const interval = Math.min(3000, requestedInterval);
+  const interval = simulatorInterval(
+    options.ballIntervalMs ?? Number(process.env.BALL_INTERVAL_MS || deliveryIntervalMs),
+  );
   let nextBallAt = Date.now() + interval;
   let closed = false;
   let timer: ReturnType<typeof setInterval> | undefined;

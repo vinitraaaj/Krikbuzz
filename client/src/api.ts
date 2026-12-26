@@ -1,3 +1,4 @@
+import { deliveryIntervalMs } from '../../shared/cadence';
 import type {
   AuthResponse,
   Ball,
@@ -104,7 +105,7 @@ export function useLiveMatch() {
               ...previous,
               state: latest.state,
               lastSeq: latest.seq,
-              nextBallAt: new Date(Date.parse(latest.createdAt) + 3000).toISOString(),
+              nextBallAt: new Date(Date.parse(latest.createdAt) + deliveryIntervalMs).toISOString(),
             }
           : previous,
       );

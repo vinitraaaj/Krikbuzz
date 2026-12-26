@@ -24,7 +24,7 @@ npm run build
 npm start
 ```
 
-Open http://localhost:3001. Persist `DATABASE_PATH` across restarts. The simulator emits a delivery every three seconds, including when no browser is open, and loops into a new match cycle after two five-over innings. Sequences never reset.
+Open http://localhost:3001. Persist `DATABASE_PATH` across restarts. The simulator emits a delivery about every 2.6 seconds, including when no browser is open, and loops into a new match cycle after two five-over innings. Sequences never reset.
 
 ## Configuration and AI
 
@@ -40,7 +40,7 @@ The example configuration uses Groq's `openai/gpt-oss-20b`, listed in the provid
 
 The VPS publishes commentary with each delivery, without waiting for the network. Match answers use stored statistics. See [architecture](ARCHITECTURE.md) and the [AI usage log](docs/AI_USAGE.md).
 
-The simulator runs every three seconds, even with no viewers. SmolLM2 generates nine separate delivery calls per completion over a private Unix socket. The worker prepares up to 54 committed deliveries ahead of play. The simulator validates its wording and adds player names and score context. On deadline misses, a small word model generates a provisional call. A later SmolLM2 update retains the original source in replay. No per-ball provider requests, Mac connection or new paid service are needed. Groq quota exhaustion can temporarily disable hosted chat.
+The simulator runs about every 2.6 seconds, even with no viewers. SmolLM2 generates nine separate delivery calls per completion over a private Unix socket. The worker prepares up to 54 committed deliveries ahead of play. The simulator validates its wording and adds player names and score context. On deadline misses, a small word model generates a provisional call. A later SmolLM2 update retains the original source in replay. No per-ball provider requests, Mac connection or new paid service are needed. Groq quota exhaustion can temporarily disable hosted chat.
 
 ## Test access
 
