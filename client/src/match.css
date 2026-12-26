@@ -1144,3 +1144,182 @@ tfoot {
     gap: 6px;
   }
 }
+/* Laptop: retain the score while reading any destination. */
+@media (min-width: 1120px) {
+  :root {
+    --measure: 1200px;
+    --gutter: 24px;
+  }
+  #root {
+    grid-template-rows: 72px minmax(0, 1fr);
+    background: var(--wash);
+  }
+  .site-header {
+    grid-area: 1/1;
+    background: white;
+  }
+  .header-inner {
+    max-width: var(--measure);
+    height: 100%;
+    margin: auto;
+  }
+  .mobile-match-nav {
+    grid-area: 1/1;
+    align-self: center;
+    justify-self: center;
+    display: flex;
+    background: none;
+    border: none;
+    padding: 0;
+    gap: 4px;
+    z-index: 1;
+  }
+  .mobile-match-nav a {
+    height: 44px;
+    padding: 0 16px;
+    font-weight: 600;
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(360px, 0.88fr) minmax(0, 1.6fr);
+    align-content: start;
+    align-items: start;
+    gap: 0 32px;
+    padding: 0 max(32px, calc((100% - var(--measure)) / 2)) 32px;
+  }
+  .page-intro,
+  .site-footer,
+  .notice,
+  .loading-match {
+    grid-column: 1/-1;
+  }
+  .page-intro {
+    padding: 24px 0;
+  }
+  .page-intro h1 {
+    font-size: 2rem;
+  }
+  main[data-view] .score-hero {
+    display: block;
+    margin: 0;
+    width: 100%;
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+  }
+  main[data-view] .score-hero .scoreboard {
+    margin: -1px;
+    padding: 24px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  main[data-view] .score-hero .team-row {
+    display: flex;
+    margin: 16px 0;
+  }
+  main[data-view] .score-hero .hero-top,
+  main[data-view] .score-hero .hero-bottomline,
+  main[data-view] .score-hero .players {
+    display: block;
+  }
+  main[data-view] .score-hero .hero-top {
+    display: flex;
+  }
+  main[data-view] .score-hero .hero-match-note {
+    display: block;
+  }
+  .players,
+  .hero-bottomline {
+    margin-inline: 24px;
+  }
+  .hero-bottomline {
+    padding-bottom: 20px;
+  }
+  .hero-recent {
+    margin: 16px 0 8px;
+  }
+  .score-number {
+    font-size: 3rem;
+  }
+  .hero-rr {
+    margin-top: 12px;
+  }
+  .content-grid {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  .match-nav {
+    height: 64px;
+    gap: 12px;
+  }
+  .match-nav button {
+    font-size: 1rem;
+  }
+  .nav-seq {
+    letter-spacing: 0;
+  }
+  .sidebar {
+    max-width: none;
+  }
+  .sidebar > section {
+    padding: 32px;
+    gap: 20px;
+  }
+  .sidebar h2 {
+    font-size: 1.5rem;
+  }
+  .question-suggestions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .chat-messages {
+    max-height: 50dvh;
+  }
+  .panel {
+    padding-block: 24px;
+  }
+  .timeline-item {
+    padding: 20px 0;
+  }
+  .timeline-copy p {
+    font-size: 1.0625rem;
+  }
+  .ball-chip,
+  .ball-empty {
+    width: 36px;
+  }
+  .over-balls {
+    gap: 8px;
+  }
+  .transparency-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--sm);
+    padding: 12px 24px;
+    background: var(--wash);
+    border-radius: 0 0 16px 16px;
+    flex-wrap: wrap;
+  }
+  .transparency-bar button {
+    color: var(--brand);
+  }
+  .site-footer {
+    text-align: left;
+  }
+  .score-hero :is(.honour, .boundary, .bowled) {
+    top: 60px;
+    width: 85%;
+    height: 132px;
+  }
+  .toast {
+    max-width: 440px;
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+  }
+}
+@media (min-width: 1120px) and (min-height: 680px) {
+  main[data-view] .score-hero {
+    position: sticky;
+    top: 16px;
+  }
+}

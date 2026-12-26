@@ -227,7 +227,7 @@ test('score markers stay round on wrapped commentary and the bat logo loads', as
         .evaluate((el) => (el as HTMLImageElement).naturalWidth),
     )
     .toBe(96);
-  for (const width of [320, 390, 480, 600, 768, 1024]) {
+  for (const width of [320, 390, 480, 600, 768, 1024, 1280, 1536]) {
     await page.setViewportSize({ width, height: 800 });
     const issues = await page.locator('.ball-chip,.ball-empty').evaluateAll((nodes) =>
       nodes
@@ -333,7 +333,7 @@ test('live milestones and winners respect strike rotation, replay, ties and redu
 test('match layout keeps mobile navigation visible and reading text legible', async ({ page }) => {
   await page.goto('/');
   await page.locator('.timeline-meta').first().waitFor();
-  for (const width of [320, 390, 480, 600, 768, 1024]) {
+  for (const width of [320, 390, 480, 600, 768, 1024, 1280, 1536]) {
     await page.setViewportSize({ width, height: 812 });
     const main = page.locator('main');
     await expect.poll(() => main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
