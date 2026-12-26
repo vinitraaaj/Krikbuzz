@@ -40,7 +40,7 @@ The example configuration uses Groq's `openai/gpt-oss-20b`, listed in the provid
 
 The VPS publishes commentary with each delivery, without waiting for the network. Match answers use stored statistics. See [architecture](ARCHITECTURE.md) and the [AI usage log](docs/AI_USAGE.md).
 
-The simulator runs every three seconds, even with no viewers. SmolLM2 generates each delivery call independently over a private Unix socket. The simulator validates its wording and adds player names and score context. On deadline misses, a small word model generates a provisional call. A later SmolLM2 update retains the original source in replay. No per-ball provider requests, Mac connection or new paid service are needed. Groq quota exhaustion can temporarily disable hosted chat.
+The simulator runs every three seconds, even with no viewers. SmolLM2 generates nine separate delivery calls per completion over a private Unix socket. The worker prepares up to 54 committed deliveries ahead of play. The simulator validates its wording and adds player names and score context. On deadline misses, a small word model generates a provisional call. A later SmolLM2 update retains the original source in replay. No per-ball provider requests, Mac connection or new paid service are needed. Groq quota exhaustion can temporarily disable hosted chat.
 
 ## Test access
 
@@ -86,7 +86,7 @@ The load check connects 50 clients, compares ordered sequences, reports p50/p95/
 | G2 Innings summary | Three constrained SmolLM2 highlights per completed innings | [Generation and verification](docs/G2.md). Insights shows scorebook facts while inference is pending. |
 | Bonus | Offline scorecard/PWA and supported-browser voice questions | Offline reload verified. Voice needs a supported browser. Background Web Push for wickets is opt-in for 15 minutes. |
 
-See [earlier M6 and repository checks](docs/M6.md), the [earlier Round 2 retest](docs/ROUND2.md) and [validation notes](docs/VALIDATION.md).
+See [M6 and repository checks](docs/M6.md), the [earlier Round 2 retest](docs/ROUND2.md) and [validation notes](docs/VALIDATION.md).
 
 ## Submission
 

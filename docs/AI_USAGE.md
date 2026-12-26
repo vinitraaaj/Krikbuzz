@@ -44,3 +44,7 @@ Codex implemented the model adapter, tests, decoder constraints and deployment t
 ## G2 innings generation
 
 Codex implemented the shared model client, grammar, durable summary queue, UI and verification scripts. SmolLM2 receives the innings figures and produces three clauses in one completion. A deterministic renderer supplies the figures and adds the chase target or result. The wording is constrained to score, leading batter and boundary contribution. Model provenance distinguishes these completions from older Groq-ordered facts. The external provider receives no innings requests in VPS mode.
+
+## M6 batch update
+
+Codex adapted the SmolLM2 worker to generate nine constrained predicates in a single completion. The only variable prompt data is an ordered list of run values or delivery events. A whole-word token preference reduces decoding time. The server checks each predicate against its delivery and inserts verified names and score details. See [M6](M6.md) for first-publication coverage and corrections.
