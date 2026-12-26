@@ -14,3 +14,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   });
 }
 import './arena.css';
+import './readability.css';

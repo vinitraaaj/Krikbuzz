@@ -10,7 +10,7 @@
   background: #eff3fa;
   font-synthesis: none;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 100%;
   --ink: #101827;
   --muted: #62759b;
   --line: #d7dfee;
@@ -148,14 +148,14 @@ button {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 1.1px;
   color: #2a406c;
 }
 .header-match > span:last-child {
   color: #25324c;
-  font-size: 11px;
+  font-size: 0.9375rem;
   letter-spacing: 0.4px;
 }
 .header-separator {
@@ -230,7 +230,7 @@ button {
   box-shadow: 0 3px 8px #10182715;
 }
 .header-signin {
-  font-size: 11px;
+  font-size: 0.9375rem;
   min-height: 39px;
   padding: 11px 15px;
 }
@@ -266,7 +266,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 1.8px;
   color: #2a406c;
@@ -294,7 +294,7 @@ button {
   margin-top: 10px;
 }
 .connection-pill {
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -363,7 +363,7 @@ button {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 15px;
-  font-size: 11px;
+  font-size: 0.9375rem;
 }
 .match-strip-title {
   display: flex;
@@ -382,7 +382,7 @@ button {
   background: #dae4f9;
   color: #2a406c;
   font-weight: 750;
-  font-size: 8px;
+  font-size: 0.75rem;
   letter-spacing: 0.8px;
   padding: 5px 7px;
   border-radius: 4px;
@@ -395,7 +395,7 @@ button {
 }
 .strip-description {
   color: #2a406c;
-  font-size: 10px;
+  font-size: 0.875rem;
   border-left: 1px solid #cbd5ea;
   padding-left: 10px;
   margin-left: 1px;
@@ -405,7 +405,7 @@ button {
   align-items: center;
   gap: 11px;
   color: #2a406c;
-  font-size: 8px;
+  font-size: 0.75rem;
   font-weight: 550;
   letter-spacing: 0.6px;
 }
@@ -415,7 +415,7 @@ button {
   gap: 6px;
 }
 .match-strip-info > span:first-child {
-  font-size: 10px;
+  font-size: 0.875rem;
   letter-spacing: 0;
 }
 .strip-divider {
@@ -474,7 +474,7 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 23px 26px 0;
-  font-size: 8px;
+  font-size: 0.75rem;
   letter-spacing: 1px;
   color: #93a4c7;
 }
@@ -492,7 +492,7 @@ button {
   box-shadow: 0 0 10px #7dfce250;
 }
 .hero-top .venue {
-  font-size: 8px;
+  font-size: 0.75rem;
   letter-spacing: 0.3px;
   color: #7c90b8;
 }
@@ -522,7 +522,7 @@ button {
   font-weight: 700;
 }
 .hero-team-name {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #8598c0;
   display: block;
   margin-top: 4px;
@@ -563,7 +563,7 @@ button {
 }
 .overs-display > span {
   display: block;
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #738ab8;
   margin-top: 5px;
   letter-spacing: 0;
@@ -580,7 +580,7 @@ button {
 }
 .versus {
   color: #92abdd;
-  font-size: 9px;
+  font-size: 0.8125rem;
   font-weight: 400;
   margin-right: 3px;
 }
@@ -590,7 +590,7 @@ button {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
+  font-size: 0.9375rem;
   color: #86a8ee;
 }
 .match-note-dot {
@@ -607,7 +607,7 @@ button {
 .hero-rr {
   margin-left: auto;
   white-space: nowrap;
-  font-size: 8px;
+  font-size: 0.75rem;
   font-weight: 400;
   color: #6881b3;
   display: flex;
@@ -616,7 +616,7 @@ button {
 }
 .hero-rr strong {
   color: #ced9f0;
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 550;
   letter-spacing: 0.2px;
 }
@@ -646,7 +646,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 0.9375rem;
   color: #c4cfe7;
 }
 .active-batter > strong {
@@ -656,7 +656,7 @@ button {
   font-size: 12px;
 }
 .active-batter small {
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 400;
   color: #657dae;
   margin-left: 5px;
@@ -698,7 +698,7 @@ button {
   gap: 14px;
 }
 .hero-recent > span {
-  font-size: 7px;
+  font-size: 0.75rem;
   letter-spacing: 1.4px;
   color: #657daf;
 }
@@ -738,7 +738,7 @@ button {
 }
 .ball-chip.kind-wide,
 .ball-chip.kind-no_ball {
-  font-size: 10px;
+  font-size: 0.875rem;
   background: #fff3dd;
   color: #2a406c;
   border-color: #f0e2c8;
@@ -746,7 +746,7 @@ button {
 .ball-chip.small {
   height: 25px;
   width: 25px;
-  font-size: 9px;
+  font-size: 0.8125rem;
   border: 0;
   background: #1e2e4e;
   color: #bdcbe9;
@@ -772,10 +772,10 @@ button {
 .ball-chip.small.kind-no_ball {
   color: #ffe7ac;
   background: #625736;
-  font-size: 8px;
+  font-size: 0.75rem;
 }
 .first-ball-note {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #627cb0;
 }
 .hero-bottomline {
@@ -785,7 +785,7 @@ button {
   padding: 11px 27px;
   background: #121b2d;
   color: #6881b3;
-  font-size: 9px;
+  font-size: 0.8125rem;
 }
 .hero-bottomline > span:first-child {
   display: flex;
@@ -797,14 +797,14 @@ button {
   font-weight: 500;
 }
 .bowler-overs {
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #92abdd;
 }
 .hero-bottomline > span:last-child {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 6px;
+  font-size: 0.75rem;
   letter-spacing: 0.9px;
 }
 .signal-bars {
@@ -842,7 +842,7 @@ button {
   background: none;
   padding: 0;
   color: #2a406c;
-  font-size: 11px;
+  font-size: 0.9375rem;
   font-weight: 500;
   position: relative;
   display: flex;
@@ -869,7 +869,7 @@ button {
   border-radius: 50%;
 }
 .nav-new {
-  font-size: 6px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.7px;
   padding: 3px 4px;
@@ -880,7 +880,7 @@ button {
 }
 .nav-seq {
   margin-left: auto;
-  font-size: 7px;
+  font-size: 0.75rem;
   letter-spacing: 1px;
   color: #2a406c;
   font-variant-numeric: tabular-nums;
@@ -897,7 +897,7 @@ button {
   gap: 9px;
 }
 .section-label {
-  font-size: 8px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 1.15px;
   line-height: 1.4;
@@ -914,7 +914,7 @@ button {
   padding: 19px 20px 16px;
 }
 .over-number {
-  font-size: 7px;
+  font-size: 0.75rem;
   font-weight: 550;
   color: #2a406c;
 }
@@ -929,7 +929,7 @@ button {
 .over-balls .ball-chip {
   height: 31px;
   width: 31px;
-  font-size: 11px;
+  font-size: 0.9375rem;
 }
 .ball-empty {
   display: inline-flex;
@@ -937,7 +937,7 @@ button {
   justify-content: center;
   border: 1px dashed #ccd7ed;
   color: #aebddc;
-  font-size: 9px;
+  font-size: 0.8125rem;
   height: 31px;
   width: 31px;
   border-radius: 50%;
@@ -947,7 +947,7 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #2a406c;
   line-height: 1.4;
 }
@@ -956,7 +956,7 @@ button {
   color: #354d7e;
 }
 .over-bottom > span:last-child {
-  font-size: 8px;
+  font-size: 0.75rem;
 }
 .momentum-panel .panel-heading > svg {
   color: #4e71ba;
@@ -977,7 +977,7 @@ button {
   line-height: 1.1;
 }
 .pulse-stat > span {
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
 }
 .pulse-chart {
@@ -1022,7 +1022,7 @@ button {
   background: #f5f8fd;
   padding: 5px 7px;
   border-radius: 4px;
-  font-size: 7px;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 .timeline-item {
@@ -1039,13 +1039,13 @@ button {
 .timeline-time strong {
   display: block;
   color: #2a406c;
-  font-size: 11px;
+  font-size: 0.9375rem;
   font-weight: 650;
 }
 .timeline-time > span {
   display: block;
   white-space: nowrap;
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #2a406c;
   margin-top: 5px;
 }
@@ -1083,7 +1083,7 @@ button {
   flex-wrap: wrap;
 }
 .timeline-copy-heading > strong {
-  font-size: 10px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #2b3e64;
   letter-spacing: -0.1px;
@@ -1092,7 +1092,7 @@ button {
   padding: 3px 5px;
   border-radius: 3px;
   line-height: 1;
-  font-size: 6px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -1109,13 +1109,13 @@ button {
   background: #fcf0e9;
 }
 .just-in {
-  font-size: 6px;
+  font-size: 0.75rem;
   color: #2a406c;
   letter-spacing: 0.8px;
   margin-left: auto;
 }
 .timeline-copy p {
-  font-size: 11px;
+  font-size: 0.9375rem;
   line-height: 1.8;
   color: #2a406c;
   margin-top: 7px;
@@ -1125,7 +1125,7 @@ button {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #2a406c;
   margin-top: 7px;
 }
@@ -1149,7 +1149,7 @@ button {
   justify-content: center;
   gap: 7px;
   color: #2a406c;
-  font-size: 9px;
+  font-size: 0.8125rem;
   font-weight: 500;
   padding: 15px;
   width: calc(100% + 46px);
@@ -1165,7 +1165,7 @@ button {
   align-items: center;
   gap: 7px;
   color: #2a406c;
-  font-size: 8px;
+  font-size: 0.75rem;
   padding: 17px 2px;
   line-height: 1.5;
 }
@@ -1182,7 +1182,7 @@ button {
   white-space: nowrap;
   margin-left: auto;
   padding: 0;
-  font-size: 8px;
+  font-size: 0.75rem;
 }
 .prediction-card {
   background: #cbdbfb;
@@ -1223,7 +1223,7 @@ button {
 }
 .prediction-heading .section-label {
   color: #2a406c;
-  font-size: 7px;
+  font-size: 0.75rem;
   letter-spacing: 1px;
 }
 .points-badge {
@@ -1233,7 +1233,7 @@ button {
   border: 1px solid #a6bff1;
   border-radius: 4px;
   color: #2a406c;
-  font-size: 6px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -1248,7 +1248,7 @@ button {
   position: relative;
 }
 .prediction-card > p {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #2a406c;
   margin-top: 9px;
 }
@@ -1286,7 +1286,7 @@ button {
   color: #2a406c;
 }
 .prediction-options > button > span {
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
 }
 .prediction-options > button.chosen {
@@ -1307,7 +1307,7 @@ button {
   width: 100%;
   background: #172b55;
   color: #e3ecfd;
-  font-size: 10px;
+  font-size: 0.875rem;
   padding: 11px 14px;
   min-height: 39px;
   margin-top: 12px;
@@ -1327,7 +1327,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #2a406c;
   margin-top: 11px;
 }
@@ -1336,7 +1336,7 @@ button {
   border-top: 1px solid #b7cbf3;
   padding-top: 8px;
   color: #2a406c;
-  font-size: 7px;
+  font-size: 0.75rem;
 }
 .prediction-rules summary {
   display: flex;
@@ -1351,7 +1351,7 @@ button {
 .prediction-rules p {
   line-height: 1.8;
   margin-top: 6px;
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #345aa8;
 }
 .ask-panel {
@@ -1380,7 +1380,7 @@ button {
   letter-spacing: -0.4px;
 }
 .ask-heading > div > span {
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
   display: block;
   margin-top: 4px;
@@ -1395,7 +1395,7 @@ button {
   margin-top: 6px;
 }
 .ask-description {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #2a406c;
   margin: 18px 0 10px;
 }
@@ -1413,7 +1413,7 @@ button {
   border: 1px solid #e0e7f6;
   border-radius: 5px;
   color: #2a406c;
-  font-size: 8px;
+  font-size: 0.75rem;
   text-align: left;
 }
 .question-suggestions > button:hover {
@@ -1440,7 +1440,7 @@ button {
   background: none;
   width: 100%;
   padding: 5px 0;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #314d85;
   outline: none;
   min-width: 0;
@@ -1477,7 +1477,7 @@ button {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #2a406c;
   margin-top: 9px;
 }
@@ -1489,12 +1489,12 @@ button {
   border-radius: 6px;
 }
 .asked-question {
-  font-size: 8px;
+  font-size: 0.75rem;
   font-weight: 550;
   color: #708bc3;
 }
 .ask-answer > p {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #38548d;
   line-height: 1.8;
   margin: 7px 0 10px;
@@ -1502,7 +1502,7 @@ button {
 .ask-answer details {
   border-top: 1px solid #d0dcf5;
   padding-top: 6px;
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #6b89c7;
 }
 .ask-answer summary {
@@ -1516,11 +1516,11 @@ button {
 }
 .ask-answer ul {
   padding-left: 11px;
-  font-size: 8px;
+  font-size: 0.75rem;
   line-height: 1.7;
 }
 .answer-loading {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #5375bc;
   display: flex;
   align-items: center;
@@ -1537,11 +1537,11 @@ button {
   color: #5b7cbe;
 }
 .leaderboard-panel .section-label {
-  font-size: 7px;
+  font-size: 0.75rem;
   letter-spacing: 1px;
 }
 .leaderboard-panel .subtle-badge {
-  font-size: 6px;
+  font-size: 0.75rem;
   padding: 4px 5px;
 }
 .leaderboard-empty {
@@ -1575,12 +1575,12 @@ button {
   height: 10px;
 }
 .leaderboard-empty > strong {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #2a406c;
   font-weight: 550;
 }
 .leaderboard-empty > p {
-  font-size: 8px;
+  font-size: 0.75rem;
   margin-top: 5px;
   color: #2a406c;
 }
@@ -1595,7 +1595,7 @@ button {
   border-top: 1px solid #e4ebf8;
 }
 .rank {
-  font-size: 9px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: #495f88;
   width: 15px;
@@ -1610,7 +1610,7 @@ button {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 9px;
+  font-size: 0.8125rem;
   border-radius: 50%;
   font-weight: 550;
 }
@@ -1627,7 +1627,7 @@ button {
   color: #b9a079;
 }
 .leader-name {
-  font-size: 9px;
+  font-size: 0.8125rem;
   font-weight: 550;
   color: #3b5895;
   min-width: 0;
@@ -1636,13 +1636,13 @@ button {
 .leader-name > small {
   display: block;
   font-weight: 400;
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #2a406c;
   margin-top: 3px;
 }
 .leader-name > small:not(:last-child) {
   display: inline;
-  font-size: 5px;
+  font-size: 0.75rem;
   padding: 2px 3px;
   background: #d4fef5;
   color: #416cc5;
@@ -1659,7 +1659,7 @@ button {
   text-align: right;
 }
 .leaderboard-row > strong > small {
-  font-size: 6px;
+  font-size: 0.75rem;
   color: #2a406c;
   font-weight: 400;
   margin-top: 2px;
@@ -1694,7 +1694,7 @@ button {
   letter-spacing: -0.4px;
 }
 .chat-heading > span {
-  font-size: 6px;
+  font-size: 0.75rem;
   letter-spacing: 0.8px;
   display: flex;
   align-items: center;
@@ -1730,7 +1730,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 8px;
+  font-size: 0.75rem;
   font-weight: 550;
 }
 .chat-message > div {
@@ -1744,18 +1744,18 @@ button {
   padding-top: 1px;
 }
 .chat-message-head strong {
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #5976b2;
   font-weight: 600;
 }
 .chat-message-head > time {
-  font-size: 6px;
+  font-size: 0.75rem;
   color: #a0b0d2;
   margin-left: auto;
 }
 .chat-message p {
   color: #778ebe;
-  font-size: 9px;
+  font-size: 0.8125rem;
   line-height: 1.7;
   margin-top: 4px;
   overflow-wrap: anywhere;
@@ -1786,7 +1786,7 @@ button {
   background: transparent;
   flex: 1;
   min-width: 0;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #3f63ac;
   padding: 6px 0;
 }
@@ -1807,7 +1807,7 @@ button {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 6px;
+  font-size: 0.75rem;
   color: #2a406c;
   margin-top: 9px;
   line-height: 1.5;
@@ -1821,13 +1821,13 @@ button {
   color: #abbcdd;
 }
 .empty-chat > strong {
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #2a406c;
   font-weight: 500;
   margin-top: 10px;
 }
 .empty-chat > p {
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
   margin-top: 4px;
 }
@@ -1846,11 +1846,11 @@ button {
   font-weight: 500;
 }
 .empty-state > p {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #859ccb;
 }
 .inline-error {
-  font-size: 10px !important;
+  font-size: 0.875rem !important;
   color: #b45d45 !important;
   margin: 8px 0 !important;
   line-height: 1.6 !important;
@@ -1870,7 +1870,7 @@ table {
   white-space: nowrap;
 }
 thead {
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #2a406c;
   font-weight: 400;
   border-bottom: 1px solid #d4def4;
@@ -1889,19 +1889,19 @@ tbody tr {
 tbody th {
   text-align: left;
   padding: 16px 8px 16px 0;
-  font-size: 11px;
+  font-size: 0.9375rem;
   color: #2a406c;
   font-weight: 500;
 }
 tbody th small {
   display: block;
   margin-top: 5px;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
   font-weight: 400;
 }
 tbody td {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #2a406c;
   padding: 15px 8px;
 }
@@ -1920,7 +1920,7 @@ tfoot th {
 }
 tfoot th small {
   display: block;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
   font-weight: 400;
   margin-top: 5px;
@@ -1943,7 +1943,7 @@ tfoot td {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 10px;
+  font-size: 0.875rem;
   margin-top: 12px;
 }
 .bowling-summary strong {
@@ -1955,7 +1955,7 @@ tfoot td {
   align-items: center;
   gap: 7px;
   color: #2a406c;
-  font-size: 9px;
+  font-size: 0.8125rem;
 }
 .previous-innings {
   border-top: 1px solid #d7e2f8;
@@ -1965,7 +1965,7 @@ tfoot td {
 .previous-innings > div {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 0.875rem;
   padding: 15px 0 0;
   color: #2a406c;
 }
@@ -1975,7 +1975,7 @@ tfoot td {
 }
 .previous-innings small {
   font-weight: 400;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
 }
 .insights-panel {
@@ -1988,7 +1988,7 @@ tfoot td {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
 }
 .chart-legend > span {
@@ -2005,13 +2005,13 @@ tfoot td {
 .run-chart text {
   font-family: inherit;
   fill: #8fa4cf;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .chart-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
   padding: 6px 8px;
 }
@@ -2053,7 +2053,7 @@ tfoot td {
   line-height: 1;
 }
 .boundary-counts span {
-  font-size: 7px;
+  font-size: 0.75rem;
   letter-spacing: 1px;
   color: #2a406c;
   margin-top: 10px;
@@ -2067,7 +2067,7 @@ tfoot td {
 .boundaries-panel > p {
   margin-top: 17px;
   text-align: center;
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #2a406c;
 }
 .bar-chart {
@@ -2085,7 +2085,7 @@ tfoot td {
   max-width: 25px;
 }
 .bar-column > span {
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #2a406c;
   height: 11px;
 }
@@ -2106,7 +2106,7 @@ tfoot td {
   border-radius: 3px;
 }
 .bar-column > small {
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #93a8d3;
 }
 .summary-panel {
@@ -2116,7 +2116,7 @@ tfoot td {
   flex-wrap: wrap;
 }
 .summary-panel .subtle-badge {
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .summary-highlight {
   display: flex;
@@ -2129,11 +2129,11 @@ tfoot td {
   border: 0;
 }
 .summary-highlight > span {
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #2a406c;
 }
 .summary-highlight > p {
-  font-size: 11px;
+  font-size: 0.9375rem;
   line-height: 1.8;
   color: #2a406c;
 }
@@ -2144,7 +2144,7 @@ tfoot td {
   gap: 16px;
   margin-top: 36px;
   padding: 23px 0 28px;
-  font-size: 8px;
+  font-size: 0.75rem;
   color: #2a406c;
 }
 .footer-brand {
@@ -2160,7 +2160,7 @@ tfoot td {
 }
 .footer-right {
   margin-left: auto;
-  font-size: 7px;
+  font-size: 0.75rem;
 }
 .toast {
   position: fixed;
@@ -2178,7 +2178,7 @@ tfoot td {
   border: 1px solid #1d386f;
   border-radius: 9px;
   padding: 14px 15px;
-  font-size: 11px;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 .toast > svg {
@@ -2225,7 +2225,7 @@ tfoot td {
   width: 43px;
 }
 .auth-dialog .section-label {
-  font-size: 7px;
+  font-size: 0.75rem;
   letter-spacing: 1.4px;
   color: #5779bf;
 }
@@ -2237,7 +2237,7 @@ tfoot td {
   font-weight: 750;
 }
 .auth-dialog h2 + p {
-  font-size: 11px;
+  font-size: 0.9375rem;
   line-height: 1.8;
   color: #8098c9;
   margin-top: 10px;
@@ -2254,7 +2254,7 @@ tfoot td {
   background: none;
   border-bottom: 2px solid transparent;
   padding: 9px 0;
-  font-size: 11px;
+  font-size: 0.9375rem;
   color: #7d97cc;
 }
 .auth-tabs > button.selected {
@@ -2264,7 +2264,7 @@ tfoot td {
 }
 .auth-dialog label {
   display: block;
-  font-size: 10px;
+  font-size: 0.875rem;
   color: #5a7abc;
   margin-top: 17px;
   font-weight: 500;
@@ -2277,25 +2277,25 @@ tfoot td {
   border-radius: 6px;
   padding: 12px 11px;
   color: #3b5da2;
-  font-size: 11px;
+  font-size: 0.9375rem;
   margin-top: 7px;
 }
 .auth-dialog input::placeholder {
   color: #9eb1d8;
-  font-size: 10px;
+  font-size: 0.875rem;
 }
 .auth-submit {
   width: 100%;
   margin-top: 22px;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 0.9375rem;
   background: #192e5a;
 }
 .auth-or {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 6px;
+  font-size: 0.75rem;
   letter-spacing: 1px;
   color: #9eb2db;
   margin: 22px 0 16px;
@@ -2310,7 +2310,7 @@ tfoot td {
   width: 100%;
   background: #e8fffa;
   color: #5c7ec5;
-  font-size: 10px;
+  font-size: 0.875rem;
   gap: 8px;
 }
 .demo-button > svg:last-child {
@@ -2320,7 +2320,7 @@ tfoot td {
   background: #d9fef6;
 }
 .demo-disclaimer {
-  font-size: 7px;
+  font-size: 0.75rem;
   color: #99aed8;
   text-align: center;
   margin-top: 10px;
@@ -2473,7 +2473,7 @@ tfoot td {
     gap: 19px;
   }
   .header-match {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .header-separator {
     padding: 0 4px;
@@ -2494,7 +2494,7 @@ tfoot td {
     font-size: 16px;
   }
   .hero-team-name {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .hero-score {
     gap: 12px;
@@ -2522,7 +2522,7 @@ tfoot td {
     font-size: 15px;
   }
   .hero-opponent > span:last-child {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .hero-top {
     padding-left: 22px;
@@ -2531,7 +2531,7 @@ tfoot td {
   .hero-match-note {
     margin-left: 22px;
     margin-right: 22px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .hero-bottom {
     padding-left: 22px;
@@ -2549,20 +2549,20 @@ tfoot td {
   .ball-chip.small {
     height: 22px;
     width: 22px;
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .active-batters {
     max-width: 185px;
   }
   .active-batter {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .hero-bottomline {
     padding-left: 22px;
     padding-right: 22px;
   }
   .hero-bottomline > span:last-child {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .two-up {
     gap: 13px;
@@ -2580,14 +2580,14 @@ tfoot td {
   .ball-empty {
     width: 27px;
     height: 27px;
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .section-label {
-    font-size: 7px;
+    font-size: 0.75rem;
     letter-spacing: 1px;
   }
   .over-number {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .pulse-chart {
     width: 92px;
@@ -2596,13 +2596,13 @@ tfoot td {
     font-size: 27px;
   }
   .pulse-stat > span {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .over-bottom {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .over-bottom > span:last-child {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .commentary-panel {
     padding: 20px 19px 0;
@@ -2614,11 +2614,11 @@ tfoot td {
     gap: 10px;
   }
   .timeline-copy p {
-    font-size: 10px;
+    font-size: 0.875rem;
     max-width: 100%;
   }
   .timeline-copy-heading > strong {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .full-width-link {
     width: calc(100% + 38px);
@@ -2644,10 +2644,10 @@ tfoot td {
     padding-right: 15px;
   }
   .transparency-bar {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .transparency-bar button {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
 }
 @media (max-width: 960px) and (min-width: 761px) {
@@ -2675,20 +2675,20 @@ tfoot td {
     max-width: 155px;
   }
   .hero-match-note {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .hero-rr {
-    font-size: 6px;
+    font-size: 0.75rem;
     gap: 4px;
   }
   .hero-rr strong {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .hero-top .venue {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .hero-bottomline > span:last-child {
-    font-size: 4px;
+    font-size: 0.75rem;
     letter-spacing: 0.5px;
   }
   .two-up {
@@ -2705,7 +2705,7 @@ tfoot td {
   .ball-empty {
     width: 33px;
     height: 33px;
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .momentum-panel {
     display: none;
@@ -2714,7 +2714,7 @@ tfoot td {
     gap: 20px;
   }
   .match-nav > button {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .nav-seq {
     display: none;
@@ -2739,26 +2739,26 @@ tfoot td {
   }
   .timeline-marker .ball-chip {
     height: 29px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .timeline-time strong {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .timeline-time > span {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .timeline-copy-heading > strong {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .event-tag {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .timeline-copy p {
-    font-size: 10px;
+    font-size: 0.875rem;
     line-height: 1.7;
   }
   .timeline-meta {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .transparency-bar {
     gap: 5px;
@@ -2783,7 +2783,7 @@ tfoot td {
     padding: 19px;
   }
   .chart-foot {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .scorecard-panel {
     padding: 19px;
@@ -2808,7 +2808,7 @@ tfoot td {
     font-size: 31px;
   }
   .brand-live {
-    font-size: 9px;
+    font-size: 0.8125rem;
     padding: 4px 5px;
     letter-spacing: 1px;
     margin-left: 7px;
@@ -2821,7 +2821,7 @@ tfoot td {
     gap: 8px;
   }
   .header-signin {
-    font-size: 10px;
+    font-size: 0.875rem;
     padding: 9px 11px;
     min-height: 35px;
     gap: 8px;
@@ -2847,7 +2847,7 @@ tfoot td {
     align-items: flex-end;
   }
   .eyebrow {
-    font-size: 7px;
+    font-size: 0.75rem;
     letter-spacing: 1.5px;
     margin-bottom: 11px;
     gap: 6px;
@@ -2860,7 +2860,7 @@ tfoot td {
     letter-spacing: -1.4px;
   }
   .page-intro p {
-    font-size: 10px;
+    font-size: 0.875rem;
     margin-top: 8px;
   }
   .connection-pill {
@@ -2905,15 +2905,15 @@ tfoot td {
     gap: 8px;
   }
   .match-strip-title > strong {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .live-tag {
-    font-size: 6px;
+    font-size: 0.75rem;
     gap: 4px;
     padding: 4px 5px;
   }
   .strip-description {
-    font-size: 8px;
+    font-size: 0.75rem;
     padding-left: 8px;
   }
   .match-strip-info > span:last-child,
@@ -2921,7 +2921,7 @@ tfoot td {
     display: none;
   }
   .match-strip-info > span:first-child {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .match-strip-info svg {
     width: 11px;
@@ -2929,10 +2929,10 @@ tfoot td {
   }
   .hero-top {
     padding: 20px 23px 0;
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .hero-top .venue {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .hero-score-row {
     padding: 22px 23px 17px;
@@ -2946,7 +2946,7 @@ tfoot td {
     font-size: 17px;
   }
   .hero-team-name {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .score-number {
     font-size: 66px;
@@ -2964,13 +2964,13 @@ tfoot td {
     font-size: 17px;
   }
   .overs-display > span {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .hero-opponent {
     gap: 7px;
   }
   .hero-opponent > span:last-child {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .hero-opponent > .team-mark {
     height: 32px;
@@ -2982,7 +2982,7 @@ tfoot td {
   .hero-match-note {
     margin: 0 23px;
     padding-bottom: 23px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .hero-bottom {
     padding: 18px 23px;
@@ -2991,23 +2991,23 @@ tfoot td {
     max-width: 210px;
   }
   .active-batter {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .hero-recent > span {
     display: block;
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .ball-chip.small {
     height: 24px;
     width: 24px;
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .hero-bottomline {
     padding-left: 23px;
     padding-right: 23px;
   }
   .hero-bottomline > span:last-child {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .two-up {
     grid-template-columns: 1.1fr 1fr;
@@ -3019,7 +3019,7 @@ tfoot td {
     padding: 17px 18px 15px;
   }
   .section-label {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .over-balls {
     gap: 7px;
@@ -3029,13 +3029,13 @@ tfoot td {
   .ball-empty {
     height: 30px;
     width: 30px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .over-bottom {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .over-bottom > span:last-child {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .pulse-chart {
     width: 110px;
@@ -3044,7 +3044,7 @@ tfoot td {
     font-size: 29px;
   }
   .pulse-stat > span {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .commentary-panel {
     padding: 22px 22px 0;
@@ -3053,13 +3053,13 @@ tfoot td {
     font-size: 20px;
   }
   .commentary-title .subtle-badge {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .timeline-copy p {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .timeline-copy-heading > strong {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .full-width-link {
     width: calc(100% + 44px);
@@ -3067,10 +3067,10 @@ tfoot td {
   }
   .transparency-bar {
     padding: 15px 1px 20px;
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .transparency-bar button {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .prediction-card {
     padding: 20px;
@@ -3085,10 +3085,10 @@ tfoot td {
     font-size: 16px;
   }
   .prediction-heading .section-label {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .points-badge {
-    font-size: 5px;
+    font-size: 0.75rem;
     padding: 4px;
   }
   .prediction-icon {
@@ -3109,7 +3109,7 @@ tfoot td {
     font-size: 13px;
   }
   .ask-heading > div > span {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .ask-icon {
     width: 30px;
@@ -3120,19 +3120,19 @@ tfoot td {
     height: 17px;
   }
   .ask-description {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .question-suggestions > button {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .grounding-note {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .leaderboard-panel {
     padding: 17px 15px 5px;
   }
   .leaderboard-panel .section-label {
-    font-size: 6px;
+    font-size: 0.75rem;
     letter-spacing: 0.7px;
   }
   .leaderboard-panel .label-with-icon {
@@ -3143,7 +3143,7 @@ tfoot td {
     height: 13px;
   }
   .leaderboard-panel .subtle-badge {
-    font-size: 5px;
+    font-size: 0.75rem;
     padding: 4px;
   }
   .leaderboard-empty {
@@ -3160,30 +3160,30 @@ tfoot td {
     font-size: 16px;
   }
   .chat-heading > span {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .chat-avatar {
     width: 27px;
     height: 27px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .chat-message {
     gap: 10px;
   }
   .chat-message-head strong {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .chat-message-head > time {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .chat-message p {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .chat-input {
     padding-left: 11px;
   }
   .chat-input input {
-    font-size: 11px;
+    font-size: 0.9375rem;
     padding: 9px 0;
   }
   .chat-input button {
@@ -3191,23 +3191,23 @@ tfoot td {
     width: 31px;
   }
   .chat-footnote {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .empty-chat > strong {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .empty-chat > p {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .site-footer {
     margin-top: 28px;
     flex-wrap: wrap;
     gap: 8px 14px;
-    font-size: 8px;
+    font-size: 0.75rem;
     padding: 22px 0;
   }
   .footer-right {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .scorecard-panel {
     padding: 22px;
@@ -3225,10 +3225,10 @@ tfoot td {
     font-size: 20px;
   }
   .loading-match p {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .notice {
-    font-size: 10px;
+    font-size: 0.875rem;
     line-height: 1.7;
   }
   .auth-dialog-content {
@@ -3246,7 +3246,7 @@ tfoot td {
     font-size: 22px;
   }
   .brand-live {
-    font-size: 8px;
+    font-size: 0.75rem;
     padding: 4px;
   }
   .header-actions {
@@ -3254,7 +3254,7 @@ tfoot td {
   }
   .header-signin {
     padding: 9px 10px;
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .header-signin > svg {
     display: none;
@@ -3270,11 +3270,11 @@ tfoot td {
     letter-spacing: -1.25px;
   }
   .page-intro .eyebrow {
-    font-size: 6px;
+    font-size: 0.75rem;
     letter-spacing: 1.35px;
   }
   .page-intro p {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .page-intro {
     margin-bottom: 24px;
@@ -3284,14 +3284,14 @@ tfoot td {
     height: 15px;
   }
   .match-strip-title > strong {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .strip-description {
-    font-size: 7px;
+    font-size: 0.75rem;
     padding-left: 7px;
   }
   .match-strip-info > span:first-child {
-    font-size: 7px;
+    font-size: 0.75rem;
     gap: 4px;
   }
   .match-strip-info svg {
@@ -3303,11 +3303,11 @@ tfoot td {
   }
   .hero-top {
     padding: 17px 18px 0;
-    font-size: 6px;
+    font-size: 0.75rem;
     letter-spacing: 0.7px;
   }
   .hero-top .venue {
-    font-size: 6px;
+    font-size: 0.75rem;
     letter-spacing: 0;
   }
   .hero-score-row {
@@ -3323,7 +3323,7 @@ tfoot td {
     letter-spacing: 0.8px;
   }
   .hero-team-name {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .hero-score {
     gap: 10px;
@@ -3344,7 +3344,7 @@ tfoot td {
     font-size: 14px;
   }
   .overs-display > span {
-    font-size: 7px;
+    font-size: 0.75rem;
     margin-top: 3px;
   }
   .hero-opponent {
@@ -3355,17 +3355,17 @@ tfoot td {
   }
   .hero-match-note {
     margin: 0 18px;
-    font-size: 9px;
+    font-size: 0.8125rem;
     padding-bottom: 19px;
     gap: 5px;
     flex-wrap: wrap;
   }
   .hero-rr {
-    font-size: 6px;
+    font-size: 0.75rem;
     gap: 4px;
   }
   .hero-rr strong {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .rr-divider {
     margin: 0 1px;
@@ -3380,13 +3380,13 @@ tfoot td {
   }
   .active-batter {
     gap: 6px;
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .active-batter > strong {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .active-batter small {
-    font-size: 8px;
+    font-size: 0.75rem;
     margin-left: 4px;
   }
   .hero-recent > span {
@@ -3398,20 +3398,20 @@ tfoot td {
   .ball-chip.small {
     width: 21px;
     height: 21px;
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .hero-bottomline {
     padding: 10px 18px;
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .hero-bottomline > span:first-child {
     gap: 4px;
   }
   .bowler-overs {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .hero-bottomline > span:last-child {
-    font-size: 4px;
+    font-size: 0.75rem;
     letter-spacing: 0.6px;
     gap: 4px;
   }
@@ -3424,10 +3424,10 @@ tfoot td {
     margin-bottom: 17px;
   }
   .match-nav > button {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .nav-new {
-    font-size: 5px;
+    font-size: 0.75rem;
     padding: 3px;
   }
   .nav-seq {
@@ -3443,11 +3443,11 @@ tfoot td {
     padding: 14px 12px 13px;
   }
   .section-label {
-    font-size: 6px;
+    font-size: 0.75rem;
     letter-spacing: 0.9px;
   }
   .over-number {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .over-balls {
     gap: 4px;
@@ -3459,16 +3459,16 @@ tfoot td {
   .ball-empty {
     width: 23px;
     height: 23px;
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .over-balls {
     flex-wrap: wrap;
   }
   .over-bottom {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .over-bottom > span:last-child {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .momentum-panel .panel-heading > svg {
     width: 12px;
@@ -3486,7 +3486,7 @@ tfoot td {
     font-size: 25px;
   }
   .pulse-stat > span {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .commentary-panel {
     padding: 19px 16px 0;
@@ -3500,7 +3500,7 @@ tfoot td {
     margin-top: 5px;
   }
   .commentary-title .subtle-badge {
-    font-size: 5px;
+    font-size: 0.75rem;
     padding: 5px;
   }
   .commentary-title .subtle-badge > svg {
@@ -3516,10 +3516,10 @@ tfoot td {
     padding-top: 7px;
   }
   .timeline-time strong {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .timeline-time > span {
-    font-size: 6px;
+    font-size: 0.75rem;
     margin-top: 5px;
   }
   .timeline-marker {
@@ -3528,7 +3528,7 @@ tfoot td {
   .timeline-marker .ball-chip {
     width: 29px;
     height: 29px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .timeline-copy {
     padding-top: 3px;
@@ -3538,34 +3538,34 @@ tfoot td {
     gap: 5px;
   }
   .timeline-copy-heading > strong {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .event-tag {
-    font-size: 5px;
+    font-size: 0.75rem;
     padding: 3px;
   }
   .just-in {
-    font-size: 5px;
+    font-size: 0.75rem;
     letter-spacing: 0.5px;
   }
   .timeline-copy p {
-    font-size: 10px;
+    font-size: 0.875rem;
     line-height: 1.8;
     margin-top: 7px;
   }
   .timeline-meta {
-    font-size: 6px;
+    font-size: 0.75rem;
     gap: 5px;
     margin-top: 6px;
   }
   .full-width-link {
     width: calc(100% + 32px);
     margin-left: -16px;
-    font-size: 8px;
+    font-size: 0.75rem;
     padding: 14px;
   }
   .transparency-bar {
-    font-size: 6px;
+    font-size: 0.75rem;
     gap: 5px;
     padding-bottom: 18px;
   }
@@ -3574,7 +3574,7 @@ tfoot td {
     height: 12px;
   }
   .transparency-bar button {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .sidebar {
     display: flex;
@@ -3588,7 +3588,7 @@ tfoot td {
     padding: 21px 22px 17px;
   }
   .prediction-heading .section-label {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .prediction-icon {
     height: 22px;
@@ -3599,7 +3599,7 @@ tfoot td {
     width: 17px;
   }
   .points-badge {
-    font-size: 6px;
+    font-size: 0.75rem;
     padding: 5px 6px;
   }
   .prediction-card h2 {
@@ -3611,7 +3611,7 @@ tfoot td {
     display: none;
   }
   .prediction-card > p {
-    font-size: 11px;
+    font-size: 0.9375rem;
     margin-top: 11px;
   }
   .prediction-options {
@@ -3626,21 +3626,21 @@ tfoot td {
     font-size: 20px;
   }
   .prediction-options > button > span {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .prediction-submit {
-    font-size: 11px;
+    font-size: 0.9375rem;
     min-height: 41px;
     margin-top: 12px;
     padding-left: 15px;
     padding-right: 15px;
   }
   .prediction-footnote {
-    font-size: 8px;
+    font-size: 0.75rem;
     margin-top: 12px;
   }
   .prediction-rules {
-    font-size: 8px;
+    font-size: 0.75rem;
     margin-top: 13px;
     padding-top: 10px;
   }
@@ -3654,7 +3654,7 @@ tfoot td {
     font-size: 16px;
   }
   .ask-heading > div > span {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .ask-icon {
     height: 36px;
@@ -3665,7 +3665,7 @@ tfoot td {
     height: 20px;
   }
   .ask-description {
-    font-size: 11px;
+    font-size: 0.9375rem;
     margin-top: 19px;
     margin-bottom: 12px;
   }
@@ -3673,7 +3673,7 @@ tfoot td {
     gap: 8px;
   }
   .question-suggestions > button {
-    font-size: 10px;
+    font-size: 0.875rem;
     padding: 11px 12px;
   }
   .ask-input {
@@ -3682,36 +3682,36 @@ tfoot td {
     padding-left: 12px;
   }
   .ask-input input {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .ask-input button {
     width: 31px;
     height: 31px;
   }
   .grounding-note {
-    font-size: 8px;
+    font-size: 0.75rem;
     margin-top: 10px;
   }
   .ask-answer {
     padding: 13px 14px;
   }
   .asked-question {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .ask-answer > p {
     font-size: 12px;
   }
   .ask-answer details {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .ask-answer ul {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .leaderboard-panel {
     padding: 20px 21px 6px;
   }
   .leaderboard-panel .section-label {
-    font-size: 8px;
+    font-size: 0.75rem;
     letter-spacing: 1px;
   }
   .leaderboard-panel .label-with-icon > svg {
@@ -3719,7 +3719,7 @@ tfoot td {
     height: 16px;
   }
   .leaderboard-panel .subtle-badge {
-    font-size: 7px;
+    font-size: 0.75rem;
     padding: 5px 7px;
   }
   .leaderboard-empty {
@@ -3729,7 +3729,7 @@ tfoot td {
     font-size: 12px;
   }
   .leaderboard-empty > p {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .leaderboard-row {
     padding: 13px 0;
@@ -3738,49 +3738,49 @@ tfoot td {
   .leader-avatar {
     height: 30px;
     width: 30px;
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .rank {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .leader-name {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .leader-name > small {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .leaderboard-row > strong {
     font-size: 15px;
   }
   .leaderboard-row > strong > small {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .chat-panel {
     padding: 21px;
   }
   .chat-heading > span {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .chat-messages {
     min-height: 150px;
     margin-top: 21px;
   }
   .chat-message p {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .chat-input input {
-    font-size: 10px;
+    font-size: 0.875rem;
     padding: 9px 0;
   }
   .chat-footnote {
-    font-size: 7px;
+    font-size: 0.75rem;
     margin-top: 10px;
   }
   .site-footer {
     gap: 7px 12px;
     margin-top: 29px;
     padding-top: 21px;
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .footer-brand {
     font-size: 12px;
@@ -3788,7 +3788,7 @@ tfoot td {
   .footer-right {
     margin-left: 0;
     flex-basis: 100%;
-    font-size: 6px;
+    font-size: 0.75rem;
     margin-top: 4px;
   }
   .auth-dialog-content {
@@ -3798,13 +3798,13 @@ tfoot td {
     font-size: 23px;
   }
   .auth-dialog h2 + p {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .auth-dialog .section-label {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .auth-dialog label {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .auth-dialog label input {
     font-size: 12px;
@@ -3814,18 +3814,18 @@ tfoot td {
     font-size: 12px;
   }
   .auth-submit {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .demo-button {
-    font-size: 9px;
+    font-size: 0.8125rem;
     padding-left: 12px;
     padding-right: 12px;
   }
   .demo-disclaimer {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .toast {
-    font-size: 10px;
+    font-size: 0.875rem;
     width: calc(100% - 34px);
     bottom: 16px;
   }
@@ -3834,7 +3834,7 @@ tfoot td {
     text-align: center;
   }
   .loading-match p {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .scorecard-panel {
     padding: 19px 16px;
@@ -3843,15 +3843,15 @@ tfoot td {
     margin-bottom: 17px;
   }
   .table-scroll th {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .table-scroll td {
-    font-size: 9px;
+    font-size: 0.8125rem;
     padding-left: 7px;
     padding-right: 7px;
   }
   tbody th small {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .table-scroll tfoot td {
     font-size: 22px;
@@ -3859,22 +3859,22 @@ tfoot td {
   .bowling-summary > div {
     flex-direction: column;
     gap: 8px;
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .bowling-summary > div > span {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .previous-innings > div {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .insights-panel {
     padding: 19px 16px 12px;
   }
   .chart-legend {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .chart-foot {
-    font-size: 6px;
+    font-size: 0.75rem;
     padding-left: 4px;
     padding-right: 4px;
   }
@@ -3889,10 +3889,10 @@ tfoot td {
     font-size: 31px;
   }
   .boundary-counts > div > span {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .boundaries-panel > p {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .bar-chart {
     gap: 7px;
@@ -3908,13 +3908,13 @@ tfoot td {
     padding: 19px 16px;
   }
   .summary-panel .subtle-badge {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .summary-highlight > p {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .summary-highlight > span {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .summary-panel .label-with-icon > svg {
     width: 13px;
@@ -3939,11 +3939,11 @@ tfoot td {
     font-size: 28px;
   }
   .brand-live {
-    font-size: 7px;
+    font-size: 0.75rem;
     margin-left: 5px;
   }
   .header-signin {
-    font-size: 8px;
+    font-size: 0.75rem;
     padding: 8px;
   }
   .page-intro h1 {
@@ -3951,7 +3951,7 @@ tfoot td {
     letter-spacing: -1px;
   }
   .page-intro .eyebrow {
-    font-size: 5px;
+    font-size: 0.75rem;
     letter-spacing: 1.1px;
   }
   .hero-top {
@@ -3959,7 +3959,7 @@ tfoot td {
     padding-right: 15px;
   }
   .hero-top .venue {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .hero-score-row {
     padding-left: 15px;
@@ -3967,7 +3967,7 @@ tfoot td {
     gap: 13px;
   }
   .hero-team-name {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .hero-score {
     gap: 8px;
@@ -3985,12 +3985,12 @@ tfoot td {
     font-size: 12px;
   }
   .overs-display > span {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .hero-match-note {
     margin-left: 15px;
     margin-right: 15px;
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .hero-bottom {
     padding-left: 15px;
@@ -3998,7 +3998,7 @@ tfoot td {
     gap: 12px;
   }
   .active-batter {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .active-batters {
     max-width: 145px;
@@ -4006,7 +4006,7 @@ tfoot td {
   .ball-chip.small {
     width: 18px;
     height: 18px;
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .hero-recent > div {
     gap: 3px;
@@ -4014,10 +4014,10 @@ tfoot td {
   .hero-bottomline {
     padding-left: 15px;
     padding-right: 15px;
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .hero-bottomline > span:last-child {
-    font-size: 3px;
+    font-size: 0.75rem;
     letter-spacing: 0.5px;
   }
   .two-up {
@@ -4034,53 +4034,53 @@ tfoot td {
   .ball-empty {
     width: 21px;
     height: 21px;
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .pulse-chart {
     width: 74px;
   }
   .section-label {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .over-bottom {
-    font-size: 6px;
+    font-size: 0.75rem;
   }
   .over-bottom > span:last-child {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .match-nav {
     gap: 22px;
   }
   .match-nav > button {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .nav-new {
     display: none;
   }
   .commentary-title .subtle-badge {
-    font-size: 4px;
+    font-size: 0.75rem;
     padding: 4px;
   }
   .timeline-item {
     gap: 8px;
   }
   .timeline-copy-heading > strong {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .just-in {
     display: none;
   }
   .timeline-copy p {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .timeline-time {
     width: 23px;
   }
   .transparency-bar {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .transparency-bar button {
-    font-size: 5px;
+    font-size: 0.75rem;
   }
   .prediction-card h2 {
     font-size: 25px;
@@ -4113,7 +4113,7 @@ tfoot td {
     position: absolute;
     bottom: 0;
     right: 0;
-    font-size: 8px;
+    font-size: 0.75rem;
     gap: 5px;
     padding: 5px 7px;
     background: #e0e7f6;
@@ -4138,10 +4138,10 @@ tfoot td {
 @media (max-width: 370px) {
   .page-intro p {
     padding-right: 112px;
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .connection-pill {
-    font-size: 7px;
+    font-size: 0.75rem;
     padding: 5px 6px;
     gap: 4px;
   }
@@ -4189,7 +4189,7 @@ tfoot td {
     min-height: 43px;
     border-radius: 7px;
     color: #bacaec;
-    font-size: 9px;
+    font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.2px;
   }

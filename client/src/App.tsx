@@ -602,7 +602,7 @@ function OverCard({ balls }: { balls: Ball[] }) {
   return (
     <section className="panel over-panel">
       <div className="panel-heading">
-        <SectionLabel>THE CURRENT OVER</SectionLabel>
+        <SectionLabel>Current over</SectionLabel>
         <span className="over-number">{last ? `OVER ${last.over + 1}` : 'OVER 1'}</span>
       </div>
       <div className="over-balls">
@@ -637,13 +637,13 @@ function MomentumCard({ match, balls }: { match: Match; balls: Ball[] }) {
   return (
     <section className="panel momentum-panel">
       <div className="panel-heading">
-        <SectionLabel>INNINGS PULSE</SectionLabel>
+        <SectionLabel>Innings pulse</SectionLabel>
         <Activity size={16} />
       </div>
       <div className="pulse-content">
         <div className="pulse-stat">
           <strong>{boundaries}</strong>
-          <span>boundaries</span>
+          <span>{boundaries === 1 ? 'boundary' : 'boundaries'}</span>
         </div>
         <svg
           className="pulse-chart"
@@ -683,7 +683,9 @@ function MomentumCard({ match, balls }: { match: Match; balls: Ball[] }) {
         </svg>
       </div>
       <div className="over-bottom">
-        <span>{dots} dot balls</span>
+        <span>
+          {dots} dot ball{dots === 1 ? '' : 's'}
+        </span>
         <span>
           <strong>{percentage}%</strong> boundary runs
         </span>
@@ -709,7 +711,6 @@ function Commentary({
     <section className="panel commentary-panel">
       <div className="commentary-title">
         <div>
-          <SectionLabel>THE MATCH, UNFOLDING</SectionLabel>
           <h2>
             Ball by ball
             <span className="live-title-dot" />
@@ -865,13 +866,9 @@ function Predictions({
         <span className="prediction-icon">
           <Zap size={17} fill="currentColor" />
         </span>
-        <SectionLabel>MAKE YOUR CALL</SectionLabel>
+        <h2>Predictions</h2>
         <span className="points-badge">+10 PTS</span>
       </div>
-      <h2>
-        Know what’s <br />
-        coming next?
-      </h2>
       <p>
         Predict the runs in over <strong>{over}</strong>
         {window && window.innings !== match.state.innings ? ` · innings ${window.innings}` : ''}.
@@ -1019,7 +1016,6 @@ function AskMatch({
       </div>
       {!answer && !busy && (
         <>
-          <p className="ask-description">The scorebook knows. Just ask.</p>
           <div className="question-suggestions">
             {['Who is the top scorer?', 'How many boundaries?'].map((text) => (
               <button key={text} onClick={() => void ask(text)} disabled={disabled}>
@@ -1066,7 +1062,7 @@ function AskMatch({
         </label>
         <input
           id="match-question"
-          placeholder={listening ? 'Listening…' : 'Ask anything about this match…'}
+          placeholder={listening ? 'Listening…' : 'Ask a question…'}
           value={question}
           onChange={(event) => setQuestion(event.target.value)}
           maxLength={500}
@@ -1110,9 +1106,8 @@ function Leaderboard({ entries, userId }: { entries: LeaderboardEntry[]; userId?
       <div className="panel-heading">
         <div className="label-with-icon">
           <Trophy size={16} />
-          <SectionLabel>THE CRICKET MINDS</SectionLabel>
+          <h2>Leaderboard</h2>
         </div>
-        <span className="subtle-badge">Leaderboard</span>
       </div>
       {!entries.length ? (
         <div className="leaderboard-empty">
@@ -1196,11 +1191,8 @@ function FanChat({
       <div className="chat-heading">
         <div>
           <MessageCircle size={17} />
-          <h2>The stands</h2>
+          <h2>Fan chat</h2>
         </div>
-        <span>
-          <span className="live-dot" /> FAN CHAT
-        </span>
       </div>
       <div
         className="chat-messages"

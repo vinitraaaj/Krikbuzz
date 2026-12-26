@@ -267,7 +267,7 @@
     display: flex;
   }
   .hero-score-row .hero-opponent > span:last-child {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .hero-team-short {
     font-size: 14px;
@@ -481,7 +481,7 @@
 .hero-recent > span,
 .overs-display > span,
 .active-batter small {
-  font-size: 11px;
+  font-size: 0.9375rem;
 }
 .active-batter,
 .hero-match-note,
@@ -529,7 +529,7 @@
   .hero-rr,
   .hero-recent > span,
   .overs-display > span {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .hero-bottomline > span:last-child {
     letter-spacing: 0;
@@ -537,7 +537,7 @@
   .active-batter,
   .hero-match-note,
   .hero-rr strong {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .hero-top .venue,
   .hero-rr {
@@ -582,13 +582,13 @@
     font-size: clamp(36px, 13cqw, 51px);
   }
   .hero-top .venue {
-    font-size: 8px;
+    font-size: 0.75rem;
   }
   .hero-bottomline > span:last-child {
-    font-size: 7px;
+    font-size: 0.75rem;
   }
   .active-batter small {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .hero-rr {
     gap: 3px;
@@ -605,10 +605,10 @@
   .match-strip-info > span,
   .connection-pill,
   .strip-description {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .header-signin {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
 }
 @media (max-width: 480px) {
@@ -626,7 +626,7 @@
   .section-label,
   .over-number,
   .nav-new {
-    font-size: 9px;
+    font-size: 0.8125rem;
     letter-spacing: 0.5px;
   }
   .over-bottom,
@@ -635,19 +635,19 @@
   .pulse-bottom,
   .pulse-bottom > span:last-child,
   .timeline-meta {
-    font-size: 10px;
+    font-size: 0.875rem;
   }
   .over-balls .ball-chip,
   .ball-empty {
     width: 28px;
     height: 28px;
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .over-balls {
     gap: 6px;
   }
   .ball-chip.small {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .timeline-copy-heading {
     font-size: 12px;
