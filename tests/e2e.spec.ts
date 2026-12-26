@@ -152,7 +152,7 @@ test('simulated recognition fills a question and allows keyboard submission', as
   await expect(page.locator('.ask-answer')).toContainText(/top scorer|No deliveries/);
 });
 
-test('crests load and only new boundaries trigger motion', async ({ page }) => {
+test('crests load and only new boundaries and wickets trigger motion', async ({ page }) => {
   const { balls } = await (await page.request.get('/api/matches/demo/stats')).json();
   const sample = balls.at(-1);
   let send!: (message: object) => void;
@@ -177,16 +177,34 @@ test('crests load and only new boundaries trigger motion', async ({ page }) => {
       seq: ++seq,
       ball: { ...sample, seq, batRuns: runs, runs, kind: runs === 4 ? 'four' : 'six' },
     });
+  const wicket = () =>
+    send({
+      type: 'ball',
+      seq: ++seq,
+      ball: { ...sample, seq, wicket: true, batRuns: 0, runs: 0, kind: 'wicket' },
+    });
   hit(4);
+  wicket();
   send({ type: 'replay_complete', seq });
   await expect(page.getByText('Live connection', { exact: true })).toBeVisible();
-  await expect(page.locator('.boundary')).toHaveCount(0);
+  await expect(page.locator('.boundary, .bowled')).toHaveCount(0);
   for (const runs of [4, 6]) {
     hit(runs);
     await expect(page.locator('.hit-' + runs)).toBeVisible();
     await expect(page.locator('.boundary span')).toHaveText(runs === 4 ? 'FOUR!' : 'SIX!');
   }
+  wicket();
+  const scene = page.locator('.bowled');
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('text')).toHaveText('WICKET!');
+  await expect(scene.locator('.bail')).toHaveCount(2);
+  await expect(scene.locator('.middle-stump')).toHaveCSS('animation-name', 'stump-out');
+  await expect(scene.locator('.bowled-ball')).toHaveCSS('animation-name', 'bowl-in');
+  await expect
+    .poll(() => scene.locator('.middle-stump').evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe('none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(scene).toBeHidden();
   hit(4);
   await expect(page.locator('.hit-4')).toHaveCount(1);
   await expect(page.locator('.hit-4')).toBeHidden();
