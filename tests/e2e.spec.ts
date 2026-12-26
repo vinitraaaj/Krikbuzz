@@ -155,6 +155,8 @@ test('simulated recognition fills a question and allows keyboard submission', as
 test('crests load and only new boundaries and wickets trigger motion', async ({ page }) => {
   const { balls } = await (await page.request.get('/api/matches/demo/stats')).json();
   const sample = balls.at(-1);
+  sample.state.status = 'live';
+  sample.state.batters.find((b: { id: string }) => b.id === sample.batterId).runs = 12;
   let send!: (message: object) => void;
   let seq = 0;
   await page.routeWebSocket('**/ws**', (socket) => {
@@ -239,4 +241,87 @@ test('score markers stay round on wrapped commentary and the bat logo loads', as
     );
     expect(issues).toEqual([]);
   }
+});
+
+test('live milestones and winners respect strike rotation, replay, ties and reduced motion', async ({
+  page,
+}, info) => {
+  const { balls } = await (await page.request.get('/api/matches/demo/stats')).json();
+  const ball = balls.at(-1);
+  let send!: (message: object) => void;
+  let seq = 0;
+  await page.routeWebSocket('**/ws**', (socket) => {
+    seq = Number(new URL(socket.url()).searchParams.get('since'));
+    send = (msg) => socket.send(JSON.stringify(msg));
+  });
+  await page.goto('/');
+  await expect.poll(() => typeof send).toBe('function');
+  const deliver = (runs: number, batRuns: number, final?: number) => {
+    const state = {
+      ...ball.state,
+      batters: ball.state.batters.map((b: { id: string }) =>
+        b.id === ball.batterId ? { ...b, runs } : b,
+      ),
+      strikerId: ball.state.batters.find((b: { id: string }) => b.id !== ball.batterId).id,
+      status: final === undefined ? 'live' : 'complete',
+      battingTeamId: 'aus',
+      runs: final ?? runs,
+      completedInnings: [{ ...ball.state, teamId: 'ind', runs: 110, innings: 1 }],
+      result:
+        final === undefined
+          ? null
+          : final === 110
+            ? 'Match tied'
+            : final > 110
+              ? 'Australia won by 6 wickets'
+              : 'India won by 2 runs',
+    };
+    send({
+      type: 'ball',
+      seq: ++seq,
+      ball: {
+        ...ball,
+        seq,
+        batRuns,
+        runs: batRuns,
+        kind: batRuns === 4 ? 'four' : batRuns === 6 ? 'six' : 'run',
+        wicket: false,
+        state,
+      },
+    });
+  };
+  const check = async (name: string) => {
+    const el = page.locator('.honour.' + name);
+    await expect(el).toBeVisible();
+    if (process.env.CAPTURE_MOMENTS) {
+      await page.waitForTimeout(900);
+      await page
+        .locator('.score-hero')
+        .screenshot({ path: '../../work/' + info.project.name + '-' + name + '.png' });
+    }
+  };
+  deliver(50, 1);
+  send({ type: 'replay_complete', seq });
+  await expect(page.getByText('Live connection', { exact: true })).toBeVisible();
+  await expect(page.locator('.honour')).toHaveCount(0);
+  deliver(52, 4);
+  await check('fifty');
+  await expect(page.locator('.honour')).toContainText(ball.batterName + ' · 52');
+  await expect(page.locator('.boundary')).toHaveCount(0);
+  deliver(53, 1);
+  await expect(page.locator('.honour')).toHaveCount(0);
+  deliver(100, 1);
+  await check('century');
+  deliver(53, 1, 108);
+  await check('victory');
+  await expect(page.locator('.victory b')).toHaveText('India win!');
+  await expect(page.locator('.victory i')).toHaveCount(42);
+  deliver(54, 1, 110);
+  await expect(page.locator('.honour')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  deliver(103, 6, 111);
+  await expect(page.locator('.victory b')).toHaveText('Australia win!');
+  await expect(page.locator('.victory small')).toContainText(ball.batterName + ' · 103');
+  await expect(page.locator('.victory')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.victory i').first()).toBeHidden();
 });
