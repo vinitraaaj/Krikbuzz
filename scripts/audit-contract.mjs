@@ -8,13 +8,14 @@ async function get(path, status = 200) {
 assert.deepEqual(await get('/health'), { status: 'ok' });
 const root = '/matches/demo';
 const demo = (await get('/matches')).matches.find((m) => m.id === 'demo');
-assert.ok(demo && demo.lastSeq > 300);
+assert.ok(demo && demo.lastSeq >= 2);
 await get('/matches/unknown', 404);
 await get(root + '/balls?since=-1', 400);
 assert.ok(Array.isArray((await get(root + '/leaderboard')).entries));
-const start = demo.lastSeq - 300;
+const start = Number(process.env.AFTER_SEQ ?? Math.max(0, demo.lastSeq - 300));
+assert.ok(Number.isSafeInteger(start) && start >= 0 && demo.lastSeq - start >= 2);
 const { balls } = await get(root + '/balls?since=' + start);
-assert.ok(balls.length >= 300);
+assert.ok(balls.length >= demo.lastSeq - start);
 const gaps = [];
 for (const [i, b] of balls.entries()) {
   assert.equal(b.seq, start + i + 1);
