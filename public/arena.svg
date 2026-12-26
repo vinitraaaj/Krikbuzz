@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" preserveAspectRatio="none">
+<defs>
+ <pattern id="seats" width="37" height="12" patternUnits="userSpaceOnUse"><path stroke="#6197ff" stroke-width="2" stroke-dasharray="2 3 1 4 3 6" d="M0 1h37M-5 7h42"/><path stroke="#caf7ff" stroke-width="2" stroke-dasharray="3 19 2 13" d="M9 4h28M-3 10h40"/></pattern>
+ <pattern id="lights" width="7" height="6" patternUnits="userSpaceOnUse"><circle fill="white" cx="3" cy="3" r="2.4"/></pattern>
+ <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#b5faff" stop-opacity=".35"/><stop offset="1" stop-color="#5890ff" stop-opacity="0"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e6fcff"/><stop offset="1" stop-color="#65c7ff" stop-opacity="0"/></radialGradient>
+ <g id="tower"><path stroke="#062965" stroke-width="7" d="M0 12v142"/><path fill="url(#beam)" d="M-42 3L-350 178H57L42 3Z"/><ellipse rx="112" ry="54" fill="url(#glow)" opacity=".68"/><rect x="-42" y="-12" width="84" height="24" fill="url(#lights)" transform="rotate(8)"/></g>
+</defs>
+<use href="#tower" transform="translate(549 94) scale(.65)"/><use href="#tower" transform="translate(760 51)"/><use href="#tower" transform="translate(953 12) scale(1.3)"/>
+<path fill="#092463" d="M0 137Q590 263 960 75V250H0Z"/>
+<path fill="url(#seats)" d="M0 146Q590 270 960 88V250H0Z"/>
+<path fill="none" stroke="#3d93ff" stroke-width="4" d="M0 137Q590 263 960 75M0 168Q590 286 960 128"/>
+<path fill="#071b45" d="M0 180Q590 317 960 181V250H0Z"/>
+</svg>

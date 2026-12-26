@@ -13,3 +13,4 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     void navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
+import './arena.css';

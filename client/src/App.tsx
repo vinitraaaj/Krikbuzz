@@ -80,9 +80,11 @@ function BallChip({ ball, small = false }: { ball: Ball; small?: boolean }) {
 }
 function TeamMark({ id, small = false }: { id: string; small?: boolean }) {
   return (
-    <span aria-hidden="true" className={`team-mark ${id} ${small ? 'small' : ''}`}>
-      <span>{id === 'ind' ? 'I' : 'A'}</span>
-    </span>
+    <img
+      alt=""
+      className={`crest ${id} ${small ? 'small' : ''}`}
+      src={id === 'ind' ? '/india.svg' : '/australia.svg'}
+    />
   );
 }
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -194,8 +196,8 @@ export default function App() {
             </span>
           </a>
           <div className="header-match">
-            <span className="live-dot" /> THE MATCH IS ON{' '}
-            <span className="header-separator">/</span> <span>IND vs AUS</span>
+            <span className="live-dot" /> MATCH CENTRE <span className="header-separator">/</span>{' '}
+            <span>IND vs AUS</span>
           </div>
           <div className="header-actions">
             <button
@@ -238,12 +240,11 @@ export default function App() {
           <div>
             <div className="eyebrow">
               <span className="eyebrow-line" />
-              THE BEST SEAT IS RIGHT HERE
+              MATCH CENTRE
             </div>
             <h1>
-              Cricket, in the moment<span>.</span>
+              India <span>vs</span> Australia
             </h1>
-            <p>Every ball. Every possibility. All of us.</p>
           </div>
           <div
             className={`connection-pill ${live.connection}`}
@@ -284,7 +285,7 @@ export default function App() {
                   <span />
                   LIVE
                 </span>
-                <strong>India vs Australia</strong>
+                <strong>Wankhede Stadium</strong>
                 <span className="strip-description">{match.format || '5-over exhibition'}</span>
               </div>
               <div className="match-strip-info">
@@ -301,7 +302,12 @@ export default function App() {
             </div>
             <div className="content-grid">
               <div className="main-column">
-                <ScoreHero match={match} balls={currentBalls} connection={live.connection} />
+                <ScoreHero
+                  event={live.lastEvent}
+                  match={match}
+                  balls={currentBalls}
+                  connection={live.connection}
+                />
                 <nav className="match-nav" aria-label="Match view">
                   {(['Live', 'Commentary', 'Scorecard', 'Insights'] as Tab[]).map((item) => (
                     <button
@@ -456,10 +462,12 @@ function LoadingMatch({ retry, error }: { retry: () => void; error: boolean }) {
 }
 
 function ScoreHero({
+  event,
   match,
   balls,
   connection,
 }: {
+  event: Ball | null;
   match: Match;
   balls: Ball[];
   connection: Connection;
@@ -475,6 +483,20 @@ function ScoreHero({
   const required = state.target ? Math.max(0, state.target - state.runs) : null;
   return (
     <section id="match-top" className="score-hero" aria-label="Live scoreboard">
+      {connection === 'live' &&
+        event?.seq === match.lastSeq &&
+        (event.batRuns === 4 || event.batRuns === 6) && (
+          <div aria-hidden="true" key={event.seq} className={`boundary hit-${event.batRuns}`}>
+            <span>
+              {event.batRuns === 4 ? 'FOUR' : 'SIX'}
+              <b>!</b>
+            </span>
+            <i />
+            {Array.from({ length: 16 }, (_, i) => (
+              <em key={i} style={{ transform: 'rotate(' + i * 22.5 + 'deg)' }} />
+            ))}
+          </div>
+        )}
       <div className="hero-top">
         <span>
           <span className="hero-live-dot" />
@@ -642,8 +664,8 @@ function MomentumCard({ match, balls }: { match: Match; balls: Ball[] }) {
         >
           <defs>
             <linearGradient id="pulseFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#a9d136" stopOpacity=".4" />
-              <stop offset="100%" stopColor="#a9d136" stopOpacity="0" />
+              <stop offset="0%" stopColor="#255aff" stopOpacity=".4" />
+              <stop offset="100%" stopColor="#255aff" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path
@@ -665,7 +687,7 @@ function MomentumCard({ match, balls }: { match: Match; balls: Ball[] }) {
               )
               .join(' ')}
             fill="none"
-            stroke="#8ea82f"
+            stroke="#255aff"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
@@ -1407,8 +1429,8 @@ function Insights({
         >
           <defs>
             <linearGradient id="runsArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#b4d64d" stopOpacity=".35" />
-              <stop offset="100%" stopColor="#b4d64d" stopOpacity=".02" />
+              <stop offset="0%" stopColor="#255aff" stopOpacity=".35" />
+              <stop offset="100%" stopColor="#255aff" stopOpacity=".02" />
             </linearGradient>
           </defs>
           {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
@@ -1418,7 +1440,7 @@ function Insights({
                 x2="620"
                 y1={195 - fraction * 155}
                 y2={195 - fraction * 155}
-                stroke="#e8ebe4"
+                stroke="#dce6fa"
                 strokeDasharray="4 5"
               />
               <text x="35" y={199 - fraction * 155} textAnchor="end">
@@ -1438,7 +1460,7 @@ function Insights({
           <polyline
             points={`50,195 ${path}`}
             fill="none"
-            stroke="#869f31"
+            stroke="#255aff"
             strokeWidth="3"
             strokeLinejoin="round"
           />

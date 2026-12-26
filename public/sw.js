@@ -1,5 +1,5 @@
 /* Offline app shell only. Authenticated API responses and secrets are never cached. */
-const CACHE = 'krikbuzz-shell-v3';
+const CACHE = 'krikbuzz-shell-v4';
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -22,9 +22,15 @@ self.addEventListener('install', (event) => {
       await cache.put('/', response);
       // Normalize before deduplication: Cache.addAll rejects duplicate request
       // URLs even when one was written relatively and the other absolutely.
-      const precache = ['/icon.svg', '/manifest.webmanifest', ...assets].map(
-        (asset) => new URL(asset, self.location.origin).href,
-      );
+      const precache = [
+        '/india.svg',
+        '/australia.svg',
+        '/barlow.ttf',
+        '/arena.svg',
+        '/icon.svg',
+        '/manifest.webmanifest',
+        ...assets,
+      ].map((asset) => new URL(asset, self.location.origin).href);
       await cache.addAll([...new Set(precache)]);
       await self.skipWaiting();
     })(),

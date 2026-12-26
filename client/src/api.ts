@@ -109,7 +109,6 @@ export function useLiveMatch() {
             }
           : previous,
       );
-      setLastEvent(latest);
     }
     async function recover() {
       if (recovering || stopped) return;
@@ -134,6 +133,8 @@ export function useLiveMatch() {
       const ws = new WebSocket(
         `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?matchId=demo&since=${seq.current}`,
       );
+      let caughtUp = false;
+      setLastEvent(null);
       socket.current = ws;
       ws.onopen = () => {
         if (!stopped) {
@@ -154,6 +155,14 @@ export function useLiveMatch() {
           case 'ball': {
             const ball = message.ball || (message as unknown as Ball);
             if (ball.seq <= seq.current) break;
+            if (
+              caughtUp &&
+              !recovering &&
+              !pending.size &&
+              ball.seq === seq.current + 1 &&
+              !document.hidden
+            )
+              setLastEvent(ball);
             pending.set(ball.seq, ball);
             drain();
             if (pending.size) void recover();
@@ -199,6 +208,7 @@ export function useLiveMatch() {
             );
             break;
           case 'replay_complete':
+            caughtUp = true;
             if (message.summaries) setSummaries(message.summaries);
             setConnection('live');
             break;
