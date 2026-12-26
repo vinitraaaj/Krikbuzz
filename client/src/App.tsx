@@ -1,3 +1,4 @@
+import { Bowled } from './Bowled';
 import { alertStatus, togglePush } from './wicketPush';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -495,6 +496,9 @@ function ScoreHero({
             ))}
           </div>
         )}
+      {connection === 'live' && event?.seq === match.lastSeq && event.kind === 'wicket' && (
+        <Bowled key={event.seq} />
+      )}
       <div className="hero-top">
         <span>
           <span className="hero-live-dot" />

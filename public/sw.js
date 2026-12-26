@@ -1,5 +1,5 @@
 /* Offline app shell only. Authenticated API responses and secrets are never cached. */
-const CACHE = 'krikbuzz-shell-v6';
+const CACHE = 'krikbuzz-shell-v7';
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {

@@ -1,0 +1,131 @@
+.bowled {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  top: 12%;
+  right: 0;
+  width: 48%;
+  height: 46%;
+  overflow: hidden;
+  animation: fade-hit 2.2s both;
+  background: linear-gradient(100deg, transparent, #771037 23%, #c31542 78%, #860c38);
+}
+.bowled svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bowled text {
+  font:
+    italic 800 68px Arena,
+    Impact,
+    sans-serif;
+  animation: wicket-title 0.34s 0.48s both;
+  transform-origin: 212px 72px;
+}
+.bowled-ball {
+  animation: bowl-in 1.12s linear both;
+  transform-origin: 60px 63px;
+}
+.middle-stump {
+  transform-origin: 60px 123px;
+  animation: stump-out 0.58s 0.4s cubic-bezier(0.24, 0.68, 0.5, 1.3) both;
+}
+.bail {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bail-flight 0.92s 0.4s linear both;
+}
+.left-bail {
+  --dx: -56px;
+  --turn: -480deg;
+}
+.right-bail {
+  --dx: 72px;
+  --turn: 570deg;
+}
+.impact {
+  transform-origin: 60px 63px;
+  animation: stump-flash 0.46s 0.4s both;
+}
+@keyframes bowl-in {
+  0% {
+    transform: translate(320px, -50px) rotate(360deg);
+  }
+  22% {
+    transform: translate(122px, 48px) rotate(180deg);
+  }
+  36% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  54% {
+    transform: translate(-34px, -25px) rotate(-124deg);
+  }
+  81% {
+    transform: translate(-83px, 48px) rotate(-270deg);
+  }
+  100% {
+    transform: translate(-123px, 28px) rotate(-400deg);
+  }
+}
+@keyframes stump-out {
+  to {
+    transform: rotate(-44deg);
+  }
+}
+@keyframes bail-flight {
+  from {
+    transform: translate(0, 0) rotate(0);
+  }
+  32% {
+    transform: translate(calc(var(--dx) * 0.32), -36px) rotate(calc(var(--turn) * 0.32));
+  }
+  52% {
+    transform: translate(calc(var(--dx) * 0.52), -27px) rotate(calc(var(--turn) * 0.52));
+  }
+  88% {
+    transform: translate(calc(var(--dx) * 0.88), 83px) rotate(calc(var(--turn) * 0.88));
+  }
+  to {
+    transform: translate(var(--dx), 78px) rotate(var(--turn));
+  }
+}
+@keyframes stump-flash {
+  from {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes wicket-title {
+  from {
+    opacity: 0;
+    transform: translateX(45px) scale(0.6);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@container (max-width:700px) {
+  .bowled {
+    top: auto;
+    bottom: 29px;
+    width: 50%;
+    height: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bowled {
+    display: none;
+  }
+}
