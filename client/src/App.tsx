@@ -367,7 +367,13 @@ export default function App() {
       </main>
       {match && (
         <nav className="mobile-match-nav" aria-label="Jump to match sections">
-          <a href="#match-top">
+          <a
+            href="#main"
+            onClick={() => {
+              setTab('Live');
+              document.getElementById('main')?.scrollTo(0, 0);
+            }}
+          >
             <Radio size={18} />
             <span>Live</span>
           </a>
@@ -378,6 +384,10 @@ export default function App() {
           <a href="#ask-match">
             <Sparkles size={18} />
             <span>Ask</span>
+          </a>
+          <a href="#rankings">
+            <Trophy size={18} />
+            <span>Ranks</span>
           </a>
           <a href="#fan-chat">
             <MessageCircle size={18} />
@@ -472,7 +482,7 @@ function ScoreHero({
         </span>
         <span className="venue">
           {match.venue}
-          <span className="venue-dot" />5 overs
+          <span className="format-label"> · 5 overs</span>
         </span>
       </div>
       <div className="hero-score-row">
@@ -542,7 +552,7 @@ function ScoreHero({
           ))}
         </div>
         <div className="hero-recent">
-          <span>RECENT</span>
+          <span>Recent</span>
           <div>
             {last.length ? (
               last.map((ball) => <BallChip ball={ball} key={ball.seq} small />)
@@ -1083,7 +1093,7 @@ function AskMatch({
 
 function Leaderboard({ entries, userId }: { entries: LeaderboardEntry[]; userId?: string }) {
   return (
-    <section className="panel leaderboard-panel">
+    <section id="rankings" className="panel leaderboard-panel">
       <div className="panel-heading">
         <div className="label-with-icon">
           <Trophy size={16} />
@@ -1260,7 +1270,6 @@ function Scorecard({ match }: { match: Match }) {
     <section className="panel scorecard-panel">
       <div className="commentary-title">
         <div>
-          <SectionLabel>EVERY RUN, ACCOUNTED FOR</SectionLabel>
           <h2>The scorebook</h2>
         </div>
         <span className="subtle-badge">Innings {state.innings}</span>
@@ -1315,9 +1324,10 @@ function Scorecard({ match }: { match: Match }) {
         <div>
           <strong>{state.bowler.name}</strong>
           <span>
-            {state.bowler.wickets} wickets <span className="tiny-dot" /> {state.bowler.runs} runs{' '}
-            <span className="tiny-dot" /> {Math.floor(state.bowler.legalBalls / 6)}.
-            {state.bowler.legalBalls % 6} overs
+            {state.bowler.wickets} wicket{state.bowler.wickets === 1 ? '' : 's'}{' '}
+            <span className="tiny-dot" /> {state.bowler.runs} run
+            {state.bowler.runs === 1 ? '' : 's'} <span className="tiny-dot" />{' '}
+            {Math.floor(state.bowler.legalBalls / 6)}.{state.bowler.legalBalls % 6} overs
           </span>
         </div>
       </div>
@@ -1384,7 +1394,7 @@ function Insights({
         </div>
         <svg
           className="run-chart"
-          viewBox="0 0 660 235"
+          viewBox="-20 0 700 240"
           role="img"
           aria-label={`Cumulative runs: ${match.state.runs} after ${match.state.overs} overs`}
         >
@@ -1450,7 +1460,7 @@ function Insights({
       </section>
       <div className="two-up insight-stats">
         <section className="panel boundaries-panel">
-          <SectionLabel>FINDING THE FENCE</SectionLabel>
+          <SectionLabel>Boundaries</SectionLabel>
           <div className="boundary-counts">
             <div>
               <strong>{fours}</strong>
@@ -1465,7 +1475,7 @@ function Insights({
           <p>{fours * 4 + sixes * 6} runs in boundaries</p>
         </section>
         <section className="panel over-chart-panel">
-          <SectionLabel>RUNS BY OVER</SectionLabel>
+          <SectionLabel>Runs by over</SectionLabel>
           <div className="bar-chart">
             {overs.map((over) => (
               <div className="bar-column" key={over.over}>
