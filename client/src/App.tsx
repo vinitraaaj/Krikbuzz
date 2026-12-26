@@ -1,4 +1,4 @@
-import { Bowled } from './Bowled';
+import { Celebration } from './Celebration';
 import { alertStatus, togglePush } from './wicketPush';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -482,22 +482,8 @@ function ScoreHero({
   const required = state.target ? Math.max(0, state.target - state.runs) : null;
   return (
     <section id="match-top" className="score-hero" aria-label="Live scoreboard">
-      {connection === 'live' &&
-        event?.seq === match.lastSeq &&
-        (event.batRuns === 4 || event.batRuns === 6) && (
-          <div aria-hidden="true" key={event.seq} className={`boundary hit-${event.batRuns}`}>
-            <span>
-              {event.batRuns === 4 ? 'FOUR' : 'SIX'}
-              <b>!</b>
-            </span>
-            <i />
-            {Array.from({ length: 16 }, (_, i) => (
-              <em key={i} style={{ transform: 'rotate(' + i * 22.5 + 'deg)' }} />
-            ))}
-          </div>
-        )}
-      {connection === 'live' && event?.seq === match.lastSeq && event.kind === 'wicket' && (
-        <Bowled key={event.seq} />
+      {connection === 'live' && event?.seq === match.lastSeq && (
+        <Celebration key={event.seq} ball={event} />
       )}
       <div className="hero-top">
         <span>

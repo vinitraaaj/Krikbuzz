@@ -1,0 +1,209 @@
+.honour {
+  --accent: #6affdf;
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+  top: 14%;
+  right: 0;
+  width: 47%;
+  height: 36%;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(115deg, #083454, #04666c);
+  box-shadow: inset 4px 0 var(--accent);
+  container-type: inline-size;
+  animation: honour-show 2.36s both;
+}
+.honour.century {
+  --accent: #ffdf79;
+  background: linear-gradient(120deg, #211353, #772ab2);
+}
+.honour.victory {
+  --accent: #ffdb67;
+  background: linear-gradient(120deg, #112558, #20378c);
+}
+.honour-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqw;
+  z-index: 1;
+  color: white;
+  text-shadow: 0 2px 6px #0007;
+}
+.honour-art strong,
+.honour-copy b {
+  font:
+    italic 800 14cqw/1 Arena,
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.honour-art strong {
+  font-size: 26cqw;
+  color: var(--accent);
+  animation: bat-salute 0.62s both;
+}
+.century .honour-art strong {
+  font-size: 23cqw;
+  animation: century-pop 0.74s both;
+}
+.honour-copy {
+  display: grid;
+  gap: 1.4cqw;
+  animation: honour-copy 0.44s 0.18s both;
+}
+.honour-copy small {
+  font-weight: 700;
+  font-size: clamp(9px, 4.5cqw, 17px);
+  line-height: 1.2;
+}
+.victory .honour-copy b {
+  font-size: 11.5cqw;
+}
+.honour-art svg {
+  width: 21cqw;
+  height: 21cqw;
+  color: var(--accent);
+  fill: #f6be2733;
+  animation: cup-lift 0.85s both;
+}
+.salute {
+  position: absolute;
+  left: 24%;
+  top: 50%;
+}
+.salute i,
+.salute i:after {
+  position: absolute;
+}
+.salute i:after {
+  content: '';
+  background: var(--accent);
+  width: 1cqw;
+  height: 5cqw;
+  animation: salute-ray 1s 0.24s both;
+}
+.century .salute i:after {
+  animation-iteration-count: 2;
+  animation-duration: 0.85s;
+}
+.honour:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 36%, #fff3 50%, transparent 64%);
+  animation: glint 0.85s 0.4s both;
+}
+.victory i {
+  position: absolute;
+  top: -12%;
+  width: 1.3cqw;
+  height: 2.7cqw;
+  background: #ffd762;
+  animation: confetti 1.5s linear both;
+}
+.victory i:nth-child(3n) {
+  background: #6affe0;
+  animation-duration: 1.24s;
+}
+.victory i:nth-child(3n + 1) {
+  background: #fff;
+}
+.victory i:nth-child(even) {
+  --drift: -9cqw;
+}
+@keyframes confetti {
+  to {
+    transform: translate(var(--drift, 9cqw), 110px) rotateX(640deg) rotate(280deg);
+    top: 65%;
+  }
+}
+@keyframes honour-show {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(22%);
+  }
+  10%,
+  87% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes honour-copy {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+  }
+}
+@keyframes glint {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes cup-lift {
+  0% {
+    transform: translateY(100%) rotate(-20deg);
+  }
+  65% {
+    transform: translateY(-12%) rotate(6deg);
+  }
+}
+@keyframes bat-salute {
+  from {
+    transform: rotate(-36deg) scale(0.25);
+  }
+  70% {
+    transform: rotate(5deg) scale(1.1);
+  }
+}
+@keyframes century-pop {
+  0% {
+    opacity: 0;
+    transform: scale(2);
+  }
+  55% {
+    transform: scale(0.9);
+  }
+  80% {
+    transform: scale(1.08);
+  }
+}
+@keyframes salute-ray {
+  from {
+    opacity: 0;
+    transform: translateY(-9cqw);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26cqw);
+  }
+}
+@container (max-width:700px) {
+  .honour {
+    top: auto;
+    bottom: 29px;
+    width: 51%;
+    height: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .honour,
+  .honour * {
+    animation: none;
+  }
+  .honour:before,
+  .honour .salute,
+  .victory i {
+    display: none;
+  }
+}
