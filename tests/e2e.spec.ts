@@ -191,3 +191,34 @@ test('crests load and only new boundaries trigger motion', async ({ page }) => {
   await expect(page.locator('.hit-4')).toHaveCount(1);
   await expect(page.locator('.hit-4')).toBeHidden();
 });
+
+test('score markers stay round on wrapped commentary and the bat logo loads', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.timeline-marker .ball-chip').first()).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator('.brand-icon')
+        .first()
+        .evaluate((el) => (el as HTMLImageElement).naturalWidth),
+    )
+    .toBe(96);
+  for (const width of [320, 390, 889, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const issues = await page.locator('.ball-chip,.ball-empty').evaluateAll((nodes) =>
+      nodes
+        .filter((node) => {
+          const { width, height } = node.getBoundingClientRect();
+          if (!width && !height) return false;
+          const css = getComputedStyle(node);
+          return (
+            Math.abs(width - height) > 0.1 ||
+            !node.textContent?.trim() ||
+            (node.classList.contains('kind-four') && css.backgroundColor === 'rgba(0, 0, 0, 0)')
+          );
+        })
+        .map((node) => node.outerHTML),
+    );
+    expect(issues).toEqual([]);
+  }
+});
