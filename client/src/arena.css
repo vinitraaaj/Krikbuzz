@@ -306,12 +306,12 @@
     ellipse at var(--mid) 40%,
     #052c88 0%,
     #052372f5 17%,
-    transparent 42%
+    transparent 31%
   );
 }
 .boundary.hit-6 {
   --flash: #ffdc61;
-  background: radial-gradient(ellipse at var(--mid) 40%, #451c97, #1b2066ee 18%, transparent 42%);
+  background: radial-gradient(ellipse at var(--mid) 40%, #451c97, #1b2066ee 18%, transparent 31%);
 }
 .boundary span {
   position: absolute;
