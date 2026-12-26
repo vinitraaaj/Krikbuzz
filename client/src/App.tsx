@@ -755,7 +755,6 @@ function Commentary({
               </div>
               <div className="timeline-marker">
                 <BallChip ball={ball} />
-                <span />
               </div>
               <div className="timeline-copy">
                 <div className="timeline-copy-heading">

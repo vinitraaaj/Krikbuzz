@@ -1070,14 +1070,19 @@ button {
   flex-direction: column;
   flex-shrink: 0;
 }
-.timeline-marker > span {
+.timeline-item:not(:last-child) .timeline-marker::after {
+  content: '';
   width: 1px;
   flex: 1;
   background: #e2e8f5;
   margin: 7px 0;
 }
-.timeline-item:last-child .timeline-marker > span {
-  background: transparent;
+.timeline-marker .ball-chip {
+  flex: none;
+  aspect-ratio: 1;
+}
+.ball-empty {
+  flex-shrink: 0;
 }
 .timeline-copy {
   padding-top: 5px;
