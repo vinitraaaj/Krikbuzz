@@ -2,10 +2,10 @@
   position: absolute;
   z-index: 4;
   pointer-events: none;
-  top: 12%;
+  top: 13%;
   right: 0;
   width: 48%;
-  height: 46%;
+  height: 38%;
   overflow: hidden;
   animation: fade-hit 2.2s both;
   background: linear-gradient(100deg, transparent, #771037 23%, #c31542 78%, #860c38);
@@ -17,7 +17,7 @@
 }
 .bowled text {
   font:
-    italic 800 68px Arena,
+    italic 800 58px Arena,
     Impact,
     sans-serif;
   animation: wicket-title 0.34s 0.48s both;
