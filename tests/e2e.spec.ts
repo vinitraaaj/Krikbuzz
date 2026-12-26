@@ -6,7 +6,7 @@ test('live match, scorebook, insights, and keyboard-accessible sign-in work on t
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Cricket, in the moment/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /India vs Australia/i })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Live scoreboard' })).toBeVisible();
   await expect(page.getByText('Live connection', { exact: true })).toBeVisible();
   await expect
@@ -150,4 +150,44 @@ test('simulated recognition fills a question and allows keyboard submission', as
   await expect(field).toHaveValue('Who is the top scorer?');
   await field.press('Enter');
   await expect(page.locator('.ask-answer')).toContainText(/top scorer|No deliveries/);
+});
+
+test('crests load and only new boundaries trigger motion', async ({ page }) => {
+  const { balls } = await (await page.request.get('/api/matches/demo/stats')).json();
+  const sample = balls.at(-1);
+  let send!: (message: object) => void;
+  let seq = 0;
+  await page.routeWebSocket('**/ws**', (socket) => {
+    seq = Number(new URL(socket.url()).searchParams.get('since'));
+    send = (msg) => socket.send(JSON.stringify(msg));
+  });
+  await page.goto('/');
+  await expect(page.locator('.crest')).toHaveCount(2);
+  await expect
+    .poll(() =>
+      page
+        .locator('.crest')
+        .evaluateAll((images) => images.every((i) => (i as HTMLImageElement).naturalWidth > 0)),
+    )
+    .toBe(true);
+  await expect.poll(() => typeof send).toBe('function');
+  const hit = (runs: number) =>
+    send({
+      type: 'ball',
+      seq: ++seq,
+      ball: { ...sample, seq, batRuns: runs, runs, kind: runs === 4 ? 'four' : 'six' },
+    });
+  hit(4);
+  send({ type: 'replay_complete', seq });
+  await expect(page.getByText('Live connection', { exact: true })).toBeVisible();
+  await expect(page.locator('.boundary')).toHaveCount(0);
+  for (const runs of [4, 6]) {
+    hit(runs);
+    await expect(page.locator('.hit-' + runs)).toBeVisible();
+    await expect(page.locator('.boundary span')).toHaveText(runs === 4 ? 'FOUR!' : 'SIX!');
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  hit(4);
+  await expect(page.locator('.hit-4')).toHaveCount(1);
+  await expect(page.locator('.hit-4')).toBeHidden();
 });
