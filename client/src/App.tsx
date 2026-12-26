@@ -92,10 +92,29 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return <span className="section-label">{children}</span>;
 }
 
+const destinations = [
+  ['main', 'Match', Radio],
+  ['predictions', 'Predict', Zap],
+  ['ask-match', 'Ask', Sparkles],
+  ['rankings', 'Ranks', Trophy],
+  ['fan-chat', 'Chat', MessageCircle],
+] as const;
+function readSection() {
+  return destinations.find(([id]) => location.hash === '#' + id)?.[0] ?? 'main';
+}
 export default function App() {
   const live = useLiveMatch();
   const [auth, setAuth] = useState<AuthResponse | null>(readAuth);
   const [authOpen, setAuthOpen] = useState(false);
+  const [section, setSection] = useState(readSection);
+  useEffect(() => {
+    function sync() {
+      setSection(readSection());
+      document.querySelector('main')?.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   const [tab, setTab] = useState<Tab>('Live');
   const [expires, setExpires] = useState(0);
   const [pushBusy, setPushBusy] = useState(false);
@@ -223,18 +242,19 @@ export default function App() {
                 className="button button-dark header-signin"
                 onClick={() => setAuthOpen(true)}
               >
-                Join the action <ArrowUpRight size={16} />
+                <span className="sr-only">Join the action</span>
+                <span aria-hidden="true">Sign in</span>
               </button>
             )}
           </div>
         </div>
       </header>
 
-      <main id="main" className="page-shell">
+      <main id="main" className="page-shell" data-view={section}>
         <div className="page-intro">
           <div>
             <h1>
-              India <span>vs</span> Australia
+              {match?.teamA.name ?? 'India'} <span>vs</span> {match?.teamB.name ?? 'Australia'}
             </h1>
           </div>
           {match && (
@@ -292,7 +312,14 @@ export default function App() {
                       aria-pressed={tab === item}
                     >
                       {item === 'Live' && <span className="nav-live-dot" />}
-                      {item}
+                      {item === 'Commentary' ? (
+                        <>
+                          <span aria-hidden="true">Feed</span>
+                          <span className="sr-only">Commentary</span>
+                        </>
+                      ) : (
+                        item
+                      )}
                     </button>
                   ))}
                   <span className="nav-seq" title="Last applied delivery sequence">
@@ -361,38 +388,26 @@ export default function App() {
           <a className="footer-brand" href="/">
             krikbuzz <span>live.</span>
           </a>
-          <span>Built for the love of the game.</span>
+
           <span className="footer-right">5-over exhibition · Simulated live match</span>
         </footer>
       </main>
       {match && (
-        <nav className="mobile-match-nav" aria-label="Jump to match sections">
-          <a
-            href="#main"
-            onClick={() => {
-              setTab('Live');
-              document.getElementById('main')?.scrollTo(0, 0);
-            }}
-          >
-            <Radio size={18} />
-            <span>Live</span>
-          </a>
-          <a href="#predictions">
-            <Zap size={18} />
-            <span>Predict</span>
-          </a>
-          <a href="#ask-match">
-            <Sparkles size={18} />
-            <span>Ask</span>
-          </a>
-          <a href="#rankings">
-            <Trophy size={18} />
-            <span>Ranks</span>
-          </a>
-          <a href="#fan-chat">
-            <MessageCircle size={18} />
-            <span>Chat</span>
-          </a>
+        <nav className="mobile-match-nav" aria-label="Match sections">
+          {destinations.map(([id, title, Icon]) => (
+            <a
+              key={id}
+              href={'#' + id}
+              aria-current={section === id ? 'page' : undefined}
+              onClick={() => {
+                if (id === 'main') setTab('Live');
+                document.querySelector('main')?.scrollTo(0, 0);
+              }}
+            >
+              <Icon size={21} />
+              {title}
+            </a>
+          ))}
         </nav>
       )}
       {authOpen && (
@@ -471,85 +486,88 @@ function ScoreHero({
       {connection === 'live' && event?.seq === match.lastSeq && (
         <Celebration key={event.seq} ball={event} />
       )}
-      <div className="hero-top">
-        <span>
-          <span className="hero-live-dot" />
-          {state.status === 'complete'
-            ? 'MATCH RESULT'
-            : state.status === 'innings_break'
-              ? 'INNINGS BREAK'
-              : `${state.innings === 1 ? '1ST' : '2ND'} INNINGS`}
-        </span>
-        <span className="venue">
-          {match.venue}
-          <span className="format-label"> · 5 overs</span>
-        </span>
-      </div>
-      <div className="hero-score-row">
-        <div className="hero-team">
-          <TeamMark id={batting.id} />
-          <div>
-            <span className="hero-team-short">{batting.short}</span>
-            <span className="hero-team-name">{batting.name}</span>
-          </div>
-        </div>
-        <div className="hero-score">
-          <span key={`${state.cycle}-${state.runs}-${state.wickets}`} className="score-number">
-            {state.runs}
-            <span className="score-slash">/</span>
-            <span className="score-wickets">{state.wickets}</span>
+      <div className="scoreboard">
+        <div className="hero-top">
+          <span>
+            {state.status === 'complete'
+              ? 'Result'
+              : state.status === 'innings_break'
+                ? 'Innings break'
+                : state.innings === 1
+                  ? '1st innings'
+                  : '2nd innings'}
           </span>
-          <div className="overs-display">
-            {state.overs}
-            <span>/ 5 overs</span>
-          </div>
+          <span>{match.venue} · 5 overs</span>
         </div>
-        <div className="hero-opponent">
-          <span className="versus">vs</span>
+        <div className="team-row">
+          <TeamMark id={batting.id} />
+          <strong>{batting.short}</strong>
+          <span className="score-number">
+            {state.runs}
+            <span>/{state.wickets}</span>
+          </span>
+          <span className="overs">{state.overs} ov</span>
+        </div>
+        <div className="team-row opponent">
           <TeamMark id={bowling.id} small />
-          <span>{bowling.short}</span>
+          <strong>{bowling.short}</strong>
+          {state.innings === 2 && state.completedInnings[0] ? (
+            <>
+              <b>
+                {state.completedInnings[0].runs}/{state.completedInnings[0].wickets}
+              </b>
+              <span className="overs">
+                {Math.floor(state.completedInnings[0].legalBalls / 6)}.
+                {state.completedInnings[0].legalBalls % 6} ov
+              </span>
+            </>
+          ) : (
+            <span className="waiting">Yet to bat</span>
+          )}
+        </div>
+        <div className="hero-match-note">
+          <span className={`match-note-dot ${state.status === 'complete' ? 'finished' : ''}`} />
+          {state.result ||
+            (state.status === 'innings_break'
+              ? `${bowling.name} need ${state.runs + 1} to win`
+              : required !== null
+                ? `${batting.name} need ${required} ${required === 1 ? 'run' : 'runs'} from ${ballsLeft}`
+                : `${batting.name} batting · ${ballsLeft} remaining`)}
+          <span className="hero-rr">
+            CRR <strong>{state.runRate.toFixed(2)}</strong>
+            {state.target && remaining > 0 && (
+              <>
+                {' '}
+                <span className="rr-divider" /> RRR{' '}
+                <strong>{(((required || 0) * 6) / remaining).toFixed(2)}</strong>
+              </>
+            )}
+          </span>
         </div>
       </div>
-      <div className="hero-match-note">
-        <span className={`match-note-dot ${state.status === 'complete' ? 'finished' : ''}`} />
-        {state.result ||
-          (state.status === 'innings_break'
-            ? `${bowling.name} need ${state.runs + 1} to win`
-            : required !== null
-              ? `${batting.name} need ${required} ${required === 1 ? 'run' : 'runs'} from ${ballsLeft}`
-              : `${batting.name} batting · ${ballsLeft} remaining`)}
-        <span className="hero-rr">
-          CRR <strong>{state.runRate.toFixed(2)}</strong>
-          {state.target && remaining > 0 && (
-            <>
-              {' '}
-              <span className="rr-divider" /> RRR{' '}
-              <strong>{(((required || 0) * 6) / remaining).toFixed(2)}</strong>
-            </>
-          )}
-        </span>
-      </div>
-      <div className="hero-bottom">
-        <div className="active-batters">
-          <div className="crease-label">
-            At the crease <span>Runs (balls)</span>
-          </div>
-          {batters.map((batter) => (
-            <div className="active-batter" key={batter.id}>
-              <span
-                className={batter.id === state.strikerId ? 'striker-bat' : 'non-striker'}
-                role={batter.id === state.strikerId ? 'img' : undefined}
-                aria-label={batter.id === state.strikerId ? 'On strike' : undefined}
-              >
-                {batter.id === state.strikerId ? <span className="bat-icon" /> : <span />}
-              </span>
-              <span>{shortName(batter.name)}</span>
-              <strong>
-                {batter.runs}
-                <small>({batter.balls})</small>
-              </strong>
+      <div className="players">
+        <div className="hero-bottom">
+          <div className="active-batters">
+            <div className="crease-label">
+              At the crease <span>Runs (balls)</span>
             </div>
-          ))}
+            {batters.map((batter) => (
+              <div className="active-batter" key={batter.id}>
+                <span
+                  className={batter.id === state.strikerId ? 'striker-bat' : 'non-striker'}
+                  role={batter.id === state.strikerId ? 'img' : undefined}
+                  aria-label={batter.id === state.strikerId ? 'On strike' : undefined}
+                >
+                  {batter.id === state.strikerId ? <span className="bat-icon" /> : <span />}
+                </span>
+                <span>{shortName(batter.name)}</span>
+                <strong>
+                  {batter.runs}
+                  <small>({batter.balls})</small>
+                </strong>
+              </div>
+            ))}
+          </div>
         </div>
         <div className="hero-recent">
           <span>Recent</span>
@@ -572,7 +590,7 @@ function ScoreHero({
             ({Math.floor(state.bowler.legalBalls / 6)}.{state.bowler.legalBalls % 6})
           </span>
         </span>
-        <span>
+        <span hidden>
           <span className={`signal-bars ${connection === 'live' ? 'connected' : ''}`}>
             <i />
             <i />
@@ -644,8 +662,8 @@ function MomentumCard({ match, balls }: { match: Match; balls: Ball[] }) {
         >
           <defs>
             <linearGradient id="pulseFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#255aff" stopOpacity=".4" />
-              <stop offset="100%" stopColor="#255aff" stopOpacity="0" />
+              <stop offset="0%" stopColor="#00745d" stopOpacity=".4" />
+              <stop offset="100%" stopColor="#00745d" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path
@@ -667,7 +685,7 @@ function MomentumCard({ match, balls }: { match: Match; balls: Ball[] }) {
               )
               .join(' ')}
             fill="none"
-            stroke="#255aff"
+            stroke="#00745d"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
@@ -1189,6 +1207,7 @@ function FanChat({
         className="chat-messages"
         ref={list}
         role="log"
+        tabIndex={0}
         aria-label="Fan chat messages"
         aria-live="polite"
       >
@@ -1230,7 +1249,7 @@ function FanChat({
         </label>
         <input
           id="chat-message"
-          placeholder={auth ? 'Add to the conversation…' : 'Sign in and join the stands…'}
+          placeholder={auth ? 'Message…' : 'Sign in to chat'}
           value={text}
           maxLength={300}
           onChange={(event) => setText(event.target.value)}
@@ -1320,7 +1339,7 @@ function Scorecard({ match }: { match: Match }) {
         </table>
       </div>
       <div className="bowling-summary">
-        <SectionLabel>CURRENT BOWLER</SectionLabel>
+        <SectionLabel>Bowling</SectionLabel>
         <div>
           <strong>{state.bowler.name}</strong>
           <span>
@@ -1384,7 +1403,7 @@ function Insights({
       <section className="panel insights-panel">
         <div className="commentary-title">
           <div>
-            <SectionLabel>THE SHAPE OF THE INNINGS</SectionLabel>
+            <SectionLabel>Run progression</SectionLabel>
             <h2>Runs tell a story.</h2>
           </div>
           <span className="chart-legend">
@@ -1400,8 +1419,8 @@ function Insights({
         >
           <defs>
             <linearGradient id="runsArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#255aff" stopOpacity=".35" />
-              <stop offset="100%" stopColor="#255aff" stopOpacity=".02" />
+              <stop offset="0%" stopColor="#00745d" stopOpacity=".35" />
+              <stop offset="100%" stopColor="#00745d" stopOpacity=".02" />
             </linearGradient>
           </defs>
           {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
@@ -1431,7 +1450,7 @@ function Insights({
           <polyline
             points={`50,195 ${path}`}
             fill="none"
-            stroke="#255aff"
+            stroke="#00745d"
             strokeWidth="3"
             strokeLinejoin="round"
           />
@@ -1577,15 +1596,11 @@ function AuthDialog({
           <X size={20} />
         </button>
         <img className="brand-icon" src="/icon.svg?v=6" alt="" />
-        <SectionLabel>THERE’S ROOM IN THE STANDS</SectionLabel>
+
         <h2 id="auth-title">
           {mode === 'login' ? 'Welcome to matchday.' : 'Your seat is waiting.'}
         </h2>
-        <p>
-          Make your calls. Find your crowd.
-          <br />
-          Get a little closer to the game.
-        </p>
+        <p>Sign in to predict, ask questions and chat.</p>
         <div className="auth-tabs">
           <button
             className={mode === 'login' ? 'selected' : ''}
@@ -1622,7 +1637,7 @@ function AuthDialog({
                 onChange={(event) => setName(event.target.value)}
                 required
                 maxLength={50}
-                placeholder="What should the crowd call you?"
+                placeholder="Display name"
               />
             </label>
           )}

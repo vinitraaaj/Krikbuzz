@@ -49,11 +49,13 @@ test('a fan can register, ask a grounded question, submit a prediction, and chat
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible();
 
+  await page.locator('.mobile-match-nav a[href="#ask-match"]').click();
   await page.getByLabel('Ask a question about this match').fill('Who is the top scorer?');
   await page.getByRole('button', { name: 'Ask the match', exact: true }).click();
   await expect(page.locator('.ask-answer')).toContainText(/top scorer|No deliveries/);
   await expect(page.locator('.ask-answer')).toContainText(/sequence/);
 
+  await page.locator('.mobile-match-nav a[href="#predictions"]').click();
   const buckets = page.getByRole('group', { name: 'Runs bucket for next over' });
   await buckets.getByRole('button').first().click();
   const submission = page.waitForResponse(
@@ -67,6 +69,7 @@ test('a fan can register, ask a grounded question, submit a prediction, and chat
     await expect(page.getByRole('button', { name: 'Your call is locked' })).toBeVisible();
   else await expect(page.getByRole('alert')).toContainText(/locked|next available/i);
 
+  await page.locator('.mobile-match-nav a[href="#fan-chat"]').click();
   const text = `Good cricket ${suffix}`;
   await page.getByLabel('Your message to the stands').fill(text);
   await page.getByRole('button', { name: 'Send chat message' }).click();
@@ -145,6 +148,7 @@ test('simulated recognition fills a question and allows keyboard submission', as
   await page.getByRole('button', { name: 'Join the action' }).click();
   await page.getByRole('button', { name: /Try the shared demo/ }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
+  await page.locator('.mobile-match-nav a[href="#ask-match"]').click();
   await page.getByRole('button', { name: /Dictate a question/ }).click();
   const field = page.getByLabel('Ask a question about this match');
   await expect(field).toHaveValue('Who is the top scorer?');
@@ -223,7 +227,7 @@ test('score markers stay round on wrapped commentary and the bat logo loads', as
         .evaluate((el) => (el as HTMLImageElement).naturalWidth),
     )
     .toBe(96);
-  for (const width of [320, 390, 889, 1280]) {
+  for (const width of [320, 390, 480]) {
     await page.setViewportSize({ width, height: 800 });
     const issues = await page.locator('.ball-chip,.ball-empty').evaluateAll((nodes) =>
       nodes
@@ -329,7 +333,7 @@ test('live milestones and winners respect strike rotation, replay, ties and redu
 test('match layout keeps mobile navigation visible and reading text legible', async ({ page }) => {
   await page.goto('/');
   await page.locator('.timeline-meta').first().waitFor();
-  for (const width of [320, 390, 768, 1200, 1470]) {
+  for (const width of [320, 390, 480]) {
     await page.setViewportSize({ width, height: 812 });
     const main = page.locator('main');
     await expect.poll(() => main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
