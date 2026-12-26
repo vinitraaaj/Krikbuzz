@@ -1,20 +1,12 @@
+import { moments } from './moments';
 import { Trophy } from 'lucide-react';
 import type { Ball } from '../../shared/types';
 import { Bowled } from './Bowled';
 import './celebration.css';
 
 export function Celebration({ ball }: { ball: Ball }) {
-  // Strike may already have rotated. Only the batter credited on this ball counts.
+  const { winner, milestone, batter } = moments(ball);
   const { state, batRuns } = ball;
-  const batter = state.batters.find((b) => b.id === ball.batterId);
-  const milestone = batter && [100, 50].find((n) => batter.runs >= n && batter.runs - batRuns < n);
-  const first = state.completedInnings[0];
-  const winner =
-    state.status === 'complete' && first && state.runs !== first.runs
-      ? state.runs > first.runs
-        ? state.battingTeamId
-        : first.teamId
-      : null;
   if (winner || milestone) {
     const theme = winner ? 'victory' : milestone === 100 ? 'century' : 'fifty';
     const nation = winner === 'ind' ? 'India' : 'Australia';

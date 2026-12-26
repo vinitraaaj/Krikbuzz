@@ -1408,3 +1408,44 @@ tfoot {
     min-height: 60px;
   }
 }
+.sound-toggle[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--brand);
+  border-radius: 50%;
+}
+.sound-mixer label {
+  font-weight: 600;
+}
+.sound-mixer output {
+  float: right;
+  color: var(--soft);
+}
+.sound-mixer input[type='range'] {
+  accent-color: var(--brand);
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.sound-mixer p {
+  font-size: var(--sm);
+  color: var(--soft);
+}
+@media (max-width: 420px) {
+  .header-actions {
+    gap: 0;
+  }
+  .header-inner:has(.sound-toggle[aria-pressed='true']) .brand span {
+    display: none;
+  }
+  .header-inner .header-signin {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 360px) {
+  .header-inner .brand span {
+    display: none;
+  }
+  .header-inner .user-avatar {
+    display: none;
+  }
+}

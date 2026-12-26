@@ -1,3 +1,4 @@
+import { SoundControls } from './SoundControls';
 import { Celebration } from './Celebration';
 import { alertStatus, togglePush } from './wicketPush';
 import { useEffect, useRef, useState } from 'react';
@@ -106,6 +107,7 @@ function readSection() {
 export default function App() {
   const live = useLiveMatch();
   const [auth, setAuth] = useState<AuthResponse | null>(readAuth);
+  const [listening, setListening] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [section, setSection] = useState(readSection);
   useEffect(() => {
@@ -215,6 +217,10 @@ export default function App() {
             </span>
           </a>
           <div className="header-actions">
+            <SoundControls
+              ball={live.lastEvent}
+              active={!listening && live.connection === 'live'}
+            />
             <button
               className={`icon-button alert-button ${alerts ? 'active' : ''}`}
               aria-label={
@@ -369,6 +375,8 @@ export default function App() {
                   disabled={live.connection === 'offline'}
                 />
                 <AskMatch
+                  listening={listening}
+                  setListening={setListening}
                   auth={auth}
                   onAuth={() => setAuthOpen(true)}
                   disabled={live.connection === 'offline'}
@@ -934,10 +942,14 @@ function Predictions({
 }
 
 function AskMatch({
+  listening,
+  setListening,
   auth,
   onAuth,
   disabled,
 }: {
+  listening: boolean;
+  setListening: (value: boolean) => void;
   auth: AuthResponse | null;
   onAuth: () => void;
   disabled: boolean;
@@ -947,7 +959,7 @@ function AskMatch({
   const [asked, setAsked] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [listening, setListening] = useState(false);
+
   const speechSupported =
     typeof window !== 'undefined' &&
     ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
