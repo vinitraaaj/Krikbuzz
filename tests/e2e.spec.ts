@@ -202,6 +202,9 @@ test('crests load and only new boundaries and wickets trigger motion', async ({ 
   wicket();
   const scene = page.locator('.bowled');
   await expect(scene).toBeVisible();
+  const score = await page.locator('.score-number').boundingBox();
+  const animation = await scene.boundingBox();
+  expect(animation!.y + animation!.height).toBeLessThanOrEqual(score!.y);
   await expect(scene.locator('text')).toHaveText('WICKET!');
   await expect(scene.locator('.bail')).toHaveCount(2);
   await expect(scene.locator('.middle-stump')).toHaveCSS('animation-name', 'stump-out');

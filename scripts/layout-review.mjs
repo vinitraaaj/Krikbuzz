@@ -6,7 +6,12 @@ await mkdir(folder, { recursive: true });
 const browser = process.env.WEBKIT
   ? await webkit.launch()
   : await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
-const p = await browser.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+const p = await browser.newPage({
+  ignoreHTTPSErrors:
+    process.env.LOCAL_TLS === '1' && process.env.TARGET_URL === 'https://127.0.0.1:3031',
+  serviceWorkers: 'block',
+  reducedMotion: 'reduce',
+});
 const url = process.env.TARGET_URL || 'http://127.0.0.1:3027';
 const pics = [];
 const errors = new Set();

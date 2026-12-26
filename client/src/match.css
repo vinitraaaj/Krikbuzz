@@ -422,18 +422,12 @@ main:not([data-view='main']) .main-column,
   flex-wrap: wrap;
   gap: 4px;
 }
-.score-hero :is(.honour, .boundary, .bowled) {
-  inset: 56px 0 auto auto;
-  width: 80%;
-  height: 100px;
-  --mid: 50%;
-}
 .boundary span {
-  font: italic 800 52px/1 Arena;
+  font: italic 800 36px/1 Arena;
+  top: 50%;
 }
 main:not([data-view='main']) .players,
 main:not([data-view='main']) .hero-bottomline,
-main:not([data-view='main']) .hero-top,
 main:not([data-view='main']) .opponent {
   display: none;
 }
@@ -546,7 +540,7 @@ button.selected {
 }
 .timeline-item {
   display: grid;
-  grid-template-columns: 36px 1fr;
+  grid-template-columns: max(40px, 2.75rem) 1fr;
   gap: 4px 12px;
   padding: 16px 0;
   border-bottom: 1px solid var(--rule);
@@ -1039,7 +1033,7 @@ tfoot {
     font-size: 1rem;
   }
   .timeline-item {
-    grid-template-columns: 48px 40px 1fr;
+    grid-template-columns: max(48px, 2.75rem) 40px 1fr;
     grid-template-rows: auto;
     gap: 16px;
     padding-block: 20px;
@@ -1081,10 +1075,6 @@ tfoot {
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-  }
-  .score-hero :is(.honour, .boundary, .bowled) {
-    width: 52%;
-    height: 124px;
   }
 }
 @media (min-width: 768px) {
@@ -1129,10 +1119,6 @@ tfoot {
   }
   .pulse-chart {
     max-width: 156px;
-  }
-  .score-hero :is(.honour, .boundary, .bowled) {
-    width: 44%;
-    background-color: #123c34;
   }
 }
 @media (min-width: 600px) and (max-width: 767px) {
@@ -1231,6 +1217,9 @@ tfoot {
   .hero-bottomline {
     margin-inline: 24px;
   }
+  .players {
+    padding-top: 20px;
+  }
   .hero-bottomline {
     padding-bottom: 20px;
   }
@@ -1305,11 +1294,6 @@ tfoot {
   .site-footer {
     text-align: left;
   }
-  .score-hero :is(.honour, .boundary, .bowled) {
-    top: 60px;
-    width: 85%;
-    height: 132px;
-  }
   .toast {
     max-width: 440px;
     left: auto;
@@ -1383,5 +1367,44 @@ tfoot {
   }
   .match-nav button {
     padding-inline: 16px;
+  }
+}
+
+/* Only the venue strip yields to live events. The score and chase stay readable. */
+.scoreboard .hero-top {
+  position: relative;
+  min-height: 52px;
+  margin: -12px 0 8px;
+  overflow: hidden;
+}
+.hero-top :is(.honour, .boundary, .bowled) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --mid: 50%;
+  background-color: #073b34;
+  border-radius: 8px;
+}
+.honour-art strong,
+.century .honour-art strong {
+  font-size: 36px;
+}
+.honour-copy b,
+.victory .honour-copy b {
+  font-size: 22px;
+}
+.honour-copy small {
+  font-size: 12px;
+}
+.honour-copy {
+  gap: 0;
+}
+.honour-art svg {
+  width: 36px;
+  height: 36px;
+}
+@media (min-width: 600px) {
+  .scoreboard .hero-top {
+    min-height: 60px;
   }
 }

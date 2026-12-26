@@ -9,10 +9,8 @@ import {
   Bell,
   Check,
   ChevronDown,
-  ChevronRight,
   CircleHelp,
   Clock3,
-  Headphones,
   LogOut,
   MessageCircle,
   Mic,
@@ -23,7 +21,6 @@ import {
   Sparkles,
   Trophy,
   Users,
-  Volume2,
   WifiOff,
   X,
   Zap,
@@ -46,8 +43,12 @@ const shortName = (name: string) =>
     .split(' ')
     .map((part, index, list) => (index === list.length - 1 ? part : `${part[0]}.`))
     .join(' ');
-const time = (value: string) =>
-  new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const clock = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const time = (value: string) => clock.format(new Date(value));
 const ballLabel = (ball: Ball) =>
   ball.wicket
     ? 'W'
@@ -483,11 +484,12 @@ function ScoreHero({
   const required = state.target ? Math.max(0, state.target - state.runs) : null;
   return (
     <section id="match-top" className="score-hero" aria-label="Live scoreboard">
-      {connection === 'live' && event?.seq === match.lastSeq && (
-        <Celebration key={event.seq} ball={event} />
-      )}
       <div className="scoreboard">
         <div className="hero-top">
+          {' '}
+          {connection === 'live' && event?.seq === match.lastSeq && (
+            <Celebration key={event.seq} ball={event} />
+          )}
           <span>
             {state.status === 'complete'
               ? 'Result'
@@ -589,14 +591,6 @@ function ScoreHero({
           <span className="bowler-overs">
             ({Math.floor(state.bowler.legalBalls / 6)}.{state.bowler.legalBalls % 6})
           </span>
-        </span>
-        <span hidden>
-          <span className={`signal-bars ${connection === 'live' ? 'connected' : ''}`}>
-            <i />
-            <i />
-            <i />
-          </span>
-          {connection === 'live' ? 'BALL BY BALL, IN REAL TIME' : 'SYNCING YOUR MATCH'}
         </span>
       </div>
     </section>
