@@ -1,0 +1,15 @@
+End 155834 2589 2
+Summary 155834 ai [
+  'Australia made 46/1 after 4.0 overs. Australia won by 9 wickets.',
+  'Matthew Short top-scored with 24 off 13 balls.',
+  '4 fours and 2 sixes accounted for 28 runs.'
+]
+End 155865 2590 1
+Summary 155865 ai [
+  'After 5.0 overs, India had 59/2. Australia need 60 to win.',
+  'With 32 from 16 balls, Shubman Gill led the batting.',
+  'India scored 32 runs through 5 fours and 2 sixes.'
+]
+Validated 155834 initial ai
+Validated 155865 initial ai
+PASS live events, REST, three facts, mobile display and reload

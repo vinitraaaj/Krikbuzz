@@ -1,0 +1,100 @@
+
+> krikbuzz-live@1.0.0 check
+> npm run build && npm test
+
+
+> krikbuzz-live@1.0.0 build
+> tsc --noEmit && vite build
+
+NODE_ENV=production is not supported in the .env file. Only NODE_ENV=development is supported to create a development build of your project. If you need to set process.env.NODE_ENV, you can set it in the Vite config instead.
+vite v6.4.6 building for production...
+transforming...
+✓ 1590 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.80 kB │ gzip:  0.45 kB
+dist/assets/stadium-DkMw0-EU.mp3  448.94 kB
+dist/assets/index-CazgIw5D.css     26.60 kB │ gzip:  7.35 kB
+dist/assets/index-B6Et21Aa.js     285.86 kB │ gzip: 87.86 kB
+✓ built in 568ms
+
+> krikbuzz-live@1.0.0 test
+> node --import tsx --test tests/*.test.ts
+
+✔ an exact model-selected candidate is accepted through the real provider adapter (7.534875ms)
+✔ default GPT-OSS settings reserve reasoning tokens; configured other models keep generic settings (1.212958ms)
+✔ the adapter rejects changed events even when no invented numeric token appears (1.4275ms)
+✔ the adapter rejects an altered player, invented number, combined line or extra suffix (1.57875ms)
+✔ each simulator outcome has three distinct candidates containing no changing score values (3.545709ms)
+✔ inconsistent facts cannot produce an apparently grounded commentary (4.468417ms)
+✔ local moderation catches explicit abuse variations while allowing cricket disagreement (1.728833ms)
+✔ JSON mode is explicit for questions and summaries (1.24ms)
+✔ health contract, strict validation, and unknown match handling (105.848375ms)
+✔ malformed WebSocket Origin is rejected without crashing the service (7.376625ms)
+✔ signup cannot grant admin; passwords and bearer sessions are verified (135.424375ms)
+✔ 50 WebSocket fans receive each committed delivery in order within one second (32.335583ms)
+✔ reconnecting fans get every missed ball before subsequent live balls (17.953708ms)
+✔ prediction uniqueness, over lock including illegal balls, settlement, and leaderboard (137.724583ms)
+✔ chat requires auth, blocks abuse, and limits a fan to five attempts per ten seconds (57.357959ms)
+✔ Ask the match grounds statistics in stored data and refuses unavailable facts (27.578791ms)
+✔ committed ball history and accounts survive process restart (136.648167ms)
+✔ a slow commentary provider cannot block score publication and its update keeps the original seq (61.887375ms)
+✔ configured AI moderation rejection and provider outage cannot persist or broadcast a chat (74.368583ms)
+✔ question interpretation cannot introduce model-supplied numbers into stored-stat answers (74.276958ms)
+✔ multi-batch replay retains all historic sequences while new delivery publication is in progress (88.530667ms)
+✔ matching immutable ball facts reuse AI commentary despite a different total and over-ball position (59.856834ms)
+✔ scoped batting questions and innings-break target use the right persisted figures (76.379917ms)
+✔ an innings receives three persisted AI highlights even without commentary (55.9925ms)
+✔ three different predictions settle to 10, 3 and 0 on the same over (122.341667ms)
+✔ an existing three-second VPS setting leaves room for scheduling jitter (0.934833ms)
+✔ all nine outcomes get reviewed wording with no provider and no unfilled tokens (14.41275ms)
+✔ private queue survives restart and late or invalid replies never rewrite published balls (14.623667ms)
+✔ a failed batch leaves the entire match playable and the library available (13.668667ms)
+✔ the last legal delivery remaining uses singular wording (0.374959ms)
+✔ constrained generation is checked against each outcome and rendered from its own ball (7.195541ms)
+✔ VPS decoding rejects wrong outcomes, made-up facts and malformed punctuation (4.103833ms)
+✔ private batches survive restart and cover every ball in order across matches (66.415875ms)
+✔ a slow or malformed completion cannot delay a delivery or overwrite replay (2.758792ms)
+✔ all outcomes stay grounded under word model sampling (33.019209ms)
+✔ missed deadline gets a word model call, then a durable LLM update without changing play (7.812666ms)
+✔ late inference repairs the matching provisional delivery without another model request (2.287042ms)
+✔ batch decoder binds generated phrases to ordered outcomes and rejects shifted text (1.790333ms)
+✔ legal deliveries alone advance overs; extras do not count as batter runs or balls (3.300125ms)
+✔ repeated extras at the start of an over are retained in its total (0.215208ms)
+✔ strike rotates on odd runs and again at the end of an over (0.118875ms)
+✔ a wicket replaces the striker; ten wickets end an innings early (1.597584ms)
+✔ no-ball grants a free hit, wide retains it, and the next legal ball consumes it (0.296ms)
+✔ five overs finish an innings; the chase can finish on an extra (1.048833ms)
+✔ result distinguishes a tie from a successful defence (3.104708ms)
+✔ input snapshots and completed innings remain immutable (1.787167ms)
+✔ prediction buckets include their boundaries; scoring rewards adjacent buckets only (0.202584ms)
+✔ several simulated matches maintain arithmetic and delivery identity invariants (58.065375ms)
+✔ rolling caps survive restarts and reserve interactive requests (13.872917ms)
+✔ Groq loads the key dynamically, skips unattended work and cools down after rate limits (16.447667ms)
+Summary inference deferred for sequence 30
+✔ private drafts stay invisible until the final transaction, then publish exactly three highlights (7.588208ms)
+✔ invalid score, unsupported claim, missing line and extra line fail validation (0.486541ms)
+✔ failed summary survives restart and a retry updates only its original innings (16.636834ms)
+✔ late completion publishes once even if a new innings started during inference (3.964667ms)
+✔ historical work runs only with a full ball buffer and preserves the original record (5.75675ms)
+Commentary inference unavailable. Retrying after one second.
+✔ no viewer or API key is needed to finish a summary, and reconnect includes it (85.591959ms)
+✔ Web Push accepts browser services only and rejects arbitrary destinations (5.009375ms)
+✔ only wickets send encrypted notifications, opt-out and expired subscriptions stop them (12.398458ms)
+✔ VAPID identity and registrations survive restart and gone endpoints are pruned (5.142666ms)
+✔ five boundaries and all nine scoring cells (0.633959ms)
+✔ private HTTP races, rate expiry, session expiry and persisted integrity (10181.29725ms)
+✔ Hindi, Hinglish and hidden separators, with ordinary cricket criticism allowed (1.104292ms)
+✔ scope refusals, remaining legal balls and JSON errors (55.458042ms)
+✔ runs needed is distinct from a fixed target despite an incorrect provider intent (30.03625ms)
+✔ persistent cursor across restart, cycles, invalid and missing cursors, simultaneous catch-up (132.180792ms)
+✔ crowd reactions follow the batter and yield to the result (4.620708ms)
+✔ quiet deliveries, wickets, extras and over transitions (0.51925ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 67
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10651.747125

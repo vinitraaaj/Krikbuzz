@@ -1,0 +1,31 @@
+
+> krikbuzz-live@1.0.0 test:e2e
+> playwright test --grep compact branding|stadium sound|match layout|live milestones|crests|score markers|offline|keyboard-accessible|footer
+
+
+Running 18 tests using 2 workers
+
+(node:17122) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17121) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop] › tests/e2e.spec.ts:3:1 › live match, scorebook, insights, and keyboard-accessible sign-in work on this viewport (1.8s)
+  ✓   2 [mobile] › tests/e2e.spec.ts:3:1 › live match, scorebook, insights, and keyboard-accessible sign-in work on this viewport (1.8s)
+  ✓   4 [mobile] › tests/e2e.spec.ts:79:1 › the installed app shell reloads offline with its cached scorecard (1.7s)
+  ✓   3 [desktop] › tests/e2e.spec.ts:79:1 › the installed app shell reloads offline with its cached scorecard (1.8s)
+  ✓   6 [desktop] › tests/e2e.spec.ts:104:1 › footer has no local connection actions (613ms)
+  ✓   5 [mobile] › tests/e2e.spec.ts:104:1 › footer has no local connection actions (700ms)
+  ✓   7 [desktop] › tests/e2e.spec.ts:159:1 › crests load and only new boundaries and wickets trigger motion (1.9s)
+  ✓   8 [mobile] › tests/e2e.spec.ts:159:1 › crests load and only new boundaries and wickets trigger motion (1.8s)
+  ✓  10 [mobile] › tests/e2e.spec.ts:222:1 › score markers stay round on wrapped commentary and the bat logo loads (1.0s)
+  ✓   9 [desktop] › tests/e2e.spec.ts:222:1 › score markers stay round on wrapped commentary and the bat logo loads (1.4s)
+  ✓  11 [mobile] › tests/e2e.spec.ts:253:1 › live milestones and winners respect strike rotation, replay, ties and reduced motion (1.3s)
+  ✓  12 [desktop] › tests/e2e.spec.ts:253:1 › live milestones and winners respect strike rotation, replay, ties and reduced motion (1.3s)
+  ✓  14 [desktop] › tests/e2e.spec.ts:336:1 › match layout keeps mobile navigation visible and reading text legible (2.6s)
+  ✓  13 [mobile] › tests/e2e.spec.ts:336:1 › match layout keeps mobile navigation visible and reading text legible (3.3s)
+  ✓  16 [mobile] › tests/e2e.spec.ts:372:1 › stadium sound is opt-in, audible and limited to new foreground events (2.6s)
+  ✓  15 [desktop] › tests/e2e.spec.ts:372:1 › stadium sound is opt-in, audible and limited to new foreground events (3.3s)
+  ✓  17 [mobile] › tests/e2e.spec.ts:472:1 › compact branding and scrolling content have accessible keyboard targets (1.1s)
+  ✓  18 [desktop] › tests/e2e.spec.ts:472:1 › compact branding and scrolling content have accessible keyboard targets (1.5s)
+
+  18 passed (16.8s)

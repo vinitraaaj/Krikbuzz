@@ -1,0 +1,9 @@
+Public vinitraaaj/Krikbuzz 2026-12-21T16:55:56Z 165749007871117e2276f5b4d7579a692108fe2d commit days IST [ '2026-12-27', '2026-12-26', '2026-12-22', '2026-12-21' ]
+PENDING: commits on five dates
+Public file matches: README.md
+Public file matches: ARCHITECTURE.md
+Public file matches: .env.example
+Public file matches: docs/AI_USAGE.md
+Public file matches: server/app.ts
+Public file matches: server/hub.ts
+All 10 required HTTP route declarations plus WebSocket path and query names present.

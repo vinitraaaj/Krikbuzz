@@ -1,0 +1,9 @@
+Private chat reached both hubs
+{
+  pids: [ 1, 19 ],
+  commits: 8,
+  clients: 50,
+  elapsed: 296,
+  replay: [ 6, 7, 8 ]
+}
+Dropped publish recovered via SQLite

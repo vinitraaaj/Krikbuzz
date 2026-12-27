@@ -1,0 +1,17 @@
+key 200
+subscribe 200
+status 200
+Wicket alerts on for 15 minutes, even with the tab closed. Tap the bell to stop.
+status 200
+Closed all match tabs 155826
+Real wicket 155848
+Browser notifications [
+  {
+    tag: 'wicket-155848',
+    title: 'WICKET · Krikbuzz Live',
+    body: 'Rohit Sharma is out to Pat Cummins. 29/1 after 2.1 overs.'
+  }
+]
+PASS background push
+status 200
+unsubscribe 200

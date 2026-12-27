@@ -1,0 +1,11 @@
+krikbuzz-live 58.03MiB / 192MiB 0.23%
+krikbuzz-model 129MiB / 245MiB 112.29%
+0 unless-stopped
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1        48G  7.1G   41G  15% /
+select seq from matches [(155917,)]
+select count(*) from pending_calls [(0,)]
+select count(line) from prepared_commentary [(43,)]
+select count(*) from groq_calls where at>unixepoch()*1000-86400000 [(20,)]
+explain query plan select payload from balls where match_id='demo' and seq>100000 order by seq limit 100 [(5, 0, 0, 'SEARCH balls USING INDEX sqlite_autoindex_balls_1 (match_id=? AND seq>?)')]
+cached 100 rows mean ms 1.5572620602324605
