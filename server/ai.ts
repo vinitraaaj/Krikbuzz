@@ -115,8 +115,11 @@ export function factualCommentaryCandidates(
 export function locallyAbusive(text: string): boolean {
   const normalized = text
     .normalize('NFKC')
+    .replace(/\p{Cf}/gu, '')
     .toLowerCase()
     .replace(/[013@$]/g, (c) => ({ '0': 'o', '1': 'i', '3': 'e', '@': 'a', $: 's' })[c]!);
+  if (/\b(?:ch[uo]+tiy[ae]|m[a@]darch[o0]d|bh?encho+d)\b|चूतिया|मादरचोद|बहनचोद/u.test(normalized))
+    return true;
   return /\b(fuck(?:ing|er|ers|ed|s)?|shit(?:ty|head|s)?|bitch(?:es)?|asshole|bastard|idiot|moron|stupid|nigg\w*|fagg\w*|retard\w*)\b|\bf[\s._-]*u[\s._-]*c[\s._-]*k(?:ing|er|ers|ed|s)?\b|\bf[*•]ck(?:ing|er|ers|ed|s)?\b|\b(kill|murder|rape)\s+(yourself|urself|you|him|her|them)\b|\bkys\b/i.test(
     normalized,
   );
