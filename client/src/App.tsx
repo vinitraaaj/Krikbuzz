@@ -210,7 +210,7 @@ export default function App() {
       </a>
       <header className="site-header">
         <div className="header-inner">
-          <a className="brand" href="/">
+          <a className="brand" href="/" aria-label="Krikbuzz Live home">
             <img className="brand-icon" src="/icon.svg?v=6" alt="" />
             <span>
               krikbuzz<span className="brand-live">live</span>
@@ -257,7 +257,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main" className="page-shell" data-view={section}>
+      <main id="main" tabIndex={0} className="page-shell" data-view={section}>
         <div className="page-intro">
           <div>
             <h1>

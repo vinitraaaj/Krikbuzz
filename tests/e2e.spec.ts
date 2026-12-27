@@ -468,3 +468,16 @@ test('stadium sound is opt-in, audible and limited to new foreground events', as
   await expect(page.locator('.hit-6')).toBeVisible();
   expect((await probe()).log).toHaveLength(8);
 });
+
+test('compact branding and scrolling content have accessible keyboard targets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Krikbuzz Live home' })).toBeVisible();
+  await page.locator('.mobile-match-nav a[href="#rankings"]').click();
+  const region = page.locator('main[data-view="rankings"]');
+  await expect(region).toHaveAttribute('tabindex', '0');
+  await region.focus();
+  await expect(region).toBeFocused();
+});
