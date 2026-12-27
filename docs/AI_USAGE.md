@@ -52,3 +52,7 @@ Codex adapted the SmolLM2 worker to generate nine constrained predicates in a si
 ## Contract audit
 
 Codex checked first-publication timing, found the three-second interval left no scheduling margin and changed the server cap and client estimate to 2.6 seconds. The public timing probe uses stored creation timestamps. Fan-out tests measure a separate network delay.
+
+## December 27 readiness review
+
+Codex assisted with test design, debugging, implementation, evidence review and report writing. Real VPS calls were checked against stored deliveries and innings. A private Groq moderation test used the existing server-side budget. The question bank exposed target-versus-runs-needed confusion. Other corrections covered unsupported scopes, Unicode moderation, API payload errors and keyboard accessibility. Synthetic test events and mock provider tests are distinguished from live evidence in the verification ledger.

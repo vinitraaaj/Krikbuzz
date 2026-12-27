@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre built around an ordered, replayable ball feed. An always-running India–Australia exhibition drives the scorecard, prediction game, fan conversation, and grounded match questions.
 
-**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Latest brief audit](docs/BRIEF-AUDIT.md) and [validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. A private SmolLM2 model on the VPS generates delivery calls and innings highlights. [Groq](docs/VPS.md#groq) handles moderation and question intent.
+**Live demo** · [Open Krikbuzz](https://krikbuzz.129.154.242.239.sslip.io/). The fresh Oracle deployment passed public desktop, mobile and 50-client tests. [Latest brief audit](VERIFICATION_REPORT.md) and [validation results](docs/VALIDATION.md) cover HTTPS, replay and persistence. A private SmolLM2 model on the VPS generates delivery calls and innings highlights. [Groq](docs/VPS.md#groq) handles moderation and question intent.
 
 **Stack:** React + TypeScript + Vite; Express + native WebSockets; SQLite in WAL mode; an OpenAI-compatible LLM provider. One service serves the web app, API, simulator, and WebSocket endpoint from the same origin.
 
@@ -101,3 +101,15 @@ The final walkthrough should cover the full codebase, with particular attention 
 Tap the bell in the header and grant notifications. This browser receives wicket alerts for 15 minutes, even after the match tab closes. Tap again to stop early. Each device opts in separately. The demo loops indefinitely, so alerts expire automatically. Delivery depends on browser and OS notification settings. For iOS or iPadOS 16.4 or newer, install the site on the Home Screen and open it there.
 
 Run `node scripts/verify-webpush.mjs` with Chrome installed for an opt-in live test. It registers a disposable subscription, closes the match tab, waits up to four minutes for a wicket and checks the service worker's notifications. It removes the test registration afterward.
+
+## December 27 release checks
+
+[Verification](VERIFICATION_REPORT.md) · [Latency and capacity](PERFORMANCE_REPORT.md) · [Security](SECURITY_REPORT.md) · [Walkthrough](INTERVIEW_GUIDE.md) · [Submission](SUBMISSION_CHECKLIST.md)
+
+[Mobile](docs/evidence/390x844.png) · [Tablet](docs/evidence/768x1024.png) · [Mobile destinations](docs/evidence/states.png)
+
+![Desktop match centre](docs/evidence/1280x720.png)
+
+Node creates SQLite tables and indexes on first start. Keep the data directory across upgrades. No migration CLI is required. Use one simulator owner. The browser consumes same-origin REST and /ws. See [contract](docs/CONTRACT.md) and [architecture](ARCHITECTURE.md). Local runs without credentials use simulated match data and fallback text. The hosted service uses constrained VPS inference and a bounded Groq adapter. Chat can be unavailable if moderation runs out of budget. Restarts interrupt play.
+
+Run npm run check, then PLAYWRIGHT_CHANNEL=chrome npm run test:e2e with Chrome installed and E2E_URL unset. For a private performance test run node --import tsx scripts/measure.mjs local 50. The production HTTP audit script creates a real account and prediction. Use it only with permission. Keep scripts/private-chat.ts in its own capped container with the existing budget ledger. Running a second Node process inside the serving container can stall live deliveries.

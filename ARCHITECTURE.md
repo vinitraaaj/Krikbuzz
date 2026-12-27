@@ -1,12 +1,12 @@
 # Architecture
 
-Krikbuzz Live uses one TypeScript service and one durable SQLite database. This makes the simulator the sole writer and keeps deployment small while meeting the 50-fan evaluation scenario. The client, API, and WebSocket connection share an origin.
+Krikbuzz Live uses one TypeScript service and one durable SQLite database. One API process owns writes and its simulator owns ball generation and keeps deployment small while meeting the 50-fan evaluation scenario. The client, API, and WebSocket connection share an origin.
 
 ```mermaid
 flowchart LR
   Browser[React mobile web app] -->|HTTP + bearer token| API[Express API]
   Browser <-->|ordered ball / chat / leaderboard events| Hub[WebSocket hub]
-  Timer[3-second simulator] --> Engine[Pure cricket engine]
+  Timer[2.6-second simulator] --> Engine[Pure cricket engine]
   Engine -->|transaction: ball + snapshot + settlement| DB[(SQLite WAL on persistent disk)]
   DB -->|committed delivery| Hub
   API --> DB
@@ -91,3 +91,13 @@ After the delivery transaction commits and the hub publishes the ball, each wick
 ## Private Redis experiment
 
 The [separate test harness](docs/ROUND2.md) connects the writer's Hub to a Redis publisher. A second Node process subscribes via a Unix socket and runs a WebSocket-only Hub on loopback. The two processes share one SQLite WAL file. Each commit signal tells the subscriber to read durable balls after its cursor. A two-second poll repairs missing signals. Each socket ignores notifications already covered by its replay cutoff. Chat, commentary updates, summaries and leaderboard events travel as transient messages. Viewer counts are process-local. The relay has no API or simulator and production never starts it. A Redis outage can exceed the one-second goal during recovery.
+
+## Browser and deployment boundaries
+
+React renders the scoreboard and hash destinations in client/src/App.tsx. client/src/api.ts orders socket events, fills gaps from REST and caches the last public match snapshot. public/sw.js versions the shell independently. A fresh fan starts near the head. Returning fans replay from their saved cursor. The browser can opt into audio, speech and wicket notifications independently.
+
+Nginx terminates HTTPS and upgrades /ws on the same host. One Docker API listener maps to loopback port 3101. Its read-only release, writable /data SQLite volume, private Groq key and private model socket have distinct mounts. The service does not need a developer laptop. The optional Redis relay is separate from production.
+
+Sessions reference users. Predictions reference users and identify the match, cycle, innings and over. Chat references its author. The composite balls primary key orders replay. Summaries have a separate match/cycle/innings key. These are logical links to demo, not foreign keys to every delivery. Store startup uses idempotent schema creation. There is one synchronous SQLite handle per Store and no connection pool. Future schema changes need explicit migrations.
+
+scripts/vps-update.sh validates the archive and backup, stops the previous writer, checks the new service and restores the previous container on a staging failure. Restart can leave a delivery gap. A live process can still stop ticking after a storage error. Monitor the sequence as well as process health. See PERFORMANCE_REPORT.md for the measured limits.
