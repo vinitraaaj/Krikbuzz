@@ -1,0 +1,15 @@
+End 155928 2591 1
+Summary 155928 ai [
+  'After 5.0 overs, India finished on 57/1. Australia need 58 to win.',
+  'With 36 off 16 balls, Rohit Sharma top-scored.',
+  '5 fours and 2 sixes accounted for 32 runs.'
+]
+End 155956 2591 2
+Summary 155956 ai [
+  'After 4.4 overs, Australia had 59/1. Australia won by 9 wickets.',
+  'Travis Head top-scored with 31 off 17 balls.',
+  '4 fours and 3 sixes accounted for 34 runs.'
+]
+Validated 155928 initial ai
+Validated 155956 initial ai
+PASS live events, REST, three facts, mobile display and reload

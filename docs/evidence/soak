@@ -1,0 +1,8 @@
+{"seq":19,"clients":0,"rss":77422008,"heap":21323296,"bytes":278528,"listeners":1,"maxLag":12.599295}
+{"seq":317,"clients":50,"rss":81962968,"heap":24195544,"bytes":1187840,"listeners":1,"maxLag":21.725183}
+{"seq":359,"clients":50,"rss":82700296,"heap":32748808,"bytes":1335296,"listeners":1,"maxLag":21.725183}
+{"seq":402,"clients":50,"rss":83060744,"heap":29430600,"bytes":1478656,"listeners":1,"maxLag":21.725183}
+{"seq":444,"clients":50,"rss":83601512,"heap":32658776,"bytes":1589248,"listeners":1,"maxLag":21.725183}
+{"seq":486,"clients":50,"rss":84273352,"heap":23778720,"bytes":1716224,"listeners":1,"maxLag":21.725183}
+{"seq":529,"clients":50,"rss":85289160,"heap":35392648,"bytes":1871872,"listeners":1,"maxLag":21.725183}
+{"seq":531,"clients":0,"rss":85485768,"heap":36402752,"bytes":1875968,"listeners":1,"maxLag":21.725183}
