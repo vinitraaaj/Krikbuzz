@@ -34,3 +34,5 @@ Sound generated the crowd bed, bat impacts, stump clatter and fan reactions as o
 Only fresh foreground deliveries trigger effects. Reconnect replay stays silent, and the mix pauses while dictating or away from the tab. A winning boundary keeps its impact and uses the result reaction. Quiet balls leave the crowd bed alone. Match results, milestones, wickets and boundaries take priority over over-end applause.
 
 Local checks passed 61 unit and integration tests and 22 browser checks. Analyser nodes measured nonzero output from both channels in Chrome and phone emulation. Tests also cover muted startup, replay, volume, hidden tabs, and wicket and boundary cues. Physical speaker playback is unverified.
+
+Production verification on release 464c6e8 passed 16 read-only browser checks. The live simulator triggered the ambience loop, bat impact and six reaction. The mixer showed no page overflow or configured axe violations at widths of 320, 390, 768, 1200 and 1440 pixels. Other delivery combinations were tested with private browser fixtures.
