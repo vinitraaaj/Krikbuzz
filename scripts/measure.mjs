@@ -69,7 +69,7 @@ try {
   const first = (await head()) + 1;
   const seq = Array.from({ length: 5 }, (_, i) => first + i);
   if (app)
-    for (const s of seq) {
+    for (let i = 0; i < seq.length; i++) {
       app.tick();
       await delay(250);
     }
