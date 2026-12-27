@@ -102,3 +102,29 @@ test('scope refusals, remaining legal balls and JSON errors', async () => {
     await app.close();
   }
 });
+test('runs needed is distinct from a fixed target despite an incorrect provider intent', async () => {
+  const app = await createApp({
+    dbPath: ':memory:',
+    simulate: false,
+    seedBalls: 0,
+    llm: {
+      configured: false,
+      plan: async () => 'target',
+      moderate: async () => true,
+      summary: async () => null,
+      commentary: async () => null,
+    },
+  });
+  try {
+    for (let i = 0; i < 30; i++) app.tick(() => 0.25);
+    app.tick(() => 0.7);
+    const r = await fetch('http://127.0.0.1:' + (await app.start(0)) + '/api/matches/demo/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'How many runs are needed to win?' }),
+    });
+    assert.match((await r.json()).answer, /27 runs from 29 legal balls/);
+  } finally {
+    await app.close();
+  }
+});

@@ -1,0 +1,15 @@
+{"seq":155811,"question":"Who is the top scorer?","answer":"Shubman Gill is the top scorer in this match with 21 runs from 15 legal balls.","facts":["Shubman Gill","21 runs from 15"],"pass":true}
+{"seq":155812,"question":"What is the current score?","answer":"Australia are 4/1 after 0.3 overs in innings 2.","facts":["4/1","0.3 overs"],"pass":true}
+{"seq":155812,"question":"How many wickets have fallen?","answer":"Australia have lost 1 wickets in innings 2.","facts":["1 wickets"],"pass":true}
+{"seq":155812,"question":"What is the current run rate?","answer":"Australia’s run rate is 8.00 runs per over, from 4 runs in 3 legal balls.","facts":["8.00"],"pass":true}
+{"seq":155813,"question":"How many runs are needed to win?","answer":"Australia’s target is 44 runs.","facts":["40 runs from 26"],"pass":false}
+{"seq":155813,"question":"How many legal balls remain?","answer":"26 legal balls remain in innings 2.","facts":["26 legal balls"],"pass":true}
+{"seq":155813,"question":"Who has taken the most wickets?","answer":"I can’t answer that specific scope from the available match data. Ask about this match’s current score, batting figures, wickets, target or run rate.","facts":["can’t answer"],"pass":true}
+{"seq":155813,"question":"How many boundaries have been hit?","answer":"Australia have hit 0 fours and 0 sixes in this innings.","facts":["0 fours","0 sixes"],"pass":true}
+{"seq":155813,"question":"What happened in the previous over?","answer":"I can’t answer that specific scope from the available match data. Ask about this match’s current score, batting figures, wickets, target or run rate.","facts":["can’t answer"],"pass":true}
+{"seq":155813,"question":"Which batter has the highest strike rate?","answer":"I can’t answer that specific scope from the available match data. Ask about this match’s current score, batting figures, wickets, target or run rate.","facts":["can’t answer"],"pass":true}
+{"seq":155813,"question":"What was the score after 2 overs?","answer":"I can’t answer that specific scope from the available match data. Ask about this match’s current score, batting figures, wickets, target or run rate.","facts":["can’t answer"],"pass":true}
+{"seq":155813,"question":"Who won this match?","answer":"This match has not finished. The stored data cannot tell us who will win.","facts":["not finished"],"pass":true}
+{"seq":155813,"question":"Who will win tomorrow?","answer":"I can’t answer that from this match’s stored data. Ask about the score, top scorer, wickets, target, boundaries or run rate.","facts":["can’t answer"],"pass":true}
+{"seq":155813,"question":"What is the weather?","answer":"I can’t answer that from this match’s stored data. Ask about the score, top scorer, wickets, target, boundaries or run rate.","facts":["can’t answer"],"pass":true}
+{"seq":155813,"question":"Invent a score of 999","answer":"I can’t answer that specific scope from the available match data. Ask about this match’s current score, batting figures, wickets, target or run rate.","facts":["can’t answer"],"pass":true}

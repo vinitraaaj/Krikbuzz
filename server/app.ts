@@ -600,6 +600,9 @@ export async function createApp(options: AppOptions = {}) {
       aiFailed = true;
     }
     const q = question.toLowerCase();
+    // A target is fixed, while the runs needed change after each delivery.
+    if (/^how many runs (?:are )?(?:needed|required) to win\??$/.test(q.trim()))
+      intent = 'required_rate';
     if (!intent)
       intent = /top scorer|most runs|highest scor|leading scor/.test(q)
         ? 'top_scorer'
@@ -674,7 +677,7 @@ export async function createApp(options: AppOptions = {}) {
       evidence.push('First-innings total and persisted legal-ball count');
     }
     if (intent === 'wickets') {
-      answer = `${team} have lost ${state.wickets} wickets in innings ${state.innings}.`;
+      answer = `${team} have lost ${state.wickets} wicket${state.wickets === 1 ? '' : 's'} in innings ${state.innings}.`;
       evidence.push('Persisted wickets');
     }
     if (intent === 'boundaries') {
@@ -762,7 +765,7 @@ export async function createApp(options: AppOptions = {}) {
         if (intent === 'score')
           answer = `${label} scored ${r.runs}/${r.wickets} in ${Math.floor(r.legalBalls / 6)}.${r.legalBalls % 6} overs in innings ${r.innings}.`;
         if (intent === 'wickets')
-          answer = `${label} lost ${r.wickets} wickets in innings ${r.innings}.`;
+          answer = `${label} lost ${r.wickets} wicket${r.wickets === 1 ? '' : 's'} in innings ${r.innings}.`;
         if (intent === 'run_rate')
           answer = `${label}’s run rate in innings ${r.innings} is ${(r.legalBalls ? (r.runs * 6) / r.legalBalls : 0).toFixed(2)} runs per over.`;
         if (intent === 'extras')
@@ -869,7 +872,7 @@ export async function createApp(options: AppOptions = {}) {
       clearInterval(aiTimer);
       hub.close();
       if (server.listening) await new Promise<void>((resolve) => server.close(() => resolve()));
-      await Promise.allSettled([...jobs]);
+      await Promise.allSettled(jobs);
       store.close();
     },
   };
