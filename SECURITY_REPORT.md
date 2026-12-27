@@ -1,0 +1,18 @@
+# Security review · 27 December 2026
+
+Scope covers defensive code review, dependency and history checks and normal contract tests. No penetration test or independent certification. No observed credential disclosure. See [evidence](docs/evidence).
+
+|Priority|Observation|Action and residual risk|
+|---|---|---|
+|High availability|An extra Node process pushed the serving container to 186.5/192 MiB. Four long gaps overlapped this experiment.|Stopped the helper. scripts/private-chat.ts now refuses the release mount or model socket environment. Verified in a separate capped container. Never run the helper in the public container.|
+|Medium abuse|Hidden formatting characters evaded local moderation. Hindi and Hinglish coverage was limited.|Normalize NFKC, strip format characters and add explicit common terms. Local fixtures and private Groq moderation passed. No finite list covers every language. Without a configured provider, local development is rules only. Hosted Groq failures return 503.|
+|Medium correctness|Model intent confused target and chase. A past-over query could return a current score.|Use explicit chase handling and decline unsupported slices. 15/15 final snapshot checks. Unknown phrasing can still select a wrong scope.|
+|Low API|The general error handler could turn an oversized body into a 500.|Local regression confirms 413 for oversized JSON and 400 for malformed JSON.|
+|Residual availability|Shared demo account, per-IP in-memory throttles and a bounded Groq budget.|Per-user chat attempt history persists. Other throttles reset on restart. High demand can deny hosted moderation. Keep admin separate and monitor provider and disk limits.|
+
+## Evidence and limits
+
+- server/auth.ts uses salted scrypt and opaque random bearer sessions with stored SHA-256 digests. tests/api.test.ts and tests/readiness.test.ts exercise role assignment, bad passwords, fan/admin separation, logout and database expiry. Production signup, demo login and fan denials appear in [HTTP](docs/evidence/http). A successful admin simulation ran only in an isolated process. No production admin secret was retrieved.
+- SQLite statements bind values. Registration picks validated fields. The browser sends an explicit Authorization header and keeps auth in sessionStorage, so script execution on the origin remains a risk. The versioned service worker caches shell assets separately. React renders chat as text. Helmet, the 8 KiB Express limit, origin checks and 4 KiB inbound socket limit are code controls. Public score sockets allow clients without an Origin. No claim of exhaustive injection, CSRF, CORS, ownership or hostile-client testing.
+- [Offline scanner](scripts/history-check.py) examines all reachable Git objects across local refs and dist/release files for common tokens, private keys, credential URLs and assigned secrets. Initial six flags were three empty example assignments crossing newlines and three revisions of an explicitly dummy test string. Restricted whitespace to a line and excluded just that literal. Gitleaks was unavailable. A pattern scan cannot cover arbitrary secrets, external forks or unreachable history. The public demo password is intentional. Keep .env, SQLite, VAPID, SSH and provider credentials out of Git. Rotate any confirmed exposure immediately, revoke sessions and coordinate any history rewrite separately.
+- npm audit covers npm advisories only. Host packages, Docker images, cloud IAM, full logs and third-party billing entitlements were not exhaustively inspected. The serving process uses a read-only application mount, persistent data, a loopback port and private model IPC. No firewall or account changes were made. The older detached volume was untouched.
