@@ -1,0 +1,13 @@
+/api/auth/signup 201
+/api/auth/login 200
+/api/matches/demo/simulate 401
+/api/matches/demo/simulate 403
+/api/auth/login 200
+/api/matches/demo/simulate 200
+/api/matches/demo/chat 422
+/api/matches/demo/chat 201
+/api/matches/demo/chat 422
+/api/matches/demo/chat 422
+/api/matches/demo/chat 422
+/api/matches/demo/chat 429
+Only the permitted comment reached storage and WebSocket
