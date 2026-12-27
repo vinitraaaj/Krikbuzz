@@ -24,3 +24,13 @@ After the wording change, all 12 public checks passed again. The configured axe 
 The desktop layout groups score, batters and bowling across the top. On phones the score sits between both crests, with separate rows for the header, scrolling content and section links. The recent deliveries remain available in the over and commentary feed.
 
 The local Chrome suite passed 20 checks. The deployed frontend passed 14 read-only checks including mobile navigation, text size, offline reload and private animation fixtures. Public previews covered widths of 320, 390, 768, 844, 960, 1200 and 1470 CSS pixels. The configured axe scan returned zero violations for Live, Commentary, Scorecard and Insights at 375 and 1440 pixels. These were browser emulations. Physical devices and other browser engines remain unverified.
+
+## Stadium audio
+
+Use the speaker beside the wicket bell to enable audio for this tab. The sliders appear after the first load. The crowd and match reactions have independent levels. The speaker mutes both. A reload starts silent.
+
+Sound generated the crowd bed, bat impacts, stump clatter and fan reactions as one original recording. The browser downloads the 449 kB MP3 from this site only after opt-in. Web Audio crossfades the loop and schedules short samples from the same decoded recording. No remote inference, sound API, microphone or server-side audio processing is needed during playback.
+
+Only fresh foreground deliveries trigger effects. Reconnect replay stays silent, and the mix pauses while dictating or away from the tab. A winning boundary keeps its impact and uses the result reaction. Quiet balls leave the crowd bed alone. Match results, milestones, wickets and boundaries take priority over over-end applause.
+
+Local checks passed 61 unit and integration tests and 22 browser checks. Analyser nodes measured nonzero output from both channels in Chrome and phone emulation. Tests also cover muted startup, replay, volume, hidden tabs, and wicket and boundary cues. Physical speaker playback is unverified.
