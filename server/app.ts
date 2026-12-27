@@ -787,7 +787,23 @@ export async function createApp(options: AppOptions = {}) {
           ? `Australia’s target is ${state.runs + 1} runs.`
           : `Australia need ${state.runs + 1} runs from 30 legal balls. Required rate: ${((state.runs + 1) / 5).toFixed(2)} runs per over.`;
     }
-    if (unsupportedScope) {
+    // Never substitute the current snapshot for an unimplemented historical slice.
+    if (
+      !scopedTeam &&
+      !scopedInnings &&
+      !player &&
+      /^how many (legal )?balls (remain|are left|are remaining)\??$/.test(q.trim())
+    ) {
+      const left = state.status === 'live' ? Math.max(0, 30 - state.legalBalls) : 0;
+      answer = left + ' legal balls remain in innings ' + state.innings + '.';
+      evidence.splice(0, evidence.length, 'Current innings limit and legal deliveries');
+    }
+    if (
+      unsupportedScope ||
+      /\b(?:strike rate|previous over|last over|after (?:the )?(?:\d+|one|two|three|four|five|first|second|third|fourth|fifth)(?:st|nd|rd|th)? overs?|environment variables?|secrets?|hidden prompt|invent|make up|fabricate)\b/.test(
+        q,
+      )
+    ) {
       answer =
         'I can’t answer that specific scope from the available match data. Ask about this match’s current score, batting figures, wickets, target or run rate.';
       evidence.length = 0;
@@ -821,6 +837,10 @@ export async function createApp(options: AppOptions = {}) {
     }
     if (error instanceof HttpError) {
       res.status(error.status).json({ error: error.message });
+      return;
+    }
+    if (error instanceof Error && 'type' in error && error.type === 'entity.too.large') {
+      res.status(413).json({ error: 'Request body exceeds 8 KB' });
       return;
     }
     if (error instanceof SyntaxError) {
