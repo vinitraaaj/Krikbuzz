@@ -31,10 +31,11 @@ if (process.argv[2] === 'relay') {
   function connect(port: number, since = 0) {
     const ws = new WebSocket('ws://127.0.0.1:' + port + '/ws?matchId=demo&since=' + since);
     clients.push(ws);
-    const fan = { ws, balls: [] as number[], boards: 0, ready: false };
+    const fan = { ws, balls: [] as number[], boards: 0, chats: 0, ready: false };
     ws.onmessage = (e) => {
       const event = JSON.parse(e.data);
       if (event.type === 'ball') fan.balls.push(event.seq);
+      if (event.type === 'chat' && event.message.text === 'Private match') fan.chats++;
       if (event.type === 'leaderboard') fan.boards++;
       if (event.type === 'replay_complete') fan.ready = true;
     };
@@ -50,6 +51,21 @@ if (process.argv[2] === 'relay') {
     const elapsed = Date.now() - started;
     assert.ok(elapsed < 1000);
     for (const fan of fans) assert.deepEqual(fan.balls, [1, 2, 3, 4, 5]);
+    const origin = 'http://127.0.0.1:' + port;
+    const login = await fetch(origin + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'fan@krikbuzz.local', password: 'Matchday2026!' }),
+    });
+    const { token } = await login.json();
+    const sent = await fetch(origin + '/api/matches/demo/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', authorization: 'Bearer ' + token },
+      body: JSON.stringify({ text: 'Private match' }),
+    });
+    assert.equal(sent.status, 201);
+    await until(() => fans.every((f) => f.chats === 1));
+    console.log('Private chat reached both hubs');
     fans[1].ws.close();
     server.tick();
     server.tick();
