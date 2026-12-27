@@ -1,0 +1,41 @@
+
+> krikbuzz-live@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:18748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18770) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 24 tests using 2 workers
+
+(node:18792) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18791) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [desktop] › tests/e2e.spec.ts:3:1 › live match, scorebook, insights, and keyboard-accessible sign-in work on this viewport (789ms)
+  ✓   1 [mobile] › tests/e2e.spec.ts:3:1 › live match, scorebook, insights, and keyboard-accessible sign-in work on this viewport (846ms)
+  ✓   3 [desktop] › tests/e2e.spec.ts:35:1 › a fan can register, ask a grounded question, submit a prediction, and chat (1.1s)
+  ✓   4 [mobile] › tests/e2e.spec.ts:35:1 › a fan can register, ask a grounded question, submit a prediction, and chat (1.1s)
+  ✓   5 [desktop] › tests/e2e.spec.ts:92:1 › the installed app shell reloads offline with its cached scorecard (475ms)
+  ✓   6 [mobile] › tests/e2e.spec.ts:92:1 › the installed app shell reloads offline with its cached scorecard (607ms)
+  ✓   7 [desktop] › tests/e2e.spec.ts:117:1 › footer has no local connection actions (423ms)
+  ✓   8 [mobile] › tests/e2e.spec.ts:117:1 › footer has no local connection actions (617ms)
+  ✓   9 [desktop] › tests/e2e.spec.ts:125:1 › initial loading, request failure, retry and empty commentary (648ms)
+  ✓  10 [mobile] › tests/e2e.spec.ts:125:1 › initial loading, request failure, retry and empty commentary (665ms)
+  ✓  11 [desktop] › tests/e2e.spec.ts:149:1 › simulated recognition fills a question and allows keyboard submission (734ms)
+  ✓  12 [mobile] › tests/e2e.spec.ts:149:1 › simulated recognition fills a question and allows keyboard submission (675ms)
+  ✓  13 [desktop] › tests/e2e.spec.ts:172:1 › crests load and only new boundaries and wickets trigger motion (512ms)
+  ✓  14 [mobile] › tests/e2e.spec.ts:172:1 › crests load and only new boundaries and wickets trigger motion (708ms)
+  ✓  15 [desktop] › tests/e2e.spec.ts:235:1 › score markers stay round on wrapped commentary and the bat logo loads (679ms)
+  ✓  17 [desktop] › tests/e2e.spec.ts:266:1 › live milestones and winners respect strike rotation, replay, ties and reduced motion (677ms)
+  ✓  16 [mobile] › tests/e2e.spec.ts:235:1 › score markers stay round on wrapped commentary and the bat logo loads (1.3s)
+  ✓  19 [mobile] › tests/e2e.spec.ts:266:1 › live milestones and winners respect strike rotation, replay, ties and reduced motion (707ms)
+  ✓  18 [desktop] › tests/e2e.spec.ts:349:1 › match layout keeps mobile navigation visible and reading text legible (2.7s)
+  ✓  20 [mobile] › tests/e2e.spec.ts:349:1 › match layout keeps mobile navigation visible and reading text legible (2.7s)
+  ✓  21 [desktop] › tests/e2e.spec.ts:385:1 › stadium sound is opt-in, audible and limited to new foreground events (1.6s)
+  ✓  23 [desktop] › tests/e2e.spec.ts:485:1 › compact branding and scrolling content have accessible keyboard targets (410ms)
+  ✓  22 [mobile] › tests/e2e.spec.ts:385:1 › stadium sound is opt-in, audible and limited to new foreground events (1.4s)
+  ✓  24 [mobile] › tests/e2e.spec.ts:485:1 › compact branding and scrolling content have accessible keyboard targets (514ms)
+
+  24 passed (16.5s)
