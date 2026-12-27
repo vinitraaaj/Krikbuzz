@@ -368,3 +368,103 @@ test('match layout keeps mobile navigation visible and reading text legible', as
     await expect.poll(() => main.evaluate((el) => el.scrollTop)).toBe(0);
   }
 });
+
+test('stadium sound is opt-in, audible and limited to new foreground events', async ({ page }) => {
+  const audioRequests: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('.mp3')) audioRequests.push(r.url());
+  });
+  await page.addInitScript(() => {
+    const log: number[] = [];
+    const meters: AnalyserNode[] = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      log.push(args[1] ?? 0);
+      return start.apply(this, args);
+    };
+    const connect = AudioNode.prototype.connect;
+    // Listen on a parallel analyser branch without changing the application output.
+    AudioNode.prototype.connect = function (this: AudioNode, dest: AudioNode, ...ports: number[]) {
+      if (dest instanceof AudioDestinationNode) {
+        const meter = this.context.createAnalyser();
+        Reflect.apply(connect, this, [meter]);
+        meters.push(meter);
+      }
+      return Reflect.apply(connect, this, [dest, ...ports]);
+    } as typeof connect;
+    Object.assign(window, {
+      probe: () => ({
+        log,
+        levels: meters.map((m) => {
+          const data = new Float32Array(m.fftSize);
+          m.getFloatTimeDomainData(data);
+          return Math.max(...data.map(Math.abs));
+        }),
+      }),
+    });
+  });
+  const probe = () =>
+    page.evaluate(() =>
+      (window as unknown as { probe: () => { log: number[]; levels: number[] } }).probe(),
+    );
+  const { balls } = await (await page.request.get('/api/matches/demo/stats')).json();
+  const sample = balls.at(-1);
+  sample.state.status = 'live';
+  sample.state.batters.find((b: { id: string }) => b.id === sample.batterId).runs = 14;
+  let send!: (msg: object) => void;
+  let seq = 0;
+  await page.routeWebSocket('**/ws**', (socket) => {
+    seq = Number(new URL(socket.url()).searchParams.get('since'));
+    send = (msg) => socket.send(JSON.stringify(msg));
+  });
+  await page.goto('/');
+  await expect.poll(() => typeof send).toBe('function');
+  const ball = (batRuns: number) =>
+    send({
+      type: 'ball',
+      seq: ++seq,
+      ball: {
+        ...sample,
+        seq,
+        batRuns,
+        kind: batRuns === 4 ? 'four' : batRuns === 6 ? 'six' : 'wicket',
+      },
+    });
+  expect(audioRequests).toHaveLength(0);
+  const toggle = page.locator('.sound-toggle');
+  await toggle.click();
+  const settings = page.getByRole('button', { name: 'Sound settings' });
+  await expect(settings).toBeVisible();
+  ball(6);
+  send({ type: 'replay_complete', seq });
+  await expect.poll(async () => (await probe()).levels[0]).toBeGreaterThan(0.001);
+  expect((await probe()).log).toEqual([1]);
+  expect(audioRequests).toHaveLength(1);
+  ball(4);
+  await expect.poll(async () => (await probe()).levels[1]).toBeGreaterThan(0.001);
+  ball(6);
+  await expect.poll(async () => (await probe()).log).toContain(25.04);
+  ball(0);
+  await expect
+    .poll(async () => (await probe()).log)
+    .toEqual([1, 14.08, 20.29, 14.08, 25.04, 18.84, 20.27]);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  ball(4);
+  await expect.poll(async () => (await probe()).levels).toEqual([0, 0]);
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(async () => (await probe()).log.length).toBe(8);
+  await settings.click();
+  await page.getByRole('slider', { name: 'Crowd ambience' }).press('Home');
+  await expect.poll(async () => (await probe()).levels[0]).toBeLessThan(0.0001);
+  await page.getByRole('button', { name: 'Mute all sounds' }).click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  ball(6);
+  await expect(page.locator('.hit-6')).toBeVisible();
+  expect((await probe()).log).toHaveLength(8);
+});
