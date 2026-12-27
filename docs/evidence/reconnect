@@ -1,0 +1,2 @@
+common live frames 250 seq 155671 155675 p50 p95 max 28 36 84 RTT 36 hubs { unlabelled: 50 }
+reconnected [ 155676, 155677, 155678 ] REST 9
