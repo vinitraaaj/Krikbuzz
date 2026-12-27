@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
 import { WebSocket } from 'ws';
@@ -6,6 +7,10 @@ import { createApp } from '../server/app.js';
 import { Store } from '../server/store.js';
 import { GroqProvider } from '../server/groq.js';
 import { locallyAbusive } from '../server/ai.js';
+assert(
+  !existsSync('/app/server.mjs') && !process.env.COMMENTARY_SOCKET,
+  'Use a separate memory-limited test container without the production release or model mount',
+);
 // Use only the real quota ledger. All users, sessions and chat live in memory.
 assert.ok(process.env.DATABASE_PATH && process.env.GROQ_KEY_FILE);
 const ledger = new Store(process.env.DATABASE_PATH);
