@@ -34,6 +34,7 @@ import type {
   ChatMessage,
   LeaderboardEntry,
   Match,
+  Prediction,
   PredictionWindow,
 } from '../../shared/types';
 import { api, post, readAuth, saveAuth, useLiveMatch, type Connection, type Summary } from './api';
@@ -824,6 +825,12 @@ function Predictions({
 }) {
   const [window, setWindow] = useState<PredictionWindow | null>(null);
   const windowIdentity = useRef('');
+  const [receipt, setReceipt] = useState<Prediction | null>(null);
+  const accepted =
+    receipt && receipt.userId === auth?.user.id && receipt.cycle === window?.cycle ? receipt : null;
+  const sameOver =
+    accepted && accepted.innings === window?.innings && accepted.over === window?.over;
+  const pick = window?.prediction ?? (sameOver ? accepted : null);
   const [bucket, setBucket] = useState<Bucket | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -858,21 +865,27 @@ function Predictions({
     setBusy(true);
     setError('');
     try {
-      await post(
+      const { prediction } = await post<{ prediction: Prediction }>(
         '/api/matches/demo/predictions',
         { cycle: window.cycle, innings: window.innings, over: window.over, bucket },
         auth.token,
       );
-      setWindow(await api<PredictionWindow>('/api/matches/demo/predictions', {}, auth.token));
+      // A new delivery can move the window while this POST is in flight.
+      // Keep the server's receipt independent of the next available over.
+      setReceipt(prediction);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : 'Could not save your prediction.');
     } finally {
       setBusy(false);
     }
   }
-  const locked = Boolean(window?.prediction);
+  const locked = Boolean(pick);
   return (
-    <section id="predictions" className="prediction-card">
+    <section
+      id="predictions"
+      className="prediction-card"
+      data-window={window && [window.cycle, window.innings, window.over].join('-')}
+    >
       <div className="prediction-heading">
         <span className="prediction-icon">
           <Zap size={17} fill="currentColor" />
@@ -888,14 +901,14 @@ function Predictions({
         {(['0-5', '6-10', '11+'] as Bucket[]).map((option) => (
           <button
             key={option}
-            aria-pressed={(locked ? window?.prediction?.bucket : bucket) === option}
-            className={(locked ? window?.prediction?.bucket : bucket) === option ? 'chosen' : ''}
+            aria-pressed={(locked ? pick?.bucket : bucket) === option}
+            className={(locked ? pick?.bucket : bucket) === option ? 'chosen' : ''}
             onClick={() => setBucket(option)}
             disabled={locked || disabled || busy}
           >
             <strong>{option.replace('-', '–')}</strong>
             <span>runs</span>
-            {(locked ? window?.prediction?.bucket : bucket) === option && <Check size={12} />}
+            {(locked ? pick?.bucket : bucket) === option && <Check size={12} />}
           </button>
         ))}
       </div>
@@ -919,6 +932,11 @@ function Predictions({
           </>
         )}
       </button>
+      {accepted && (
+        <p role="status" className="prediction-receipt">
+          Locked · innings {accepted.innings}, over {accepted.over + 1} · {accepted.bucket} runs
+        </p>
+      )}
       {error && (
         <p className="inline-error" role="alert">
           {error}

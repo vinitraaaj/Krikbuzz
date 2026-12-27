@@ -65,9 +65,22 @@ test('a fan can register, ask a grounded question, submit a prediction, and chat
   const result = await submission;
   // The window may close at the exact live-ball boundary; the server must be authoritative.
   expect([201, 409]).toContain(result.status());
-  if (result.status() === 201)
-    await expect(page.getByRole('button', { name: 'Your call is locked' })).toBeVisible();
-  else await expect(page.getByRole('alert')).toContainText(/locked|next available/i);
+  if (result.status() === 201) {
+    const { prediction: p } = await result.json();
+    const receipt = page.locator('.prediction-receipt');
+    await expect(receipt).toHaveText(
+      'Locked · innings ' + p.innings + ', over ' + (p.over + 1) + ' · ' + p.bucket + ' runs',
+    );
+    const id = [p.cycle, p.innings, p.over].join('-');
+    // Assert the correct control for the currently displayed window.
+    if ((await page.locator('#predictions').getAttribute('data-window')) === id) {
+      await expect(page.getByRole('button', { name: 'Your call is locked' })).toBeVisible();
+      await expect(buckets.getByRole('button').first()).toBeDisabled();
+    } else {
+      await expect(buckets.getByRole('button').first()).toBeEnabled();
+      await expect(page.getByRole('button', { name: 'Lock my prediction' })).toBeDisabled();
+    }
+  } else await expect(page.getByRole('alert')).toContainText(/locked|next available/i);
 
   await page.locator('.mobile-match-nav a[href="#fan-chat"]').click();
   const text = `Good cricket ${suffix}`;
