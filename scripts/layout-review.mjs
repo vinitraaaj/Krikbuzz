@@ -127,7 +127,7 @@ if (!process.env.STRESS) {
       if (i === 0 && id !== 'main') await capture(id);
     }
     await p.locator('.header-signin').click();
-    await p.waitForSelector('dialog');
+    await p.waitForSelector('dialog.auth-dialog[open]:not(.sound-mixer)');
     await inspect(width + 'login', i === 0);
     await p.getByRole('button', { name: 'Create account', exact: true }).click();
     await inspect(width + 'signup', i === 0);
